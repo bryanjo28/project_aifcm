@@ -51,6 +51,9 @@ export default function ProductFormModal({
   const [status, setStatus] = useState<ProductStatus>("draft");
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | "">("");
+  const [showAddCategory, setShowAddCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [creatingCategory, setCreatingCategory] = useState(false);
   const isEditMode = Boolean(product);
 
   const generatedSlug = useMemo(() => slugify(title), [title]);
@@ -82,7 +85,8 @@ export default function ProductFormModal({
     const fetchCategories = async () => {
       try {
         const apiBaseUrl =
-          process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000";
+          process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+          "http://localhost:4000";
 
         const res = await fetch(`${apiBaseUrl}/api/v1/products/categories`, {
           method: "GET",
@@ -110,6 +114,58 @@ export default function ProductFormModal({
     setPrice("0");
     setStatus("draft");
     setSelectedCategoryId("");
+    setShowAddCategory(false);
+    setNewCategoryName("");
+  };
+
+  const handleCreateCategory = async () => {
+    const trimmed = newCategoryName.trim();
+    if (trimmed.length < 2) {
+      toast.error("Nama kategori minimal 2 karakter.");
+      return;
+    }
+
+    setCreatingCategory(true);
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
+
+      const res = await fetch(`${apiBaseUrl}/api/v1/products/categories`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": getCsrfToken(),
+        },
+        body: JSON.stringify({ name: trimmed }),
+      });
+
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        data?: Category;
+      };
+
+      if (!res.ok || !json.ok || !json.data) {
+        toast.error(json?.message ?? "Gagal menambahkan kategori.");
+        return;
+      }
+
+      const created = json.data;
+      setCategories((prev) =>
+        prev.some((c) => c.id === created.id) ? prev : [...prev, created]
+      );
+      setSelectedCategoryId(created.id);
+      setNewCategoryName("");
+      setShowAddCategory(false);
+      toast.success(`Kategori "${created.name}" ditambahkan.`);
+    } catch (error) {
+      console.error(error);
+      toast.error("Terjadi error saat membuat kategori.");
+    } finally {
+      setCreatingCategory(false);
+    }
   };
 
   const handleClose = () => {
@@ -143,7 +199,9 @@ export default function ProductFormModal({
     const payload: CreateProductPayload = {
       title: title.trim(),
       slug: finalSlug,
-      short_description: shortDescription.trim() ? shortDescription.trim() : undefined,
+      short_description: shortDescription.trim()
+        ? shortDescription.trim()
+        : undefined,
       price: numericPrice,
       status,
       categoryIds: selectedCategoryId ? [selectedCategoryId] : [],
@@ -152,7 +210,8 @@ export default function ProductFormModal({
     setSubmitting(true);
     try {
       const apiBaseUrl =
-        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000";
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
 
       const endpoint = isEditMode
         ? `${apiBaseUrl}/api/v1/products/${product?.id}`
@@ -168,20 +227,32 @@ export default function ProductFormModal({
         body: JSON.stringify(payload),
       });
 
-      const json = (await res.json()) as CreateProductResponse | UpdateProductResponse;
+      const json = (await res.json()) as
+        | CreateProductResponse
+        | UpdateProductResponse;
 
       if (!res.ok || !json.ok) {
-        toast.error(json && "message" in json && json.message ? json.message : "Gagal membuat produk.");
+        toast.error(
+          json && "message" in json && json.message
+            ? json.message
+            : "Gagal membuat produk."
+        );
         return;
       }
 
-      toast.success(isEditMode ? "Produk berhasil diupdate." : "Produk berhasil dibuat.");
+      toast.success(
+        isEditMode ? "Produk berhasil diupdate." : "Produk berhasil dibuat."
+      );
       onSuccess?.();
       resetForm();
       onClose();
     } catch (err) {
       console.error(err);
-      toast.error(isEditMode ? "Terjadi error saat update product." : "Terjadi error saat create product.");
+      toast.error(
+        isEditMode
+          ? "Terjadi error saat update product."
+          : "Terjadi error saat create product."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -195,30 +266,32 @@ export default function ProductFormModal({
       role="dialog"
       aria-modal="true"
     >
-      {/* overlay */}
       <button
         type="button"
         aria-label="Close modal"
-        className="absolute inset-0 bg-black/60"
+        className="absolute inset-0 bg-[#111111]/55 backdrop-blur-[2px]"
         onClick={handleClose}
       />
 
-      {/* modal */}
-      <div className="relative w-full max-w-xl rounded-2xl border border-white/10 bg-[rgba(6,14,32,0.96)] shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
-        <div className="flex items-start justify-between border-b border-white/10 p-5">
+      <div className="relative w-full max-w-xl rounded-3xl border-2 border-[#111111] bg-white text-[#111111] shadow-[6px_6px_0px_#111111]">
+        <div className="flex items-start justify-between border-b border-[#111111]/12 p-5">
           <div>
-            <p className="text-xs font-semibold tracking-[0.2em] text-white/45">PRODUCTS</p>
-            <h3 className="mt-1 text-lg font-semibold text-white">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#FF5C28]">
+              PRODUCTS
+            </p>
+            <h3 className="mt-1 text-xl font-extrabold text-[#111111]">
               {isEditMode ? "Edit Product" : "Add New Product"}
             </h3>
-            <p className="mt-1 text-sm text-white/60">Isi data inti produk dulu, detail bisa menyusul.</p>
+            <p className="mt-1 text-xs text-[#6B6B63]">
+              Isi data inti produk dulu, modul & lesson bisa diatur setelahnya.
+            </p>
           </div>
 
           <button
             type="button"
             onClick={handleClose}
             disabled={submitting}
-            className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-white/80 hover:border-white/20 disabled:opacity-40"
+            className="rounded-full border border-[#111111]/15 px-3 py-1.5 text-xs font-bold text-[#111111] hover:border-[#111111] disabled:opacity-40"
           >
             Close
           </button>
@@ -226,23 +299,23 @@ export default function ProductFormModal({
 
         <form onSubmit={handleSubmit} className="p-5">
           <div className="grid gap-4">
-            <label className="grid gap-1">
-              <span className="text-xs text-white/60">Title</span>
+            <label className="grid gap-1.5">
+              <span className="text-xs font-bold text-[#52524C]">Title</span>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: AI Faceless Content Mastery"
-                className="w-full rounded-xl border border-white/10 bg-[rgba(8,16,34,0.65)] px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-[rgba(30,174,219,0.55)]"
+                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
               />
             </label>
 
-            <label className="grid gap-1">
+            <label className="grid gap-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-white/60">Slug</span>
+                <span className="text-xs font-bold text-[#52524C]">Slug</span>
                 <button
                   type="button"
                   onClick={() => setSlug(generatedSlug)}
-                  className="text-xs font-semibold text-[var(--glow-light)] hover:brightness-110"
+                  className="text-xs font-bold text-[#FF5C28] hover:underline"
                 >
                   Use auto-slug
                 </button>
@@ -251,42 +324,49 @@ export default function ProductFormModal({
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder={generatedSlug || "contoh-slug-produk"}
-                className="w-full rounded-xl border border-white/10 bg-[rgba(8,16,34,0.65)] px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-[rgba(30,174,219,0.55)]"
+                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
               />
-              <p className="text-[11px] text-white/40">
-                URL akan jadi: <span className="text-white/55">/products/{slug || generatedSlug || "..."}</span>
+              <p className="text-[11px] text-[#6B6B63]">
+                URL akan jadi:{" "}
+                <span className="font-semibold text-[#111111]">
+                  /products/{slug || generatedSlug || "..."}
+                </span>
               </p>
             </label>
 
-            <label className="grid gap-1">
-              <span className="text-xs text-white/60">Short description</span>
+            <label className="grid gap-1.5">
+              <span className="text-xs font-bold text-[#52524C]">
+                Short description
+              </span>
               <textarea
                 value={shortDescription}
                 onChange={(e) => setShortDescription(e.target.value)}
                 placeholder="Ringkasan singkat untuk list."
                 rows={3}
-                className="w-full resize-none rounded-xl border border-white/10 bg-[rgba(8,16,34,0.65)] px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-[rgba(30,174,219,0.55)]"
+                className="w-full resize-none rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
               />
             </label>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <label className="grid gap-1">
-                <span className="text-xs text-white/60">Price (IDR)</span>
+              <label className="grid gap-1.5">
+                <span className="text-xs font-bold text-[#52524C]">
+                  Price (IDR)
+                </span>
                 <input
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                   inputMode="numeric"
                   placeholder="0"
-                  className="w-full rounded-xl border border-white/10 bg-[rgba(8,16,34,0.65)] px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-[rgba(30,174,219,0.55)]"
+                  className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
                 />
               </label>
 
-              <label className="grid gap-1">
-                <span className="text-xs text-white/60">Status</span>
+              <label className="grid gap-1.5">
+                <span className="text-xs font-bold text-[#52524C]">Status</span>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as ProductStatus)}
-                  className="w-full rounded-xl border border-white/10 bg-[rgba(8,16,34,0.65)] px-4 py-3 text-sm text-white outline-none focus:border-[rgba(30,174,219,0.55)]"
+                  className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111] focus:bg-white"
                 >
                   <option value="draft">draft</option>
                   <option value="active">active</option>
@@ -295,14 +375,47 @@ export default function ProductFormModal({
               </label>
             </div>
 
-            <label className="grid gap-1">
-              <span className="text-xs text-white/60">Categories</span>
+            <div className="grid gap-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#52524C]">
+                  Categories
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowAddCategory((prev) => !prev)}
+                  className="text-xs font-bold text-[#FF5C28] hover:underline"
+                >
+                  {showAddCategory ? "Tutup" : "+ Tambah Kategori"}
+                </button>
+              </div>
+
+              {showAddCategory ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    placeholder="Nama kategori baru (mis. Kelas Video)"
+                    className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-3.5 py-2 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
+                  />
+                  <button
+                    type="button"
+                    disabled={creatingCategory}
+                    onClick={() => void handleCreateCategory()}
+                    className="shrink-0 rounded-xl border border-[#111111] bg-[#111111] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#FF5C28] hover:border-[#FF5C28] disabled:opacity-50"
+                  >
+                    {creatingCategory ? "..." : "Simpan"}
+                  </button>
+                </div>
+              ) : null}
+
               <select
                 value={selectedCategoryId}
                 onChange={(event) =>
-                  setSelectedCategoryId(event.target.value ? Number(event.target.value) : "")
+                  setSelectedCategoryId(
+                    event.target.value ? Number(event.target.value) : ""
+                  )
                 }
-                className="w-full rounded-xl border border-white/10 bg-[rgba(8,16,34,0.65)] px-4 py-3 text-sm text-white outline-none focus:border-[rgba(30,174,219,0.55)]"
+                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111] focus:bg-white"
               >
                 <option value="">No category</option>
                 {categories.map((category) => (
@@ -311,7 +424,7 @@ export default function ProductFormModal({
                   </option>
                 ))}
               </select>
-            </label>
+            </div>
           </div>
 
           <div className="mt-6 flex items-center justify-end gap-2">
@@ -319,16 +432,20 @@ export default function ProductFormModal({
               type="button"
               onClick={handleClose}
               disabled={submitting}
-              className="rounded-xl border border-white/10 px-4 py-2.5 text-sm text-white/80 hover:border-white/20 disabled:opacity-40"
+              className="rounded-full border border-[#111111]/20 px-4 py-2 text-sm font-bold text-[#111111] hover:border-[#111111] disabled:opacity-40"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-gradient-to-r from-[var(--glow-blue)] to-[#2d7cff] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_14px_28px_rgba(30,174,219,0.22)] transition hover:brightness-110 disabled:opacity-50"
+              className="rounded-full border-2 border-[#111111] bg-[#FF5C28] px-5 py-2 text-sm font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:bg-[#E24A19] disabled:opacity-50"
             >
-              {submitting ? "Saving..." : isEditMode ? "Update Product" : "Create Product"}
+              {submitting
+                ? "Saving..."
+                : isEditMode
+                  ? "Update Product"
+                  : "Create Product"}
             </button>
           </div>
         </form>

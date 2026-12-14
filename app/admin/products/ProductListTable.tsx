@@ -1,7 +1,7 @@
 "use client";
 
 import type { Pagination, Product } from "./types";
-import { Pencil, Trash2 } from "lucide-react";
+import { ArrowUpRight, Pencil, RefreshCw, Trash2 } from "lucide-react";
 
 type Props = {
   data: Product[];
@@ -27,17 +27,23 @@ export default function ProductListTable({
   onDelete,
   onOpen,
 }: Props) {
-  if (loading) return <p className="text-white/60 mt-4">Loading products...</p>;
+  if (loading) {
+    return (
+      <p className="mt-4 text-sm font-medium text-[#6B6B63]">
+        Memuat daftar produk...
+      </p>
+    );
+  }
 
   const page = pagination.page;
   const totalPages = Math.max(pagination.totalPages, 1);
   const total = pagination.total;
 
   return (
-    <div className="mt-4">
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-sm text-white/70">
-          Page {page} / {totalPages} | Total {total}
+    <div className="mt-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#6B6B63]">
+          Page {page} / {totalPages} • Total {total} Produk
         </p>
 
         <div className="flex items-center gap-2">
@@ -45,8 +51,9 @@ export default function ProductListTable({
             type="button"
             onClick={onRefresh}
             disabled={!onRefresh}
-            className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/85 transition hover:border-[rgba(30,174,219,0.5)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#111111]/15 bg-[#F7F6F2] px-3 py-1.5 text-xs font-bold text-[#111111] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
+            <RefreshCw size={12} />
             Refresh
           </button>
 
@@ -54,7 +61,7 @@ export default function ProductListTable({
             type="button"
             onClick={onPrev}
             disabled={!onPrev || page <= 1}
-            className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/85 transition hover:border-[rgba(30,174,219,0.5)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-full border border-[#111111]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] transition hover:border-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Prev
           </button>
@@ -63,7 +70,7 @@ export default function ProductListTable({
             type="button"
             onClick={onNext}
             disabled={!onNext || page >= totalPages}
-            className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/85 transition hover:border-[rgba(30,174,219,0.5)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-full border border-[#111111]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] transition hover:border-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Next
           </button>
@@ -71,89 +78,109 @@ export default function ProductListTable({
       </div>
 
       {!data.length ? (
-        <p className="text-white/60 mt-4">No products.</p>
+        <div className="rounded-2xl border border-dashed border-[#111111]/20 bg-[#F7F6F2] p-8 text-center">
+          <p className="text-sm font-bold text-[#111111]">Belum ada produk.</p>
+          <p className="mt-1 text-xs text-[#6B6B63]">
+            Klik tombol &quot;+ Add New&quot; di kanan atas untuk membuat course atau produk digital pertama.
+          </p>
+        </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left text-white">
-            <thead className="text-white/50 border-b border-white/10">
+          <table className="w-full text-left text-sm text-[#111111]">
+            <thead className="border-b-2 border-[#111111]/12 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#6B6B63]">
               <tr>
-                <th className="py-3">Thumbnail</th>
-                <th className="py-3">Title</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Views</th>
-                <th>Sales</th>
-                <th>Status</th>
-                <th className="text-right">Actions</th>
+                <th className="py-3 pr-4">Thumbnail</th>
+                <th className="py-3 pr-4">Title</th>
+                <th className="py-3 pr-4">Category</th>
+                <th className="py-3 pr-4">Price</th>
+                <th className="py-3 pr-4">Views</th>
+                <th className="py-3 pr-4">Sales</th>
+                <th className="py-3 pr-4">Status</th>
+                <th className="py-3 text-right">Actions</th>
               </tr>
             </thead>
 
-            <tbody>
+            <tbody className="divide-y divide-[#111111]/8">
               {data.map((p) => {
                 const statusStyle =
                   p.status === "active"
-                    ? "bg-green-500/15 text-green-300 border-green-500/30"
+                    ? "bg-[#ECFDF3] text-[#15803D] border-[#BBF7D0]"
                     : p.status === "draft"
-                      ? "bg-yellow-500/15 text-yellow-300 border-yellow-500/30"
-                      : "bg-red-500/15 text-red-300 border-red-500/30";
+                      ? "bg-[#FEF9C3] text-[#A16207] border-[#FDE047]"
+                      : "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]";
 
                 return (
                   <tr
                     key={p.id}
-                    className="cursor-pointer border-b border-white/5 transition hover:bg-white/5"
+                    className="group cursor-pointer transition hover:bg-[#F7F6F2]"
                     onClick={() => onOpen?.(p)}
                   >
-                    <td className="py-3">
+                    <td className="py-3.5 pr-4">
                       {p.thumbnail_url ? (
                         <img
                           src={p.thumbnail_url}
                           alt={p.title}
-                          className="h-14 w-20 rounded-lg border border-white/10 bg-white/5 object-cover"
+                          className="h-12 w-20 rounded-xl border border-[#111111]/12 bg-[#F7F6F2] object-cover"
                         />
                       ) : (
-                        <div className="flex h-14 w-20 items-center justify-center rounded-lg border border-dashed border-white/10 bg-white/5 text-[11px] text-white/40">
-                          No image
+                        <div className="flex h-12 w-20 items-center justify-center rounded-xl border border-dashed border-[#111111]/20 bg-[#F7F6F2] text-[10px] font-bold text-[#85857D]">
+                          NO IMG
                         </div>
                       )}
                     </td>
-                    <td className="py-3 font-medium underline-offset-2 hover:underline">
-                      {p.title}
+                    <td className="py-3.5 pr-4">
+                      <div className="flex items-center gap-1.5 font-bold text-[#111111] group-hover:text-[#FF5C28]">
+                        <span>{p.title}</span>
+                        <ArrowUpRight
+                          size={14}
+                          className="opacity-0 transition group-hover:opacity-100"
+                        />
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#6B6B63]">/{p.slug}</p>
                     </td>
-                    <td>{p.category_names?.[0] ?? "-"}</td>
-                    <td>
+                    <td className="py-3.5 pr-4 text-xs font-semibold text-[#52524C]">
+                      {p.category_names?.[0] ?? "—"}
+                    </td>
+                    <td className="py-3.5 pr-4 font-bold">
                       {Number(p.price).toLocaleString("id-ID")} {p.currency}
                     </td>
-                    <td>{p.total_views ?? 0}</td>
-                    <td>{p.total_sales ?? 0}</td>
-                    <td>
+                    <td className="py-3.5 pr-4 text-[#52524C]">
+                      {p.total_views ?? 0}
+                    </td>
+                    <td className="py-3.5 pr-4 text-[#52524C]">
+                      {p.total_sales ?? 0}
+                    </td>
+                    <td className="py-3.5 pr-4">
                       <span
-                        className={`inline-flex rounded-full border px-2 py-1 text-xs capitalize ${statusStyle}`}
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold capitalize ${statusStyle}`}
                       >
                         {p.status}
                       </span>
                     </td>
-                    <td className="text-right">
-                      <div className="flex justify-end gap-2">
+                    <td className="py-3.5 text-right">
+                      <div className="flex justify-end gap-1.5">
                         <button
                           type="button"
+                          title="Edit produk"
                           onClick={(event) => {
                             event.stopPropagation();
                             onEdit?.(p);
                           }}
-                          className="rounded-lg border border-white/10 p-2 text-white/70 transition hover:border-[rgba(30,174,219,0.5)] hover:text-white"
+                          className="rounded-xl border border-[#111111]/15 bg-white p-2 text-[#111111] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
                         >
-                          <Pencil size={16} />
+                          <Pencil size={15} />
                         </button>
 
                         <button
                           type="button"
+                          title="Hapus produk"
                           onClick={(event) => {
                             event.stopPropagation();
                             onDelete?.(p);
                           }}
-                          className="rounded-lg border border-white/10 p-2 text-red-300 transition hover:border-red-400/50 hover:text-red-200"
+                          className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-2 text-[#B91C1C] transition hover:border-[#B91C1C] hover:bg-[#B91C1C] hover:text-white"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </td>

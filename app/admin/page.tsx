@@ -9,12 +9,18 @@ import AdminMainLayout, {
 } from "@/app/components/layout/AdminMainLayout";
 import type { AdminTab } from "@/app/components/layout/AdminSidebar";
 
+import OverviewPanel from "./OverviewPanel";
 import { useProducts } from "./products/useProducts";
 import ProductListTable from "./products/ProductListTable";
 import ProductFormModal from "./products/ProductFormModal";
 import { useUsers } from "./users/useUsers";
 import UserListTable from "./users/UserListTable";
-import type { Product } from "./products/types"; // ✅ kalau belum ada
+import GrantCourseAccessModal from "./users/GrantCourseAccessModal";
+import type { UserItem } from "./users/types";
+import type { Product } from "./products/types";
+import GalleryPanel from "./gallery/GalleryPanel";
+import GalleryFormModal from "./gallery/GalleryFormModal";
+import type { GalleryItem } from "./gallery/types";
 
 type AuthUser = {
   id: string;
@@ -32,10 +38,15 @@ export default function AdminPage() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [productPage, setProductPage] = useState(1);
   const [userPage, setUserPage] = useState(1);
+  const [searchText, setSearchText] = useState("");
   const [openCreate, setOpenCreate] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [openGalleryModal, setOpenGalleryModal] = useState(false);
+  const [editingGalleryItem, setEditingGalleryItem] =
+    useState<GalleryItem | null>(null);
+  const [galleryRefreshSignal, setGalleryRefreshSignal] = useState(0);
+  const [grantingUser, setGrantingUser] = useState<UserItem | null>(null);
 
-  // --- determine active tab ---
   const allowedTabs = adminSidebarItems.map((item) => item.key);
   const tabFromQuery = searchParams.get("tab");
   const activeTab: AdminTab =
@@ -43,7 +54,10 @@ export default function AdminPage() {
       ? (tabFromQuery as AdminTab)
       : "overview";
 
-  // --- auth check ---
+  useEffect(() => {
+    setSearchText("");
+  }, [activeTab]);
+
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_BYPASS_DASHBOARD_AUTH === "true") {
       setUser({
@@ -96,7 +110,6 @@ export default function AdminPage() {
     void checkAuth();
   }, [router]);
 
-  // Fetch products only after auth success and only when products tab is active.
   const shouldFetchProducts =
     !!user && !checkingAuth && activeTab === "products";
   const shouldFetchUsers = !!user && !checkingAuth && activeTab === "users";
@@ -123,54 +136,72 @@ export default function AdminPage() {
     enabled: shouldFetchUsers,
   });
 
-  //delete product
-  const handleDeleteProduct = useCallback(async (product: Product) => {
-    const confirmed = window.confirm(
-      `Yakin mau hapus produk "${product.title}"?`,
+  const filteredProducts = useMemo(() => {
+    const q = searchText.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) || p.slug.toLowerCase().includes(q)
     );
-    if (!confirmed) return;
+  }, [products, searchText]);
 
-    try {
-      const apiBaseUrl =
-        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
-        "http://localhost:4000";
+  const filteredUsers = useMemo(() => {
+    const q = searchText.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter(
+      (u) =>
+        u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+    );
+  }, [users, searchText]);
 
-      const res = await fetch(`${apiBaseUrl}/api/v1/products/${product.id}`, {
-        method: "DELETE",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          "x-csrf-token": getCsrfToken(),
-        },
-      });
+  const handleDeleteProduct = useCallback(
+    async (product: Product) => {
+      const confirmed = window.confirm(
+        `Yakin mau hapus produk "${product.title}"?`
+      );
+      if (!confirmed) return;
 
-      const json = (await res.json()) as { ok: boolean; message?: string };
+      try {
+        const apiBaseUrl =
+          process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+          "http://localhost:4000";
 
-      if (!res.ok || !json.ok) {
-        toast.error(json?.message ?? "Gagal menghapus produk.");
-        return;
+        const res = await fetch(`${apiBaseUrl}/api/v1/products/${product.id}`, {
+          method: "DELETE",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "x-csrf-token": getCsrfToken(),
+          },
+        });
+
+        const json = (await res.json()) as { ok: boolean; message?: string };
+
+        if (!res.ok || !json.ok) {
+          toast.error(json?.message ?? "Gagal menghapus produk.");
+          return;
+        }
+
+        toast.success("Produk berhasil dihapus.");
+
+        if (
+          pagination &&
+          pagination.totalPages > 1 &&
+          products.length === 1 &&
+          productPage > 1
+        ) {
+          setProductPage((prev) => prev - 1);
+        }
+
+        await refetchProducts();
+      } catch (err) {
+        console.error(err);
+        toast.error("Terjadi error saat menghapus produk.");
       }
+    },
+    [pagination, productPage, products.length, refetchProducts]
+  );
 
-      toast.success("Produk berhasil dihapus.");
-
-      // optional: kalau delete bikin page kosong, balik ke page sebelumnya
-      if (
-        pagination &&
-        pagination.totalPages > 1 &&
-        products.length === 1 &&
-        productPage > 1
-      ) {
-        setProductPage((prev) => prev - 1);
-      }
-
-      await refetchProducts();
-    } catch (err) {
-      console.error(err);
-      toast.error("Terjadi error saat menghapus produk.");
-    }
-  }, [pagination, productPage, products.length, refetchProducts]);
-
-  // --- logout ---
   const handleLogout = async () => {
     try {
       const apiBaseUrl =
@@ -191,18 +222,33 @@ export default function AdminPage() {
     }
   };
 
-  // --- tab content ---
   const tabContent = useMemo(() => {
+    if (activeTab === "overview") {
+      return (
+        <OverviewPanel
+          onCreateProduct={() => {
+            setEditingProduct(null);
+            setOpenCreate(true);
+          }}
+          onOpenGalleryCreate={() => {
+            router.push("/admin?tab=gallery");
+            setEditingGalleryItem(null);
+            setOpenGalleryModal(true);
+          }}
+        />
+      );
+    }
+
     if (activeTab === "products") {
       return (
         <ProductListTable
-          data={products}
+          data={filteredProducts}
           loading={productsLoading}
           pagination={pagination}
           onPrev={() => setProductPage((prev) => Math.max(prev - 1, 1))}
           onNext={() =>
             setProductPage((prev) =>
-              prev < Math.max(pagination.totalPages, 1) ? prev + 1 : prev,
+              prev < Math.max(pagination.totalPages, 1) ? prev + 1 : prev
             )
           }
           onRefresh={refetchProducts}
@@ -216,55 +262,98 @@ export default function AdminPage() {
       );
     }
 
+    if (activeTab === "gallery") {
+      return (
+        <GalleryPanel
+          search={searchText}
+          refreshSignal={galleryRefreshSignal}
+          onEdit={(item) => {
+            setEditingGalleryItem(item);
+            setOpenGalleryModal(true);
+          }}
+        />
+      );
+    }
+
     if (activeTab === "users") {
       return (
         <UserListTable
-          data={users}
+          data={filteredUsers}
           loading={usersLoading}
           pagination={usersPagination}
           onPrev={() => setUserPage((prev) => Math.max(prev - 1, 1))}
           onNext={() =>
             setUserPage((prev) =>
-              prev < Math.max(usersPagination.totalPages, 1) ? prev + 1 : prev,
+              prev < Math.max(usersPagination.totalPages, 1) ? prev + 1 : prev
             )
           }
           onRefresh={refetchUsers}
+          onGrantAccess={(targetUser) => setGrantingUser(targetUser)}
         />
       );
     }
 
-    // fallback tab lain masih dummy dulu
     return (
-      <p className="mt-4 text-sm text-white/65">
-        Konten untuk tab{" "}
-        <span className="font-semibold text-white/80">{activeTab}</span> belum
-        dibuat.
-      </p>
+      <div className="rounded-2xl border border-dashed border-[#111111]/20 bg-[#F7F6F2] p-8 text-center">
+        <p className="text-sm font-bold text-[#111111]">
+          Tab <span className="capitalize">{activeTab}</span> sedang disiapkan.
+        </p>
+        <p className="mt-1 text-xs text-[#6B6B63]">
+          Untuk saat ini kelola course, galeri prompt, dan member lewat menu di sebelah kiri.
+        </p>
+      </div>
     );
   }, [
     activeTab,
+    filteredProducts,
+    filteredUsers,
+    galleryRefreshSignal,
     handleDeleteProduct,
     pagination,
-    products,
     productsLoading,
     refetchProducts,
+    refetchUsers,
     router,
-    users,
+    searchText,
     usersLoading,
     usersPagination,
-    refetchUsers,
   ]);
 
-  // --- guards ---
   if (checkingAuth) {
     return (
-      <main className="bg-hero flex min-h-screen items-center justify-center px-6">
-        <p className="text-sm text-white/70">Memeriksa sesi login...</p>
+      <main className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-6 text-[#111111]">
+        <p className="text-sm font-bold text-[#52524C]">
+          Memeriksa sesi login...
+        </p>
       </main>
     );
   }
 
   if (!user) return null;
+
+  const primaryAction =
+    activeTab === "products"
+      ? {
+          label: "+ Add New Product",
+          onClick: () => {
+            setEditingProduct(null);
+            setOpenCreate(true);
+          },
+        }
+      : activeTab === "gallery"
+        ? {
+            label: "+ Tambah Gaya",
+            onClick: () => {
+              setEditingGalleryItem(null);
+              setOpenGalleryModal(true);
+            },
+          }
+        : undefined;
+
+  const showSearch =
+    activeTab === "products" ||
+    activeTab === "gallery" ||
+    activeTab === "users";
 
   return (
     <>
@@ -272,17 +361,18 @@ export default function AdminPage() {
         activeTab={activeTab}
         user={user}
         onLogout={handleLogout}
-        primaryAction={
-          activeTab === "products"
-            ? {
-                label: "+ Add New",
-                onClick: () => {
-                  setEditingProduct(null);
-                  setOpenCreate(true);
-                },
-              }
-            : undefined
+        hideTopToolbar={activeTab === "overview"}
+        hidePanelWrapper={activeTab === "overview"}
+        searchValue={searchText}
+        onSearchChange={showSearch ? setSearchText : undefined}
+        searchPlaceholder={
+          activeTab === "gallery"
+            ? "Cari judul, kategori, atau style tag..."
+            : activeTab === "users"
+              ? "Cari nama atau email member..."
+              : "Cari judul atau slug produk..."
         }
+        primaryAction={primaryAction}
       >
         {tabContent}
       </AdminMainLayout>
@@ -299,6 +389,25 @@ export default function AdminPage() {
           void refetchProducts();
           setEditingProduct(null);
         }}
+      />
+
+      <GalleryFormModal
+        open={openGalleryModal}
+        item={editingGalleryItem}
+        onClose={() => {
+          setOpenGalleryModal(false);
+          setEditingGalleryItem(null);
+        }}
+        onSuccess={() => {
+          setGalleryRefreshSignal((prev) => prev + 1);
+          setEditingGalleryItem(null);
+        }}
+      />
+
+      <GrantCourseAccessModal
+        open={Boolean(grantingUser)}
+        user={grantingUser}
+        onClose={() => setGrantingUser(null)}
       />
     </>
   );

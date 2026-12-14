@@ -1,0 +1,20 @@
+export type GalleryItem = {
+  id: number;
+  course_id: number | null;
+  title: string;
+  slug: string;
+  category: string;
+  style_tag: string | null;
+  media_type: "image" | "video";
+  preview_url: string;
+  b2_file_id: string | null;
+  b2_file_name: string | null;
+  b2_bucket_id: string | null;
+  prompt_text: string;
+  notes: string | null;
+  position: number;
+  is_preview: boolean;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
