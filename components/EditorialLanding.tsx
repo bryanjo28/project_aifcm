@@ -68,12 +68,42 @@ export default function EditorialLanding() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [scrolled, setScrolled] = useState(false);
+  const [currentUser, setCurrentUser] = useState<{
+    name: string;
+    role: "user" | "admin";
+  } | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const apiBaseUrl =
+          process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+          "http://localhost:4000";
+        const res = await fetch(`${apiBaseUrl}/api/v1/user/me`, {
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          ok: boolean;
+          data?: { name: string; role: "user" | "admin" };
+        };
+        if (json.ok && json.data) {
+          setCurrentUser(json.data);
+        }
+      } catch {
+        // Guest visitor
+      }
+    };
+
+    void checkSession();
   }, []);
 
   useEffect(() => {
@@ -163,18 +193,29 @@ export default function EditorialLanding() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/login"
-              className="rounded-full px-3.5 py-2 text-xs font-bold text-[#13202E]/80 transition hover:bg-[#13202E]/6 hover:text-[#13202E]"
-            >
-              Masuk
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-full bg-[#FF5C28] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(255,92,40,0.28)] transition hover:bg-[#E84D1B]"
-            >
-              Mulai Belajar
-            </Link>
+            {currentUser ? (
+              <Link
+                href={currentUser.role === "admin" ? "/admin?tab=overview" : "/user"}
+                className="rounded-full bg-[#13202E] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#FF5C28]"
+              >
+                Dashboard ({currentUser.name.split(" ")[0]})
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="rounded-full px-3.5 py-2 text-xs font-bold text-[#13202E]/80 transition hover:bg-[#13202E]/6 hover:text-[#13202E]"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  href="/register"
+                  className="rounded-full bg-[#FF5C28] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(255,92,40,0.28)] transition hover:bg-[#E84D1B]"
+                >
+                  Mulai Belajar
+                </Link>
+              </>
+            )}
           </div>
         </header>
       </div>
@@ -576,7 +617,7 @@ export default function EditorialLanding() {
 
               <div className="mt-auto pt-8">
                 <Link
-                  href="/register"
+                  href={currentUser ? "/user" : "/register"}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#13202E]/15 bg-[#FAF8F2] px-5 py-3.5 text-sm font-extrabold text-[#13202E] transition hover:bg-[#13202E] hover:text-white"
                 >
                   Ambil Basic • Rp159.000
@@ -624,7 +665,7 @@ export default function EditorialLanding() {
 
               <div className="mt-auto pt-8">
                 <Link
-                  href="/register"
+                  href={currentUser ? "/user" : "/register"}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5C28] px-5 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(255,92,40,0.35)] transition hover:bg-[#E84D1B]"
                 >
                   Ambil Plus • Rp199.000

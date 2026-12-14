@@ -560,12 +560,12 @@ export default function MemberCoursePlayer() {
             Kelas yang sudah kamu beli atau dibuka aksesnya oleh admin akan otomatis muncul di halaman ini.
           </p>
           <div className="mt-6 flex justify-center">
-            <Link
-              href="/#harga"
+            <a
+              href="#katalog-kelas"
               className="inline-flex items-center gap-2 rounded-full border-2 border-[#111111] bg-[#FF5C28] px-5 py-2.5 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:bg-[#E24A19]"
             >
               Lihat Paket Kelas
-            </Link>
+            </a>
           </div>
         </div>
       ) : (
@@ -627,7 +627,10 @@ export default function MemberCoursePlayer() {
       {catalogProducts.filter(
         (prod) => !courses.some((owned) => owned.id === prod.course_id)
       ).length > 0 ? (
-        <section className="space-y-4 border-t border-[#111111]/10 pt-6">
+        <section
+          id="katalog-kelas"
+          className="space-y-4 border-t border-[#111111]/10 pt-6"
+        >
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#FF5C28]">
               Buka Akses Kelas
