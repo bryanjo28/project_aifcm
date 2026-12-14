@@ -11,16 +11,51 @@
 }
 
 @theme inline {
-  --color-background: var(--deep-dark);
-  --color-foreground: #eef4ff;
+  --color-background: #faf8f2;
+  --color-foreground: #13202e;
   --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-display);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--deep-dark);
-  color: var(--color-foreground);
+  background: #faf8f2;
+  color: #13202e;
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.bg-dot-cream {
+  background-color: #faf8f2;
+  background-image: radial-gradient(rgba(19, 32, 46, 0.11) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+.bg-dot-ink {
+  background-image: radial-gradient(rgba(19, 32, 46, 0.14) 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 html {

@@ -1,10 +1,10 @@
- "use client";
+"use client";
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
-import Navbar from "@/components/Navbar";
 
 type AuthUser = {
   id: string;
@@ -24,6 +24,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -42,7 +43,7 @@ export default function LoginPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email,
+          email: email.trim(),
           password,
         }),
       });
@@ -53,8 +54,8 @@ export default function LoginPage() {
         throw new Error(result.message ?? "Login gagal. Coba lagi.");
       }
 
-      toast.success(`Welcome back, ${result.data.name}!`);
-      router.push(result.data.role === "admin" ? "/admin" : "/user");
+      toast.success(`Selamat datang kembali, ${result.data.name}!`);
+      router.push(result.data.role === "admin" ? "/admin?tab=overview" : "/user");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Login gagal.";
       toast.error(message);
@@ -64,84 +65,112 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="bg-hero relative min-h-screen overflow-hidden px-6 pb-12 pt-28">
-      <Navbar mode="auth" />
-      <div className="pointer-events-none absolute -left-20 top-16 h-64 w-64 rounded-full bg-[rgba(30,174,219,0.18)] blur-[90px]" />
-      <div className="pointer-events-none absolute -right-24 bottom-8 h-72 w-72 rounded-full bg-[rgba(51,195,240,0.14)] blur-[100px]" />
+    <main className="min-h-screen bg-[#F7F6F2] px-4 py-8 text-[#111111]">
+      <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col justify-between">
+        {/* Top bar */}
+        <header className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-full border border-[#111111]/15 bg-white px-4 py-2 text-xs font-extrabold tracking-[0.16em] text-[#111111] transition hover:border-[#111111]"
+          >
+            <span className="h-2 w-2 rounded-full bg-[#FF5C28]" />
+            CREATOR STUDIO
+          </Link>
 
-      <div className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-5xl items-center justify-center">
-        <section className="w-full max-w-md rounded-[28px] border border-[rgba(30,174,219,0.38)] bg-[rgba(8,16,34,0.76)] p-7 shadow-[0_0_34px_rgba(30,174,219,0.2)] md:p-9 animate-rise">
-          <p className="text-xs font-semibold tracking-[0.22em] text-white/60 animate-rise delay-1">
-            MEMBER AREA
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold text-white md:text-4xl animate-rise delay-2">
-            Login
-          </h1>
-          <p className="mt-3 text-sm leading-6 text-white/70 animate-rise delay-3">
-            Masuk untuk akses materi course, community, dan update terbaru.
-          </p>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#52524C] transition hover:text-[#111111]"
+          >
+            <ArrowLeft size={14} />
+            Kembali ke Beranda
+          </Link>
+        </header>
 
-          <form className="mt-7 space-y-4 animate-rise delay-3" onSubmit={handleSubmit}>
-            <div>
-              <label className="mb-2 block text-xs font-medium text-white/75">
-                Email
-              </label>
-              <input
-                type="email"
-                placeholder="nama@email.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-                className="w-full rounded-xl border border-white/15 bg-[rgba(3,10,24,0.75)] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[var(--glow-light)]"
-              />
-            </div>
-            <div>
-              <label className="mb-2 block text-xs font-medium text-white/75">
-                Password
-              </label>
-              <input
-                type="password"
-                placeholder="Masukkan password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-                className="w-full rounded-xl border border-white/15 bg-[rgba(3,10,24,0.75)] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[var(--glow-light)]"
-              />
+        {/* Auth Card */}
+        <div className="my-10 flex items-center justify-center">
+          <section className="w-full max-w-md rounded-3xl border-2 border-[#111111] bg-white p-7 shadow-[6px_6px_0px_#111111] md:p-9">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF0EB] px-3 py-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FF5C28]" />
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#FF5C28]">
+                Member Area
+              </span>
             </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="mt-3 w-full rounded-xl bg-gradient-to-r from-[var(--glow-blue)] to-[#2d7cff] px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(30,174,219,0.25)] transition hover:brightness-110"
-            >
-              {isSubmitting ? "Loading..." : "Masuk Sekarang"}
-            </button>
-          </form>
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#111111]">
+              Masuk ke Akun
+            </h1>
+            <p className="mt-2 text-sm text-[#52524C]">
+              Akses kelas video, file skill, dan galeri prompt siap salin.
+            </p>
 
-          <p className="mt-5 text-center text-sm text-white/70 animate-rise delay-3">
-            Belum punya akun?{" "}
-            <Link
-              href="/register"
-              className="font-semibold text-[var(--glow-light)] hover:text-white"
-            >
-              Register
-            </Link>
-          </p>
-          <p className="mt-2 text-center text-sm text-white/70 animate-rise delay-3">
-            <Link
-              href="/forgot-password"
-              className="font-semibold text-[var(--glow-light)] hover:text-white"
-            >
-              Forgot Password?
-            </Link>
-          </p>
+            <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+              <label className="grid gap-1.5">
+                <span className="text-xs font-bold text-[#52524C]">Email</span>
+                <input
+                  type="email"
+                  placeholder="nama@email.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                  className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#111111] outline-none transition placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
+                />
+              </label>
 
-          <div className="mt-6 text-center animate-rise delay-3">
-            <Link className="text-xs text-white/50 hover:text-white/80" href="/">
-              Kembali ke landing page
-            </Link>
-          </div>
-        </section>
+              <label className="grid gap-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#52524C]">Password</span>
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs font-bold text-[#FF5C28] hover:underline"
+                  >
+                    Lupa password?
+                  </Link>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Masukkan password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                    className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-3 pr-11 text-sm text-[#111111] outline-none transition placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6B63] hover:text-[#111111]"
+                    aria-label="Toggle password"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </label>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#111111] bg-[#FF5C28] px-5 py-3 text-sm font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:-translate-y-0.5 hover:bg-[#E24A19] disabled:opacity-60"
+              >
+                {isSubmitting ? "Memproses..." : "Masuk Sekarang"}
+                <ArrowRight size={16} />
+              </button>
+            </form>
+
+            <p className="mt-6 text-center text-sm text-[#52524C]">
+              Belum punya akun?{" "}
+              <Link
+                href="/register"
+                className="font-extrabold text-[#111111] underline decoration-[#FF5C28] decoration-2 underline-offset-4 hover:text-[#FF5C28]"
+              >
+                Daftar Gratis
+              </Link>
+            </p>
+          </section>
+        </div>
+
+        <footer className="text-center text-xs text-[#85857D]">
+          © {new Date().getFullYear()} Creator Studio. All rights reserved.
+        </footer>
       </div>
     </main>
   );
