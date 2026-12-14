@@ -21,6 +21,7 @@ import type { Product } from "./products/types";
 import GalleryPanel from "./gallery/GalleryPanel";
 import GalleryFormModal from "./gallery/GalleryFormModal";
 import type { GalleryItem } from "./gallery/types";
+import OrdersPanel from "./orders/OrdersPanel";
 
 type AuthUser = {
   id: string;
@@ -273,6 +274,10 @@ export default function AdminPage() {
           }}
         />
       );
+    }
+
+    if (activeTab === "orders") {
+      return <OrdersPanel />;
     }
 
     if (activeTab === "users") {

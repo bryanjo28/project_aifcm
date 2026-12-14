@@ -67,6 +67,14 @@ export default function EditorialLanding() {
   const [galleryCategories, setGalleryCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const loadTeaserGallery = async () => {
@@ -116,30 +124,40 @@ export default function EditorialLanding() {
 
   return (
     <div className="bg-dot-cream min-h-screen text-[#13202E]">
-      {/* Floating Pill Navbar */}
-      <div className="sticky top-4 z-50 px-4">
-        <header className="mx-auto flex max-w-4xl items-center justify-between gap-3 rounded-full border border-white/15 bg-[#13202E]/95 px-3 py-2 text-white shadow-[0_18px_40px_-14px_rgba(19,32,46,0.45)] backdrop-blur-md sm:px-4">
+      {/* Fixed Frosted-Glass Floating Navbar (morphs on scroll) */}
+      <div
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          scrolled ? "px-3 pt-3 md:px-6" : "px-3 pt-4 md:px-6"
+        }`}
+      >
+        <header
+          className={`mx-auto flex items-center justify-between gap-3 rounded-full border backdrop-blur-xl transition-all duration-300 ${
+            scrolled
+              ? "max-w-4xl border-[#13202E]/12 bg-white/80 px-4 py-2 shadow-[0_12px_36px_rgba(19,32,46,0.12)] sm:px-5"
+              : "max-w-6xl border-[#13202E]/10 bg-white/65 px-5 py-3 shadow-[0_6px_24px_rgba(19,32,46,0.06)] sm:px-6"
+          }`}
+        >
           <Link
             href="/"
-            className="inline-flex items-center gap-2 pl-1 text-xs font-extrabold tracking-[0.16em] text-white"
+            className="inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.16em] text-[#13202E]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF5C28] text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF5C28] text-white shadow-xs">
               <Box size={14} />
             </span>
             <span className="hidden sm:inline">MOTION 3D LAB</span>
           </Link>
 
-          <nav className="hidden items-center gap-6 text-xs font-semibold text-white/80 md:flex">
-            <a href="#materi" className="transition hover:text-[#FFD84D]">
+          <nav className="hidden items-center gap-7 text-xs font-semibold text-[#48596B] md:flex">
+            <a href="#materi" className="transition hover:text-[#13202E]">
               Isi Kelas
             </a>
-            <a href="#galeri" className="transition hover:text-[#FFD84D]">
+            <a href="#galeri" className="transition hover:text-[#13202E]">
               Galeri 3D
             </a>
-            <a href="#harga" className="transition hover:text-[#FFD84D]">
+            <a href="#harga" className="transition hover:text-[#13202E]">
               Paket
             </a>
-            <a href="#faq" className="transition hover:text-[#FFD84D]">
+            <a href="#faq" className="transition hover:text-[#13202E]">
               FAQ
             </a>
           </nav>
@@ -147,13 +165,13 @@ export default function EditorialLanding() {
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="rounded-full px-3.5 py-2 text-xs font-bold text-white/90 transition hover:bg-white/10 hover:text-white"
+              className="rounded-full px-3.5 py-2 text-xs font-bold text-[#13202E]/80 transition hover:bg-[#13202E]/6 hover:text-[#13202E]"
             >
               Masuk
             </Link>
             <Link
               href="/register"
-              className="rounded-full bg-[#FFD84D] px-4 py-2 text-xs font-extrabold text-[#13202E] transition hover:bg-[#FFE375]"
+              className="rounded-full bg-[#FF5C28] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(255,92,40,0.28)] transition hover:bg-[#E84D1B]"
             >
               Mulai Belajar
             </Link>
@@ -162,7 +180,7 @@ export default function EditorialLanding() {
       </div>
 
       {/* Hero Section with Animata-Style Interactive Text Hover */}
-      <section className="relative overflow-hidden px-4 pb-16 pt-16 md:px-6 md:pb-24 md:pt-24">
+      <section className="relative overflow-hidden px-4 pb-16 pt-28 md:px-6 md:pb-24 md:pt-36">
         <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[46rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#FF5C28]/15 via-[#FFD84D]/22 to-[#14B8A6]/16 blur-3xl" />
 
         <div className="relative mx-auto max-w-5xl text-center">
@@ -173,29 +191,29 @@ export default function EditorialLanding() {
             Kelas Praktik Motion 3D • Skill Pack .zip • Galeri Prompt
           </div>
 
-          <h1 className="font-display mx-auto mt-8 max-w-4xl text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[#13202E] sm:text-5xl md:text-[64px]">
+          <h1 className="font-display mx-auto mt-10 max-w-4xl text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[#13202E] sm:text-5xl md:text-[64px]">
             Bikin Video{" "}
             {/* Animata Interactive Hover Word 1 */}
             <span className="group relative inline-block cursor-pointer text-[#FF5C28] underline decoration-[#FFD84D] decoration-[6px] underline-offset-4 transition">
               Motion 3D
-              <span className="pointer-events-none absolute -left-10 -top-14 hidden rotate-[-7deg] scale-75 items-center gap-1.5 rounded-2xl bg-[#13202E] px-3.5 py-2 text-xs font-bold text-white opacity-0 shadow-[0_14px_30px_rgba(19,32,46,0.28)] transition-all duration-300 group-hover:-translate-y-2 group-hover:rotate-[-4deg] group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
+              <span className="pointer-events-none absolute -left-12 -top-12 hidden rotate-[-6deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-[#13202E] px-3.5 py-2 text-xs font-bold tracking-normal text-white opacity-0 shadow-[0_14px_30px_rgba(19,32,46,0.28)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:rotate-[-3deg] group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
                 <Film size={13} className="text-[#FFD84D]" />
-                Clay & Isometric 3D
+                Clay &amp; Isometric 3D
               </span>
-              <span className="pointer-events-none absolute -right-12 -top-12 hidden rotate-[7deg] scale-75 items-center gap-1.5 rounded-2xl bg-[#FFD84D] px-3.5 py-2 text-xs font-extrabold text-[#13202E] opacity-0 shadow-[0_14px_30px_rgba(19,32,46,0.14)] transition-all duration-300 delay-75 group-hover:-translate-y-3 group-hover:rotate-[4deg] group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
+              <span className="pointer-events-none absolute -right-14 -top-11 hidden rotate-[6deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-[#FFD84D] px-3.5 py-2 text-xs font-extrabold tracking-normal text-[#13202E] opacity-0 shadow-[0_14px_30px_rgba(19,32,46,0.14)] transition-all duration-300 delay-75 group-hover:-translate-y-2 group-hover:rotate-[4deg] group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
                 <Sparkles size={13} className="text-[#FF5C28]" />
-                Blender & AI
+                Blender &amp; AI
               </span>
             </span>{" "}
-            &{" "}
+            &amp;{" "}
             {/* Animata Interactive Hover Word 2 */}
             <span className="group relative inline-block cursor-pointer rounded-[20px] bg-[#E0F7F4] px-4 py-0.5 text-[#0F766E] transition-colors duration-200 hover:bg-[#14B8A6] hover:text-white">
               Animasi Sinematik
-              <span className="pointer-events-none absolute -left-8 -bottom-12 hidden rotate-[-5deg] scale-75 items-center gap-1.5 rounded-2xl bg-white px-3.5 py-2 text-xs font-bold text-[#13202E] opacity-0 shadow-[0_14px_28px_rgba(19,32,46,0.14)] transition-all duration-300 group-hover:translate-y-1 group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
+              <span className="pointer-events-none absolute -left-6 -bottom-11 hidden rotate-[-4deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-white px-3.5 py-2 text-xs font-bold tracking-normal text-[#13202E] opacity-0 shadow-[0_14px_28px_rgba(19,32,46,0.14)] transition-all duration-300 group-hover:translate-y-1 group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
                 <Video size={13} className="text-[#FF5C28]" />
                 20 Lesson Step-by-Step
               </span>
-              <span className="pointer-events-none absolute -right-10 -bottom-12 hidden rotate-[5deg] scale-75 items-center gap-1.5 rounded-2xl bg-[#FF5C28] px-3.5 py-2 text-xs font-bold text-white opacity-0 shadow-[0_14px_28px_rgba(255,92,40,0.3)] transition-all duration-300 delay-75 group-hover:translate-y-1 group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
+              <span className="pointer-events-none absolute -right-8 -bottom-11 hidden rotate-[4deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-[#FF5C28] px-3.5 py-2 text-xs font-bold tracking-normal text-white opacity-0 shadow-[0_14px_28px_rgba(255,92,40,0.3)] transition-all duration-300 delay-75 group-hover:translate-y-1 group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
                 <Download size={13} />
                 File Project .zip
               </span>

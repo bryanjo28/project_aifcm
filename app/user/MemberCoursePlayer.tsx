@@ -1,19 +1,44 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
-  BookOpen,
+  CreditCard,
   Download,
   ExternalLink,
   FileText,
   FolderArchive,
   Lock,
   Play,
+  RefreshCw,
   Unlock,
   Video,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getCsrfToken } from "@/lib/csrf";
+
+type PublicProductItem = {
+  id: number;
+  title: string;
+  slug: string;
+  short_description: string | null;
+  thumbnail_url: string | null;
+  course_id: number | null;
+  price: number;
+  currency: string;
+};
+
+type UserOrderItem = {
+  id: number;
+  order_code: string;
+  product_id: number;
+  product_title?: string;
+  amount: number;
+  status: "pending" | "paid" | "failed" | "expired" | "cancelled";
+  payment_url: string | null;
+  created_at: string;
+};
 
 type PublicCourseItem = {
   id: number;
@@ -54,6 +79,10 @@ type PublicCourseDetail = PublicCourseItem & {
 export default function MemberCoursePlayer() {
   const [courses, setCourses] = useState<PublicCourseItem[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
+  const [catalogProducts, setCatalogProducts] = useState<PublicProductItem[]>([]);
+  const [myOrders, setMyOrders] = useState<UserOrderItem[]>([]);
+  const [checkingOutId, setCheckingOutId] = useState<number | null>(null);
+  const [syncingOrderCode, setSyncingOrderCode] = useState<string | null>(null);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [courseDetail, setCourseDetail] = useState<PublicCourseDetail | null>(
     null
@@ -61,41 +90,153 @@ export default function MemberCoursePlayer() {
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [activeLessonId, setActiveLessonId] = useState<number | null>(null);
 
-  useEffect(() => {
-    const loadCourses = async () => {
-      setLoadingCourses(true);
-      try {
-        const apiBaseUrl =
-          process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
-          "http://localhost:4000";
+  const loadMemberData = async () => {
+    setLoadingCourses(true);
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
 
-        const res = await fetch(
-          `${apiBaseUrl}/api/v1/public/courses?page=1&limit=20`,
-          {
-            credentials: "include",
-            cache: "no-store",
-          }
-        );
+      const [coursesRes, productsRes, ordersRes] = await Promise.allSettled([
+        fetch(`${apiBaseUrl}/api/v1/user/my-courses`, {
+          credentials: "include",
+          cache: "no-store",
+        }),
+        fetch(`${apiBaseUrl}/api/v1/public/products`, {
+          cache: "no-store",
+        }),
+        fetch(`${apiBaseUrl}/api/v1/orders/my`, {
+          credentials: "include",
+          cache: "no-store",
+        }),
+      ]);
 
-        const json = (await res.json()) as {
+      if (coursesRes.status === "fulfilled" && coursesRes.value.ok) {
+        const json = (await coursesRes.value.json()) as {
           ok: boolean;
           data?: PublicCourseItem[] | { items?: PublicCourseItem[] };
         };
-
         const list = Array.isArray(json.data)
           ? json.data
           : (json.data?.items ?? []);
         setCourses(list);
-      } catch (error) {
-        console.error(error);
-        toast.error("Gagal memuat daftar kelas.");
-      } finally {
-        setLoadingCourses(false);
       }
-    };
 
-    void loadCourses();
+      if (productsRes.status === "fulfilled" && productsRes.value.ok) {
+        const json = (await productsRes.value.json()) as {
+          ok: boolean;
+          data?: PublicProductItem[];
+        };
+        setCatalogProducts(json.data ?? []);
+      }
+
+      if (ordersRes.status === "fulfilled" && ordersRes.value.ok) {
+        const json = (await ordersRes.value.json()) as {
+          ok: boolean;
+          data?: UserOrderItem[];
+        };
+        setMyOrders(json.data ?? []);
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Gagal memuat daftar kelas.");
+    } finally {
+      setLoadingCourses(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadMemberData();
   }, []);
+
+  const handleCheckout = async (product: PublicProductItem) => {
+    setCheckingOutId(product.id);
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
+
+      const res = await fetch(`${apiBaseUrl}/api/v1/orders/checkout`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": getCsrfToken(),
+        },
+        body: JSON.stringify({
+          product_id: product.id,
+          payment_method_type_code: "QRIS",
+        }),
+      });
+
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        data?: { payment_url?: string | null };
+      };
+
+      if (!res.ok || !json.ok) {
+        toast.error(json?.message ?? "Gagal membuat transaksi pembayaran.");
+        return;
+      }
+
+      toast.success("Transaksi dibuat! Mengarahkan ke halaman pembayaran Sumopod...");
+      await loadMemberData();
+
+      if (json.data?.payment_url) {
+        window.open(json.data.payment_url, "_blank", "noopener,noreferrer");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Terjadi error saat checkout.");
+    } finally {
+      setCheckingOutId(null);
+    }
+  };
+
+  const handleSyncOrder = async (orderCode: string) => {
+    setSyncingOrderCode(orderCode);
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
+
+      const res = await fetch(
+        `${apiBaseUrl}/api/v1/orders/${encodeURIComponent(orderCode)}/sync`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "x-csrf-token": getCsrfToken(),
+          },
+        }
+      );
+
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { status?: string };
+        message?: string;
+      };
+
+      if (!res.ok || !json.ok) {
+        toast.error(json?.message ?? "Gagal cek status pembayaran.");
+        return;
+      }
+
+      const nextStatus = json.data?.status ?? "pending";
+      if (nextStatus === "paid") {
+        toast.success("Pembayaran lunas! Akses kelas kamu sudah terbuka.");
+      } else {
+        toast.info(`Status order ${orderCode}: ${nextStatus}`);
+      }
+      await loadMemberData();
+    } catch (error) {
+      console.error(error);
+      toast.error("Terjadi error saat cek status.");
+    } finally {
+      setSyncingOrderCode(null);
+    }
+  };
 
   useEffect(() => {
     if (!selectedSlug) {
@@ -409,10 +550,23 @@ export default function MemberCoursePlayer() {
         </p>
       ) : courses.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[#111111]/20 bg-white p-12 text-center">
-          <BookOpen size={28} className="mx-auto text-[#85857D]" />
-          <p className="mt-3 text-base font-extrabold text-[#111111]">
-            Belum ada kelas yang dipublikasikan.
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#FF5C28]">
+            <Lock size={22} />
+          </div>
+          <p className="mt-4 text-lg font-extrabold text-[#111111]">
+            Belum ada kelas yang terbuka di akunmu.
           </p>
+          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#6B6B63]">
+            Kelas yang sudah kamu beli atau dibuka aksesnya oleh admin akan otomatis muncul di halaman ini.
+          </p>
+          <div className="mt-6 flex justify-center">
+            <Link
+              href="/#harga"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-[#111111] bg-[#FF5C28] px-5 py-2.5 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:bg-[#E24A19]"
+            >
+              Lihat Paket Kelas
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -468,6 +622,115 @@ export default function MemberCoursePlayer() {
           ))}
         </div>
       )}
+
+      {/* Katalog Kelas untuk Checkout Sumopod */}
+      {catalogProducts.filter(
+        (prod) => !courses.some((owned) => owned.id === prod.course_id)
+      ).length > 0 ? (
+        <section className="space-y-4 border-t border-[#111111]/10 pt-6">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#FF5C28]">
+              Buka Akses Kelas
+            </p>
+            <h2 className="mt-1 text-xl font-extrabold text-[#111111]">
+              Katalog Kelas Tersedia (Bayar via QRIS)
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {catalogProducts
+              .filter(
+                (prod) => !courses.some((owned) => owned.id === prod.course_id)
+              )
+              .map((prod) => (
+                <article
+                  key={prod.id}
+                  className="flex flex-col rounded-3xl border border-[#111111]/15 bg-white p-5"
+                >
+                  <h3 className="text-base font-extrabold text-[#111111]">
+                    {prod.title}
+                  </h3>
+                  {prod.short_description ? (
+                    <p className="mt-1.5 line-clamp-2 text-xs text-[#6B6B63]">
+                      {prod.short_description}
+                    </p>
+                  ) : null}
+                  <p className="mt-4 text-2xl font-black text-[#111111]">
+                    Rp {Number(prod.price).toLocaleString("id-ID")}
+                  </p>
+                  <div className="mt-auto pt-4">
+                    <button
+                      type="button"
+                      disabled={checkingOutId === prod.id}
+                      onClick={() => void handleCheckout(prod)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#111111] bg-[#111111] px-4 py-2.5 text-xs font-extrabold text-white transition hover:border-[#FF5C28] hover:bg-[#FF5C28] disabled:opacity-60"
+                    >
+                      <CreditCard size={14} />
+                      {checkingOutId === prod.id
+                        ? "Membuat Pembayaran..."
+                        : "Bayar via QRIS (Sumopod)"}
+                    </button>
+                  </div>
+                </article>
+              ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Riwayat Transaksi Member */}
+      {myOrders.length > 0 ? (
+        <section className="space-y-3 border-t border-[#111111]/10 pt-6">
+          <h2 className="text-base font-extrabold text-[#111111]">
+            Riwayat Transaksi Saya
+          </h2>
+          <div className="space-y-2">
+            {myOrders.map((order) => (
+              <div
+                key={order.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#111111]/12 bg-white px-4 py-3 text-xs"
+              >
+                <div>
+                  <p className="font-bold text-[#111111]">
+                    {order.product_title ?? "Produk"}{" "}
+                    <span className="font-mono font-normal text-[#6B6B63]">
+                      ({order.order_code})
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-[#6B6B63]">
+                    Rp {Number(order.amount).toLocaleString("id-ID")} •{" "}
+                    <span className="font-bold capitalize text-[#111111]">
+                      {order.status}
+                    </span>
+                  </p>
+                </div>
+
+                {order.status === "pending" ? (
+                  <div className="flex items-center gap-2">
+                    {order.payment_url ? (
+                      <a
+                        href={order.payment_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-full bg-[#FF5C28] px-3 py-1.5 font-bold text-white hover:bg-[#E24A19]"
+                      >
+                        Lanjutkan Bayar
+                      </a>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => void loadMemberData()}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#111111]/20 bg-[#F7F6F2] px-3 py-1.5 font-bold text-[#111111] hover:border-[#111111]"
+                    >
+                      <RefreshCw size={12} />
+                      Refresh Status
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }
