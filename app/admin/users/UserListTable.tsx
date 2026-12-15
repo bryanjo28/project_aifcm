@@ -77,8 +77,8 @@ export default function UserListTable({
           <p className="text-sm font-bold text-[#111111]">Belum ada user.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-[#111111]">
+        <div tabIndex={0} role="region" aria-label="Daftar member" className="max-w-full overflow-x-auto rounded-xl focus-visible:outline-2 focus-visible:outline-[#FF5C28]">
+          <table className="w-full min-w-[640px] text-left text-sm text-[#111111]">
             <thead className="border-b-2 border-[#111111]/12 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#6B6B63]">
               <tr>
                 <th className="py-3 pr-4">Name</th>

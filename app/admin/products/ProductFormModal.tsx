@@ -262,7 +262,7 @@ export default function ProductFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4"
+      className="dashboard-shell fixed inset-0 z-50 flex items-center justify-center px-3 py-4"
       role="dialog"
       aria-modal="true"
     >
@@ -273,7 +273,7 @@ export default function ProductFormModal({
         onClick={handleClose}
       />
 
-      <div className="relative w-full max-w-xl rounded-3xl border-2 border-[#111111] bg-white text-[#111111] shadow-[6px_6px_0px_#111111]">
+      <div className="relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-w-xl rounded-3xl border-2 border-[#111111] bg-white text-[#111111] shadow-[6px_6px_0px_#111111]">
         <div className="flex items-start justify-between border-b border-[#111111]/12 p-5">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#FF5C28]">

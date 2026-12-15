@@ -110,8 +110,8 @@ export default function AdminMainLayout({
   const resolvedBadge = badgeText ?? content.badge;
 
   return (
-    <main className="min-h-screen bg-[#F7F6F2] px-3 py-3 text-[#111111] md:px-6 md:py-5">
-      <section className="mx-auto grid min-h-[calc(100vh-40px)] w-full max-w-[1640px] grid-cols-1 overflow-hidden rounded-3xl border border-[#111111]/15 bg-[#F7F6F2] shadow-[0_20px_50px_rgba(17,17,17,0.06)] md:grid-cols-[270px_minmax(0,1fr)]">
+    <main className="dashboard-shell min-h-dvh bg-[#F7F6F2] text-[#111111]">
+      <section className="dashboard-frame mx-auto grid min-h-dvh w-full max-w-[1800px] grid-cols-1 border border-[#111111]/15 bg-[#F7F6F2] shadow-[0_20px_50px_rgba(17,17,17,0.06)] lg:grid-cols-[220px_minmax(0,1fr)]">
         <AdminSidebar
           activeTab={activeTab}
           items={adminSidebarItems}
@@ -119,8 +119,8 @@ export default function AdminMainLayout({
           onLogout={onLogout}
         />
 
-        <section className="flex min-w-0 flex-col p-5 md:p-8">
-          <header className="flex flex-col gap-4 border-b border-[#111111]/12 pb-6 md:flex-row md:items-end md:justify-between">
+        <section className="flex min-w-0 flex-col p-4 sm:p-5 lg:p-6">
+          <header className="flex flex-col gap-4 border-b border-[#111111]/12 pb-4 md:flex-row md:items-end md:justify-between">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-[#111111]/15 bg-white px-3 py-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#FF5C28]" />
@@ -128,7 +128,7 @@ export default function AdminMainLayout({
                   Admin Workspace
                 </span>
               </div>
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#111111] md:text-4xl">
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111111] lg:text-3xl">
                 {content.title}
               </h1>
               <p className="mt-1.5 text-sm text-[#52524C]">{content.subtitle}</p>
@@ -171,10 +171,10 @@ export default function AdminMainLayout({
           ) : null}
 
           {hidePanelWrapper ? (
-            <div className="mt-6">{children}</div>
+            <div className="mt-4 min-w-0">{children}</div>
           ) : (
-            <section className="mt-6 rounded-2xl border border-[#111111]/15 bg-white p-5 md:p-6">
-              <div className="flex items-center justify-between border-b border-[#111111]/10 pb-4">
+            <section className="mt-4 min-w-0 rounded-2xl border border-[#111111]/15 bg-white p-3 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#111111]/10 pb-4">
                 <div>
                   <h2 className="text-lg font-extrabold text-[#111111]">
                     {content.panelTitle}

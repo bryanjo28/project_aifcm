@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
@@ -28,7 +29,7 @@ type OrdersSummary = {
   total_revenue: number;
 };
 
-export default function OrdersPanel() {
+export default function OrdersPanel({ compact = false }: { compact?: boolean }) {
   const [orders, setOrders] = useState<AdminOrderItem[]>([]);
   const [summary, setSummary] = useState<OrdersSummary>({
     total_orders: 0,
@@ -36,11 +37,13 @@ export default function OrdersPanel() {
     pending_orders: 0,
     total_revenue: 0,
   });
+  const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [syncingCode, setSyncingCode] = useState<string | null>(null);
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
+    setError(false);
     try {
       const apiBaseUrl =
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
@@ -57,12 +60,14 @@ export default function OrdersPanel() {
         summary?: OrdersSummary;
       };
 
+      if (!res.ok || !json.ok) throw new Error("Gagal memuat transaksi");
       if (res.ok && json.ok) {
         setOrders(json.data ?? []);
         if (json.summary) setSummary(json.summary);
       }
     } catch (error) {
       console.error(error);
+      setError(true);
       toast.error("Gagal memuat daftar order.");
     } finally {
       setLoading(false);
@@ -111,15 +116,23 @@ export default function OrdersPanel() {
     }
   };
 
+  if (error) return (
+    <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm">
+      <p>Data penjualan belum bisa dimuat.</p>
+      <button type="button" onClick={() => void loadOrders()} className="mt-3 font-bold underline">Coba lagi</button>
+    </div>
+  );
+
   return (
     <div className="space-y-5">
+      {compact ? <Link href="/admin?tab=orders" className="inline-flex text-xs font-bold text-[#FF5C28] underline">Lihat semua transaksi →</Link> : null}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-[#111111]/12 bg-[#111111] p-4 text-white">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/65">
-            Total Revenue (Paid)
+            Pendapatan dari Transaksi Lunas
           </p>
           <p className="mt-2 text-2xl font-black">
-            Rp {summary.total_revenue.toLocaleString("id-ID")}
+            {loading ? "Memuat..." : `Rp ${summary.total_revenue.toLocaleString("id-ID")}`}
           </p>
         </div>
         <div className="rounded-2xl border border-[#111111]/12 bg-[#F7F6F2] p-4">
@@ -127,7 +140,7 @@ export default function OrdersPanel() {
             Order Lunas
           </p>
           <p className="mt-2 text-2xl font-black text-[#15803D]">
-            {summary.paid_orders}
+            {loading ? "—" : summary.paid_orders}
           </p>
         </div>
         <div className="rounded-2xl border border-[#111111]/12 bg-[#F7F6F2] p-4">
@@ -135,14 +148,14 @@ export default function OrdersPanel() {
             Menunggu Bayar
           </p>
           <p className="mt-2 text-2xl font-black text-[#A16207]">
-            {summary.pending_orders}
+            {loading ? "—" : summary.pending_orders}
           </p>
         </div>
       </div>
 
       <div className="flex items-center justify-between">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#6B6B63]">
-          Total {summary.total_orders} Transaksi
+          {loading ? "Memuat transaksi..." : compact ? `${Math.min(orders.length, 5)} transaksi terbaru · ${summary.total_orders} total transaksi` : `Total ${summary.total_orders} Transaksi`}
         </p>
         <button
           type="button"
@@ -164,9 +177,10 @@ export default function OrdersPanel() {
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-[#111111]">
-            <thead className="border-b-2 border-[#111111]/12 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#6B6B63]">
+        <div tabIndex={0} role="region" aria-label="Daftar transaksi" className="max-h-[32rem] overflow-auto rounded-xl focus-visible:outline-2 focus-visible:outline-[#FF5C28]">
+          <table className="w-full min-w-[640px] text-left text-sm text-[#111111]">
+            <caption className="sr-only">{compact ? "Lima transaksi terbaru" : "Riwayat transaksi member"}</caption>
+            <thead className="sticky top-0 z-10 bg-white border-b-2 border-[#111111]/12 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#6B6B63]">
               <tr>
                 <th className="py-3 pr-4">Order ID</th>
                 <th className="py-3 pr-4">Member</th>
@@ -177,7 +191,7 @@ export default function OrdersPanel() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#111111]/8">
-              {orders.map((order) => {
+              {(compact ? orders.slice(0, 5) : orders).map((order) => {
                 const statusStyle =
                   order.status === "paid"
                     ? "bg-[#ECFDF3] text-[#15803D] border-[#BBF7D0]"
@@ -210,7 +224,7 @@ export default function OrdersPanel() {
                       </span>
                     </td>
                     <td className="py-3.5 text-right">
-                      {order.status === "pending" ? (
+                      {!compact && order.status === "pending" ? (
                         <button
                           type="button"
                           disabled={syncingCode === order.order_code}

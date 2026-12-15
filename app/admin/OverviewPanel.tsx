@@ -8,9 +8,9 @@ import {
   Package,
   Sparkles,
   Users,
-  CheckCircle2,
   RefreshCw,
 } from "lucide-react";
+import OrdersPanel from "./orders/OrdersPanel";
 import type { Product } from "./products/types";
 
 type OverviewStats = {
@@ -124,8 +124,12 @@ export default function OverviewPanel({
 
   return (
     <div className="space-y-6">
+      <section className="rounded-2xl border border-[#111111]/15 bg-white p-5">
+        <h2 className="mb-4 text-lg font-extrabold text-[#111111]">Penjualan & Transaksi Terbaru</h2>
+        <OrdersPanel compact />
+      </section>
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <article className="relative overflow-hidden rounded-2xl border-2 border-[#111111] bg-[#111111] p-5 text-[#F7F6F2] shadow-[4px_4px_0px_#FF5C28]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-[0.14em] text-white/65">
@@ -176,23 +180,6 @@ export default function OverviewPanel({
           </p>
           <p className="mt-2 text-xs text-[#6B6B63]">
             Akun terdaftar (admin & member)
-          </p>
-        </article>
-
-        <article className="rounded-2xl border border-[#111111]/15 bg-white p-5 transition hover:border-[#111111]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#6B6B63]">
-              Backend Status
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ECFDF3] text-[#15803D]">
-              <CheckCircle2 size={18} />
-            </span>
-          </div>
-          <p className="mt-4 text-2xl font-black tracking-tight text-[#111111]">
-            MariaDB Ready
-          </p>
-          <p className="mt-2 text-xs text-[#6B6B63]">
-            Backblaze B2 + Video/PDF/Skill File aktif
           </p>
         </article>
       </div>

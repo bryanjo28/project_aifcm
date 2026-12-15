@@ -1,9 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
+  ArrowUpRight,
+  BookOpen,
+  Box,
   CreditCard,
   Download,
   ExternalLink,
@@ -76,9 +78,16 @@ type PublicCourseDetail = PublicCourseItem & {
   };
 };
 
-export default function MemberCoursePlayer() {
+export default function MemberCoursePlayer({
+  view = "courses",
+  onBrowseCatalog,
+}: {
+  view?: "courses" | "catalog";
+  onBrowseCatalog?: () => void;
+}) {
   const [courses, setCourses] = useState<PublicCourseItem[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
+  const [catalogError, setCatalogError] = useState(false);
   const [catalogProducts, setCatalogProducts] = useState<PublicProductItem[]>([]);
   const [myOrders, setMyOrders] = useState<UserOrderItem[]>([]);
   const [checkingOutId, setCheckingOutId] = useState<number | null>(null);
@@ -92,6 +101,7 @@ export default function MemberCoursePlayer() {
 
   const loadMemberData = async () => {
     setLoadingCourses(true);
+    setCatalogError(false);
     try {
       const apiBaseUrl =
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
@@ -127,7 +137,10 @@ export default function MemberCoursePlayer() {
           ok: boolean;
           data?: PublicProductItem[];
         };
-        setCatalogProducts(json.data ?? []);
+        setCatalogProducts((json.data ?? []).filter((product) => product.course_id !== null));
+      } else {
+        setCatalogProducts([]);
+        setCatalogError(true);
       }
 
       if (ordersRes.status === "fulfilled" && ordersRes.value.ok) {
@@ -139,6 +152,7 @@ export default function MemberCoursePlayer() {
       }
     } catch (error) {
       console.error(error);
+      setCatalogError(true);
       toast.error("Gagal memuat daftar kelas.");
     } finally {
       setLoadingCourses(false);
@@ -184,7 +198,7 @@ export default function MemberCoursePlayer() {
       await loadMemberData();
 
       if (json.data?.payment_url) {
-        window.open(json.data.payment_url, "_blank", "noopener,noreferrer");
+        window.location.assign(json.data.payment_url);
       }
     } catch (error) {
       console.error(error);
@@ -337,9 +351,9 @@ export default function MemberCoursePlayer() {
             Memuat materi kelas...
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_350px]">
+          <div className="course-player-grid grid gap-4">
             {/* Player / Content Viewer */}
-            <div className="space-y-5">
+            <div className="min-w-0 space-y-4">
               {!courseDetail.access.has_full_access ? (
                 <div className="rounded-2xl border-2 border-[#111111] bg-[#FFF0EB] p-4 text-sm text-[#111111]">
                   <p className="font-extrabold text-[#FF5C28]">
@@ -352,7 +366,7 @@ export default function MemberCoursePlayer() {
               ) : null}
 
               {!activeLesson ? (
-                <div className="rounded-3xl border border-dashed border-[#111111]/20 bg-white p-12 text-center">
+                <div className="course-empty-state">
                   <Lock size={28} className="mx-auto text-[#85857D]" />
                   <p className="mt-3 text-base font-extrabold text-[#111111]">
                     Belum ada lesson yang bisa dibuka.
@@ -405,11 +419,11 @@ export default function MemberCoursePlayer() {
                       <iframe
                         src={activeLesson.lesson.content_url}
                         title={activeLesson.lesson.title}
-                        className="h-[520px] w-full rounded-2xl border border-[#111111]/15 bg-white"
+                        className="h-[60dvh] min-h-64 w-full rounded-2xl border border-[#111111]/15 bg-white"
                       />
                     </div>
                   ) : activeLesson.lesson.content_type === "file" ? (
-                    <div className="bg-[#111111] p-8 text-[#F7F6F2]">
+                    <div className="bg-[#111111] p-4 text-[#F7F6F2] sm:p-6">
                       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                         <div className="flex items-center gap-4">
                           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5C28] text-white">
@@ -442,7 +456,7 @@ export default function MemberCoursePlayer() {
                     </div>
                   ) : null}
 
-                  <div className="p-6">
+                  <div className="p-4 sm:p-5">
                     <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#FF5C28]">
                       {activeLesson.moduleTitle}
                     </p>
@@ -460,7 +474,7 @@ export default function MemberCoursePlayer() {
             </div>
 
             {/* Curriculum Sidebar */}
-            <aside className="rounded-3xl border border-[#111111]/15 bg-white p-5">
+            <aside className="min-w-0 self-start rounded-2xl border border-[#111111]/15 bg-white p-4">
               <div className="border-b border-[#111111]/10 pb-3">
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#6B6B63]">
                   Kurikulum Kelas
@@ -472,10 +486,10 @@ export default function MemberCoursePlayer() {
 
               <div className="mt-4 space-y-4">
                 {courseDetail.modules.map((mod) => (
-                  <div key={mod.id} className="space-y-2">
-                    <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-[#52524C]">
-                      {mod.title}
-                    </p>
+                  <details key={mod.id} open className="group rounded-xl border border-[#111111]/10 bg-[#F7F6F2] p-2">
+                    <summary className="cursor-pointer px-2 py-3 text-xs font-extrabold text-[#52524C]">
+                      {mod.title} <span className="font-normal">({mod.lessons.length} materi)</span>
+                    </summary>
                     {mod.lessons.length === 0 ? (
                       <p className="rounded-xl bg-[#F7F6F2] px-3 py-2 text-xs text-[#85857D]">
                         {courseDetail.access.has_full_access
@@ -513,7 +527,7 @@ export default function MemberCoursePlayer() {
                                 )}
                               </span>
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-bold">
+                                <p className="text-xs font-bold [overflow-wrap:anywhere]">
                                   {lesson.title}
                                 </p>
                                 <p
@@ -532,7 +546,7 @@ export default function MemberCoursePlayer() {
                         })}
                       </div>
                     )}
-                  </div>
+                  </details>
                 ))}
               </div>
             </aside>
@@ -544,32 +558,36 @@ export default function MemberCoursePlayer() {
 
   return (
     <div className="space-y-5">
-      {loadingCourses ? (
+      {view === "catalog" && loadingCourses ? (
+        <p role="status" className="text-sm text-[#6B6B63]">Memuat katalog kelas...</p>
+      ) : null}
+      {view === "catalog" ? null : loadingCourses ? (
         <p className="text-sm font-medium text-[#6B6B63]">
           Memuat daftar kelas...
         </p>
       ) : courses.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[#111111]/20 bg-white p-12 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#FF5C28]">
-            <Lock size={22} />
+        <div className="course-empty-state">
+          <div className="course-empty-art">
+            <BookOpen size={28} aria-hidden="true" />
           </div>
           <p className="mt-4 text-lg font-extrabold text-[#111111]">
-            Belum ada kelas yang terbuka di akunmu.
+            Skill baru dimulai dari sini.
           </p>
           <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#6B6B63]">
-            Kelas yang sudah kamu beli atau dibuka aksesnya oleh admin akan otomatis muncul di halaman ini.
+            Pilih kelas pertamamu dan mulai berkarya. Semua kelas yang kamu miliki akan tersimpan di sini.
           </p>
-          <div className="mt-6 flex justify-center">
+          {catalogProducts.some((product) => !courses.some((owned) => owned.id === product.course_id)) ? <div className="mt-6 flex justify-center">
             <a
               href="#katalog-kelas"
-              className="inline-flex items-center gap-2 rounded-full border-2 border-[#111111] bg-[#FF5C28] px-5 py-2.5 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:bg-[#E24A19]"
+              onClick={onBrowseCatalog ? (event) => { event.preventDefault(); onBrowseCatalog(); } : undefined}
+              className="dashboard-primary-action"
             >
-              Lihat Paket Kelas
+              Jelajahi Kelas <ArrowUpRight size={16} aria-hidden="true" />
             </a>
-          </div>
+          </div> : null}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="dashboard-card-grid grid gap-4">
           {courses.map((course) => (
             <article
               key={course.id}
@@ -624,23 +642,26 @@ export default function MemberCoursePlayer() {
       )}
 
       {/* Katalog Kelas untuk Checkout Sumopod */}
-      {catalogProducts.filter(
-        (prod) => !courses.some((owned) => owned.id === prod.course_id)
-      ).length > 0 ? (
+      {!loadingCourses && view === "catalog" ? (
         <section
           id="katalog-kelas"
-          className="space-y-4 border-t border-[#111111]/10 pt-6"
+          className="scroll-mt-6 space-y-4"
         >
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#FF5C28]">
-              Buka Akses Kelas
-            </p>
-            <h2 className="mt-1 text-xl font-extrabold text-[#111111]">
-              Katalog Kelas Tersedia (Bayar via QRIS)
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-[#263D2E]">Temukan kelas pilihanmu</h2>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E9DF] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#7B8779]">
+              <CreditCard size={12} aria-hidden="true" /> Pembayaran QRIS
+            </span>
           </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {catalogError ? (
+            <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm">
+              <p>Katalog kelas belum bisa dimuat.</p>
+              <button type="button" onClick={() => void loadMemberData()} className="mt-3 font-bold underline">Coba lagi</button>
+            </div>
+          ) : !catalogProducts.some((product) => !courses.some((owned) => owned.id === product.course_id)) ? (
+            <p className="rounded-2xl border border-dashed border-[#111111]/20 bg-white p-6 text-sm text-[#6B6B63]">{courses.length ? "Semua kelas yang tersedia sudah kamu miliki." : "Belum ada kelas yang dijual. Silakan cek kembali nanti."}</p>
+          ) : null}
+          <div className="dashboard-card-grid grid gap-4">
             {catalogProducts
               .filter(
                 (prod) => !courses.some((owned) => owned.id === prod.course_id)
@@ -648,8 +669,13 @@ export default function MemberCoursePlayer() {
               .map((prod) => (
                 <article
                   key={prod.id}
-                  className="flex flex-col rounded-3xl border border-[#111111]/15 bg-white p-5"
+                  className="catalog-card"
                 >
+                  <div className="catalog-card-cover">
+                    {prod.thumbnail_url ? <img src={prod.thumbnail_url} alt="" loading="lazy" /> : <Box size={48} strokeWidth={1.25} aria-hidden="true" />}
+                  </div>
+                  <div className="catalog-card-body">
+                  <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.13em] text-[#8B977E]">Kelas online</p>
                   <h3 className="text-base font-extrabold text-[#111111]">
                     {prod.title}
                   </h3>
@@ -664,15 +690,16 @@ export default function MemberCoursePlayer() {
                   <div className="mt-auto pt-4">
                     <button
                       type="button"
-                      disabled={checkingOutId === prod.id}
+                      disabled={checkingOutId !== null}
                       onClick={() => void handleCheckout(prod)}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#111111] bg-[#111111] px-4 py-2.5 text-xs font-extrabold text-white transition hover:border-[#FF5C28] hover:bg-[#FF5C28] disabled:opacity-60"
+                      className="dashboard-primary-action disabled:cursor-wait disabled:opacity-60"
                     >
                       <CreditCard size={14} />
                       {checkingOutId === prod.id
                         ? "Membuat Pembayaran..."
-                        : "Bayar via QRIS (Sumopod)"}
+                        : "Beli Kelas"}
                     </button>
+                  </div>
                   </div>
                 </article>
               ))}
@@ -708,7 +735,7 @@ export default function MemberCoursePlayer() {
                 </div>
 
                 {order.status === "pending" ? (
-                  <div className="flex items-center gap-2">
+                  <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                     {order.payment_url ? (
                       <a
                         href={order.payment_url}
@@ -721,11 +748,12 @@ export default function MemberCoursePlayer() {
                     ) : null}
                     <button
                       type="button"
-                      onClick={() => void loadMemberData()}
+                      disabled={syncingOrderCode !== null}
+                      onClick={() => void handleSyncOrder(order.order_code)}
                       className="inline-flex items-center gap-1 rounded-full border border-[#111111]/20 bg-[#F7F6F2] px-3 py-1.5 font-bold text-[#111111] hover:border-[#111111]"
                     >
                       <RefreshCw size={12} />
-                      Refresh Status
+                      {syncingOrderCode === order.order_code ? "Memeriksa..." : "Cek Status Pembayaran"}
                     </button>
                   </div>
                 ) : null}

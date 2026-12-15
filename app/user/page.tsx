@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, LogOut, Shield, Sparkles } from "lucide-react";
+import { BookOpen, Shield, ShoppingBag, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
+import DashboardSidebar from "@/app/components/layout/DashboardSidebar";
 import MemberCoursePlayer from "./MemberCoursePlayer";
 import MemberGalleryView from "./MemberGalleryView";
 
@@ -17,13 +18,18 @@ type AuthUser = {
   isActive: boolean;
 };
 
-type MemberTab = "courses" | "gallery";
+type MemberTab = "courses" | "catalog" | "gallery";
 
 export default function UserPage() {
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [activeTab, setActiveTab] = useState<MemberTab>("courses");
+
+  const switchTab = (tab: MemberTab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
 
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_BYPASS_DASHBOARD_AUTH === "true") {
@@ -106,142 +112,56 @@ export default function UserPage() {
   if (!user) return null;
 
   return (
-    <main className="min-h-screen bg-[#F7F6F2] px-3 py-3 text-[#111111] md:px-6 md:py-5">
-      <section className="mx-auto grid min-h-[calc(100vh-40px)] w-full max-w-[1640px] grid-cols-1 overflow-hidden rounded-3xl border border-[#111111]/15 bg-[#F7F6F2] shadow-[0_20px_50px_rgba(17,17,17,0.06)] md:grid-cols-[260px_minmax(0,1fr)]">
-        {/* Member Sidebar */}
-        <aside className="flex h-full flex-col border-b border-[#111111]/12 bg-white p-5 md:border-b-0 md:border-r md:p-6">
-          <div className="border-b border-[#111111]/10 pb-5">
-            <div className="flex items-center gap-2">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#FF5C28]" />
-              <p className="text-xs font-extrabold tracking-[0.22em] text-[#111111]">
-                MEMBER AREA
-              </p>
-            </div>
-            <p className="mt-1.5 text-xs font-medium text-[#6B6B63]">
-              Kelas Video & Galeri Prompt
-            </p>
-          </div>
-
-          <nav className="mt-5 space-y-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveTab("courses")}
-              className={`flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3 text-left transition ${
-                activeTab === "courses"
-                  ? "border-[#111111] bg-[#111111] text-white shadow-[3px_3px_0px_#FF5C28]"
-                  : "border-transparent text-[#111111] hover:border-[#111111]/15 hover:bg-[#F7F6F2]"
-              }`}
-            >
-              <span
-                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
-                  activeTab === "courses"
-                    ? "bg-[#FF5C28] text-white"
-                    : "bg-[#F2F0E8] text-[#111111]"
-                }`}
-              >
-                <BookOpen size={16} />
-              </span>
-              <div>
-                <p className="text-sm font-bold">Kelas Saya</p>
-                <p
-                  className={`mt-0.5 text-xs ${
-                    activeTab === "courses" ? "text-white/70" : "text-[#6B6B63]"
-                  }`}
-                >
-                  Video, PDF & File Skill
-                </p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("gallery")}
-              className={`flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3 text-left transition ${
-                activeTab === "gallery"
-                  ? "border-[#111111] bg-[#111111] text-white shadow-[3px_3px_0px_#FF5C28]"
-                  : "border-transparent text-[#111111] hover:border-[#111111]/15 hover:bg-[#F7F6F2]"
-              }`}
-            >
-              <span
-                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
-                  activeTab === "gallery"
-                    ? "bg-[#FF5C28] text-white"
-                    : "bg-[#F2F0E8] text-[#111111]"
-                }`}
-              >
-                <Sparkles size={16} />
-              </span>
-              <div>
-                <p className="text-sm font-bold">Galeri Prompt</p>
-                <p
-                  className={`mt-0.5 text-xs ${
-                    activeTab === "gallery" ? "text-white/70" : "text-[#6B6B63]"
-                  }`}
-                >
-                  Contoh gaya siap salin
-                </p>
-              </div>
-            </button>
-
+    <main className="dashboard-shell min-h-dvh bg-[#F7F6F2] text-[#111111]">
+      <section className="dashboard-frame mx-auto grid min-h-dvh w-full max-w-[1800px] grid-cols-1 border border-[#111111]/15 bg-[#F7F6F2] shadow-[0_20px_50px_rgba(17,17,17,0.06)] lg:grid-cols-[220px_minmax(0,1fr)]">
+        <DashboardSidebar user={user} onLogout={handleLogout}>
+          <nav aria-label="Menu member" className="sidebar-nav">
+            <p className="sidebar-nav-caption" data-sidebar-label>EXPLORE & LEARN</p>
+            {[
+              { key: "courses" as const, label: "Kelas Saya", hint: "Lanjutkan perjalanan belajarmu", icon: BookOpen },
+              { key: "catalog" as const, label: "Kelas & Paket", hint: "Temukan skill berikutnya", icon: ShoppingBag },
+              { key: "gallery" as const, label: "Galeri Prompt", hint: "Inspirasi untuk karya barumu", icon: Sparkles },
+            ].map(({ key, label, hint, icon: Icon }) => (
+              <button key={key} type="button" data-nav-item aria-label={label} title={label}
+                aria-current={activeTab === key ? "page" : undefined}
+                className="sidebar-nav-item" onClick={() => switchTab(key)}>
+                <span className="sidebar-nav-icon"><Icon size={19} aria-hidden="true" /></span>
+                <span data-sidebar-label className="min-w-0 text-left"><strong>{label}</strong><small>{hint}</small></span>
+              </button>
+            ))}
             {user.role === "admin" ? (
-              <Link
-                href="/admin?tab=overview"
-                className="flex w-full items-center gap-2.5 rounded-2xl border border-[#FFD4C6] bg-[#FFF0EB] px-3.5 py-2.5 text-xs font-extrabold text-[#FF5C28] transition hover:border-[#FF5C28]"
-              >
-                <Shield size={15} />
-                Kembali ke Admin Panel
+              <Link href="/admin?tab=overview" className="sidebar-nav-item sidebar-admin-link" data-nav-item aria-label="Admin Panel" title="Admin Panel">
+                <span className="sidebar-nav-icon"><Shield size={18} aria-hidden="true" /></span>
+                <span data-sidebar-label><strong>Admin Panel</strong></span>
               </Link>
             ) : null}
           </nav>
-
-          <div className="mt-auto space-y-3 pt-6">
-            <div className="rounded-2xl border border-[#111111]/12 bg-[#F7F6F2] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-sm font-bold text-[#111111]">
-                  {user.name}
-                </p>
-                <span className="shrink-0 rounded-full bg-[#111111] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
-                  {user.role}
-                </span>
-              </div>
-              <p className="mt-1.5 truncate text-xs text-[#6B6B63]">
-                {user.email}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#111111]/15 bg-white px-4 py-2.5 text-sm font-bold text-[#111111] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
-            >
-              <LogOut size={15} />
-              Logout
-            </button>
-          </div>
-        </aside>
+        </DashboardSidebar>
 
         {/* Main Content */}
-        <section className="flex min-w-0 flex-col p-5 md:p-8">
-          <header className="border-b border-[#111111]/12 pb-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#111111]/15 bg-white px-3 py-1">
+        <section className="dashboard-content flex min-w-0 flex-col p-4 sm:p-5 lg:p-7">
+          <header className="member-page-header">
+            <div className="inline-flex items-center gap-2 text-sm text-[#727874]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#FF5C28]" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#52524C]">
+              <span className="text-xs font-medium text-[#727874]">
                 Halo, {user.name}
               </span>
             </div>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#111111] md:text-4xl">
-              {activeTab === "courses" ? "Kelas & Materi Belajar" : "Galeri Gaya & Prompt"}
+            <h1 className="mt-2 text-[1.65rem] font-extrabold tracking-tight text-[#19241F] sm:text-3xl">
+              {activeTab === "courses" ? "Kelas Saya" : activeTab === "catalog" ? "Kelas & Paket" : "Galeri Gaya & Prompt"}
             </h1>
-            <p className="mt-1.5 text-sm text-[#52524C]">
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#727874]">
               {activeTab === "courses"
-                ? "Tonton video kelas, baca modul PDF, dan download file skill/template langsung dari dashboard."
+                ? "Satu tempat untuk video, materi, dan semua ide yang siap kamu wujudkan."
+                : activeTab === "catalog"
+                ? "Temukan kelas berikutnya dan buka akses melalui pembayaran QRIS."
                 : "Jelajahi contoh gaya visual dan salin prompt siap pakai dalam satu klik."}
             </p>
           </header>
 
-          <div className="mt-6">
-            {activeTab === "courses" ? (
-              <MemberCoursePlayer />
+          <div key={activeTab} className="dashboard-view mt-5 min-w-0">
+            {activeTab !== "gallery" ? (
+              <MemberCoursePlayer key={activeTab} view={activeTab} onBrowseCatalog={() => switchTab("catalog")} />
             ) : (
               <MemberGalleryView />
             )}

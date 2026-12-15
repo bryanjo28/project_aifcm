@@ -1042,8 +1042,8 @@ export default function AdminProductDetailPage() {
     : `Course #${product.course_id} aktif — susun chapter, upload video/PDF/file skill ke Backblaze, lalu simpan per lesson.`;
 
   return (
-    <main className="min-h-screen bg-[#F7F6F2] px-3 py-3 text-[#111111] md:px-6 md:py-5">
-      <section className="mx-auto grid min-h-[calc(100vh-40px)] w-full max-w-[1640px] grid-cols-1 overflow-hidden rounded-3xl border border-[#111111]/15 bg-[#F7F6F2] shadow-[0_20px_50px_rgba(17,17,17,0.06)] md:grid-cols-[270px_minmax(0,1fr)]">
+    <main className="dashboard-shell min-h-dvh bg-[#F7F6F2] text-[#111111]">
+      <section className="dashboard-frame mx-auto grid min-h-dvh w-full max-w-[1800px] grid-cols-1 border border-[#111111]/15 bg-[#F7F6F2] shadow-[0_20px_50px_rgba(17,17,17,0.06)] lg:grid-cols-[220px_minmax(0,1fr)]">
         <AdminSidebar
           activeTab="products"
           items={adminSidebarItems}
@@ -1051,7 +1051,7 @@ export default function AdminProductDetailPage() {
           onLogout={handleLogout}
         />
 
-        <section className="overflow-y-auto p-5 md:p-8">
+        <section className="min-w-0 p-4 sm:p-5 lg:p-6">
           <div className="rounded-3xl border border-[#111111]/15 bg-white text-[#111111]">
             <div className="border-b border-[#111111]/12 px-5 py-5 md:px-8 md:py-6">
               <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
@@ -1067,7 +1067,7 @@ export default function AdminProductDetailPage() {
 
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="max-w-4xl text-3xl font-extrabold tracking-tight text-[#111111] md:text-4xl">
+                      <h1 className="max-w-4xl text-2xl font-extrabold tracking-tight text-[#111111] lg:text-3xl">
                         {pageTitle}
                       </h1>
                       {product.course_id ? (
