@@ -255,7 +255,7 @@ export default function PromptPlaygroundSection() {
               <button
                 type="button"
                 onClick={() => void handleCopy()}
-                className="btn-neon-lime inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold"
+                className="btn-neon-lime inline-flex items-center gap-2 rounded-full bg-[#D7FF00] px-5 py-2.5 text-xs font-extrabold text-[#101010]"
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
                 <span>{copied ? "Prompt Tersalin!" : "Salin Prompt Ini"}</span>

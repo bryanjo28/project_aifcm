@@ -200,7 +200,7 @@ export default function EditorialLanding() {
   };
 
   return (
-    <div className="bg-noface-grid min-h-screen text-[#F5F5F5]">
+    <div className="bg-noface-grid min-h-screen bg-[#101010] text-[#F5F5F5]">
       {/* Fixed Futuristic Frosted-Dark Floating Navbar */}
       <div
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
@@ -250,7 +250,7 @@ export default function EditorialLanding() {
             {currentUser ? (
               <Link
                 href={currentUser.role === "admin" ? "/admin?tab=overview" : "/user"}
-                className="btn-neon-lime rounded-full px-3.5 py-2 text-xs font-extrabold sm:px-4"
+                className="btn-neon-lime rounded-full bg-[#D7FF00] px-3.5 py-2 text-xs font-extrabold text-[#101010] sm:px-4"
               >
                 Dashboard ({currentUser.name.split(" ")[0]})
               </Link>
@@ -264,7 +264,7 @@ export default function EditorialLanding() {
                 </Link>
                 <Link
                   href="/register"
-                  className="btn-neon-lime rounded-full px-3.5 py-2 text-xs font-extrabold sm:px-4"
+                  className="btn-neon-lime rounded-full bg-[#D7FF00] px-3.5 py-2 text-xs font-extrabold text-[#101010] sm:px-4"
                 >
                   Mulai Belajar
                 </Link>
@@ -367,7 +367,7 @@ export default function EditorialLanding() {
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
               <Link
                 href={currentUser ? "/user" : "/register"}
-                className="btn-neon-lime inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3.5 text-sm font-extrabold"
+                className="btn-neon-lime inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-7 py-3.5 text-sm font-extrabold text-[#101010]"
               >
                 <span>
                   {currentUser ? "Buka Member Area" : "Daftar & Intip Preview Gratis"}
@@ -563,7 +563,7 @@ export default function EditorialLanding() {
 
               <Link
                 href={currentUser ? "/user" : "/register"}
-                className="btn-neon-lime inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full px-5 py-3 text-xs font-extrabold"
+                className="btn-neon-lime inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-5 py-3 text-xs font-extrabold text-[#101010]"
               >
                 <span>Buka Semua di Member Area</span>
                 <ArrowRight size={14} className="shrink-0" />
@@ -808,7 +808,7 @@ export default function EditorialLanding() {
               <div className="mt-auto pt-8">
                 <Link
                   href={currentUser ? "/user" : "/register"}
-                  className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-3.5 text-sm font-extrabold"
+                  className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-6 py-3.5 text-sm font-extrabold text-[#101010]"
                 >
                   <span>Ambil Plus • Rp199.000</span>
                   <ArrowRight size={15} className="shrink-0" />
