@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Eye,
   Film,
+  Sparkles,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -17,13 +18,11 @@ export type ShowcaseReel = {
   views: string;
   src: string;
   caption: string;
+  isHero?: boolean;
 };
 
-/**
- * Template daftar video showcase 9:16 — nanti cukup ganti/tambah URL video
- * (bisa dari /videos/showcase/... atau link Cloudflare/Backblaze CDN).
- */
 export const SHOWCASE_REELS: ShowcaseReel[] = [
+  // 1. Konten Misteri
   {
     id: "enfield",
     title: "The Enfield Poltergeist",
@@ -31,6 +30,7 @@ export const SHOWCASE_REELS: ShowcaseReel[] = [
     views: "927K",
     src: "/videos/showcase/enfield-poltergeist.mp4",
     caption: "Storytelling misteri 9:16 dengan pacing dramatis & visual AI.",
+    isHero: true,
   },
   {
     id: "bermuda",
@@ -56,7 +56,122 @@ export const SHOWCASE_REELS: ShowcaseReel[] = [
     src: "/videos/showcase/anneliese-michel.mp4",
     caption: "Pacing 60 detik padat, lighting moody & motion kamera halus.",
   },
+
+  // 2. Animasi Stickman 2D
+  {
+    id: "pulang",
+    title: "Kirim Uang vs Pulang",
+    category: "Animasi Stickman",
+    views: "927K",
+    src: "/videos/showcase/pulang.mp4",
+    caption: "Satu karakter, dua pilihan hidup — format viral 2D stickman AI.",
+    isHero: true,
+  },
+  {
+    id: "nikah",
+    title: "Siapa yang Siap Pas Mau Nikah?",
+    category: "Animasi Stickman",
+    views: "394K",
+    src: "/videos/showcase/nikah.mp4",
+    caption: "Perbandingan visual split-screen otomatis dari 1 prompt teks.",
+  },
+  {
+    id: "gerobak",
+    title: "Sama-Sama Mau Jualan",
+    category: "Animasi Stickman",
+    views: "344K",
+    src: "/videos/showcase/gerobak.mp4",
+    caption: "Overthinker vs Doer — resep animasi edukasi finansial 9:16.",
+  },
+  {
+    id: "satu-pipa",
+    title: "Gaji Cuma Satu Pipa",
+    category: "Animasi Stickman",
+    views: "208K",
+    src: "/videos/showcase/satu-pipa.mp4",
+    caption: "Analogi visual tajam yang gampang bikin penonton save & share.",
+  },
+
+  // 3. Cerita Anime AI
+  {
+    id: "an-pintu",
+    title: "Pintu di Ujung Gang",
+    category: "Cerita Anime AI",
+    views: "480K",
+    src: "/videos/showcase/an-pintu.mp4",
+    caption: "Cerita misteri gaya anime — gambar hingga gerakannya dibuat AI.",
+    isHero: true,
+  },
+  {
+    id: "an-bilik-foto",
+    title: "Bilik Foto Mal",
+    category: "Cerita Anime AI",
+    views: "310K",
+    src: "/videos/showcase/an-bilik-foto.mp4",
+    caption: "Karakter konsisten tiap adegan dengan atmosfer thriller harian.",
+  },
+  {
+    id: "an-rumah-sakit",
+    title: "Lorong Rumah Sakit",
+    category: "Cerita Anime AI",
+    views: "275K",
+    src: "/videos/showcase/an-rumah-sakit.mp4",
+    caption: "Storytelling horor psikologis dengan subtitle & pacing otomatis.",
+  },
+
+  // 4. Animasi 3D
+  {
+    id: "tanjakan-3d",
+    title: "Tanjakan 3D Visual",
+    category: "Animasi 3D",
+    views: "290K",
+    src: "/videos/showcase/tanjakan-3d.mp4",
+    caption: "Visual 3D metafora perjalanan & progres yang langsung eye-catching.",
+  },
+  {
+    id: "bukit-3d",
+    title: "Bukit 3D + Data Lari",
+    category: "Animasi 3D",
+    views: "230K",
+    src: "/videos/showcase/bukit-3d.mp4",
+    caption: "Kombinasi terrain 3D & data overlay untuk konten edukasi modern.",
+  },
+
+  // 5. AI Motion & Edit
+  {
+    id: "heyjasz-motion",
+    title: "AI Motion Graphics Workflow",
+    category: "AI Motion & Edit",
+    views: "320K",
+    src: "/videos/showcase/heyjasz-motion.mp4",
+    caption: "Motion graphics modern & transisi dinamis dibantu agen AI.",
+  },
+  {
+    id: "heyjasz-ai-edit",
+    title: "Auto-Edit Video AI",
+    category: "AI Motion & Edit",
+    views: "260K",
+    src: "/videos/showcase/heyjasz-ai-edit.mp4",
+    caption: "Potong pacing, b-roll, dan efek visual jauh lebih cepat dengan skill AI.",
+  },
+  {
+    id: "heyjasz-skill",
+    title: "Resep Skill Pack AI",
+    category: "AI Motion & Edit",
+    views: "195K",
+    src: "/videos/showcase/heyjasz-skill.mp4",
+    caption: "Tinggal panggil folder skill, agen AI bantu susun sampai render.",
+  },
 ];
+
+const SHOWCASE_CATEGORIES = [
+  "Semua",
+  "Konten Misteri",
+  "Animasi Stickman",
+  "Cerita Anime AI",
+  "Animasi 3D",
+  "AI Motion & Edit",
+] as const;
 
 function HeroDeckVideo({
   src,
@@ -97,24 +212,23 @@ function HeroDeckVideo({
 export function HeroVideoDeck() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [unmutedId, setUnmutedId] = useState<string | null>(null);
-  const deckItems = SHOWCASE_REELS.slice(0, 3);
+  const deckItems = SHOWCASE_REELS.filter((item) => item.isHero);
 
   return (
     <div className="relative mx-auto flex h-[395px] w-full max-w-[330px] items-center justify-center sm:h-[470px] sm:max-w-[420px]">
-      {/* Soft warm glow behind fanned cards */}
-      <div className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-[#FF5C28]/25 via-[#FFD84D]/30 to-[#14B8A6]/20 blur-2xl" />
+      {/* Cyber Neon Lime + Violet glow behind fanned cards */}
+      <div className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-[#9B5CFF]/35 via-[#D7FF00]/20 to-[#9B5CFF]/30 blur-3xl" />
 
       {deckItems.map((reel, idx) => {
         const offset = (idx - activeIndex + deckItems.length) % deckItems.length;
-        // 0 = front center, 1 = right back, 2 = left back
         const isFront = offset === 0;
         const isRight = offset === 1;
 
         const positionClasses = isFront
-          ? "z-30 translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100 shadow-[0_28px_60px_-15px_rgba(19,32,46,0.45)]"
+          ? "z-30 translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100 border-[#D7FF00]/75 shadow-[0_28px_70px_-15px_rgba(215,255,0,0.22),0_0_0_1px_rgba(215,255,0,0.35)]"
           : isRight
-            ? "z-20 translate-x-9 translate-y-3 rotate-[6deg] scale-[0.86] opacity-90 sm:translate-x-14 sm:rotate-[7deg] sm:scale-[0.88] hover:translate-x-11 sm:hover:translate-x-16 hover:rotate-[9deg] cursor-pointer shadow-[0_18px_36px_-15px_rgba(19,32,46,0.3)]"
-            : "z-10 -translate-x-9 translate-y-3 -rotate-[6deg] scale-[0.86] opacity-90 sm:-translate-x-14 sm:-rotate-[7deg] sm:scale-[0.88] hover:-translate-x-11 sm:hover:-translate-x-16 hover:-rotate-[9deg] cursor-pointer shadow-[0_18px_36px_-15px_rgba(19,32,46,0.3)]";
+            ? "z-20 translate-x-9 translate-y-3 rotate-[6deg] scale-[0.86] opacity-85 border-white/15 sm:translate-x-14 sm:rotate-[7deg] sm:scale-[0.88] hover:translate-x-11 sm:hover:translate-x-16 hover:rotate-[9deg] hover:border-[#9B5CFF]/60 cursor-pointer shadow-[0_18px_36px_-15px_rgba(0,0,0,0.7)]"
+            : "z-10 -translate-x-9 translate-y-3 -rotate-[6deg] scale-[0.86] opacity-85 border-white/15 sm:-translate-x-14 sm:-rotate-[7deg] sm:scale-[0.88] hover:-translate-x-11 sm:hover:-translate-x-16 hover:-rotate-[9deg] hover:border-[#9B5CFF]/60 cursor-pointer shadow-[0_18px_36px_-15px_rgba(0,0,0,0.7)]";
 
         const isMuted = unmutedId !== reel.id || !isFront;
 
@@ -127,13 +241,13 @@ export function HeroVideoDeck() {
                 setUnmutedId(null);
               }
             }}
-            className={`absolute aspect-[9/16] w-[205px] overflow-hidden rounded-[26px] border-2 border-white/80 bg-[#13202E] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[248px] sm:rounded-[28px] ${positionClasses}`}
+            className={`absolute aspect-[9/16] w-[205px] overflow-hidden rounded-[26px] border-2 bg-[#101010] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[248px] sm:rounded-[28px] ${positionClasses}`}
           >
             <HeroDeckVideo src={reel.src} isFront={isFront} isMuted={isMuted} />
 
             {/* Top gradient & Mute button */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/55 to-transparent" />
-            <div className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/70 to-transparent" />
+            <div className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-bold text-[#E7D9FF] backdrop-blur-md">
               {reel.category}
             </div>
 
@@ -145,16 +259,16 @@ export function HeroVideoDeck() {
                   e.stopPropagation();
                   setUnmutedId(isMuted ? reel.id : null);
                 }}
-                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md transition hover:scale-110 hover:bg-[#FF5C28]"
+                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/65 text-[#F5F5F5] backdrop-blur-md transition hover:scale-110 hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
               >
                 {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
               </button>
             ) : null}
 
             {/* Bottom info overlay */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3.5 text-left text-white">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-3.5 text-left text-[#F5F5F5]">
               <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold backdrop-blur-md">
-                <Eye size={11} className="text-[#FFD84D]" />
+                <Eye size={11} className="text-[#D7FF00]" />
                 {reel.views}
               </span>
               <p className="mt-1.5 line-clamp-1 text-xs font-extrabold">
@@ -166,7 +280,7 @@ export function HeroVideoDeck() {
       })}
 
       {/* Deck dots selector */}
-      <div className="absolute -bottom-2 z-40 flex items-center gap-2 rounded-full border border-[#13202E]/10 bg-white/90 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+      <div className="absolute -bottom-2 z-40 flex items-center gap-2 rounded-full border border-white/15 bg-[#16161C]/90 px-3.5 py-1.5 shadow-lg backdrop-blur-md">
         {deckItems.map((reel, idx) => (
           <button
             key={reel.id}
@@ -178,8 +292,8 @@ export function HeroVideoDeck() {
             }}
             className={`h-2 rounded-full transition-all ${
               idx === activeIndex
-                ? "w-6 bg-[#FF5C28]"
-                : "w-2 bg-[#13202E]/25 hover:bg-[#13202E]/50"
+                ? "w-6 bg-[#D7FF00] shadow-[0_0_10px_rgba(215,255,0,0.6)]"
+                : "w-2 bg-white/25 hover:bg-white/50"
             }`}
           />
         ))}
@@ -190,11 +304,13 @@ export function HeroVideoDeck() {
 
 export default function MotionVideoShowcase() {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string>("Konten Misteri");
+  const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
   const [unmutedId, setUnmutedId] = useState<string | null>(null);
 
-  const categories = ["Konten Misteri"];
-  const filtered = SHOWCASE_REELS.filter((r) => r.category === selectedCategory);
+  const filtered =
+    selectedCategory === "Semua"
+      ? SHOWCASE_REELS
+      : SHOWCASE_REELS.filter((r) => r.category === selectedCategory);
 
   const scrollByCards = (direction: -1 | 1) => {
     const el = scrollerRef.current;
@@ -203,72 +319,81 @@ export default function MotionVideoShowcase() {
   };
 
   return (
-    <section id="contoh-video" className="px-4 py-14 md:px-6 md:py-20">
+    <section id="contoh-video" className="relative scroll-mt-24 px-4 py-12 md:px-6 md:py-20">
       <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0EB] px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF5C28]">
-              <Film size={13} />
-              Cuplikan Hasil Konten
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#E7D9FF]">
+              <Film size={13} className="text-[#D7FF00]" />
+              AI Video Lab Showcase
             </span>
-            <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#13202E] md:text-5xl">
-              Format video yang bisa kamu bikin.
+            <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#F5F5F5] md:text-5xl">
+              5 format video AI yang{" "}
+              <span className="text-[#D7FF00]">siap kamu salin.</span>
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#48596B]">
-              Semua resep, workflow, dan aset di balik video 9:16 di bawah ini ada di dalam kelas. Tap ikon suara untuk dengar audionya.
+            <p className="mt-2 max-w-xl text-sm text-[#A1A1AA]">
+              Mulai dari konten misteri, stickman 2D, cerita anime AI, animasi 3D, sampai AI motion edit — semua resep &amp; skill pack-nya tersedia di dalam kelas.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {categories.map((cat) => (
+          <div className="hidden items-center gap-2 self-end md:flex">
+            <button
+              type="button"
+              aria-label="Geser kiri"
+              onClick={() => scrollByCards(-1)}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#17171D] text-[#F5F5F5] transition hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              aria-label="Geser kanan"
+              onClick={() => scrollByCards(1)}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#17171D] text-[#F5F5F5] transition hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+
+        {/* Category Filter Tabs (1-row horizontal swipe on mobile, wrap on sm+) */}
+        <div className="-mx-4 mt-5 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-6 sm:flex-wrap sm:overflow-visible sm:px-0">
+          {SHOWCASE_CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
               <button
                 key={cat}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`rounded-full border px-4 py-2 text-xs font-bold transition ${
-                  selectedCategory === cat
-                    ? "border-[#13202E] bg-[#13202E] text-white"
-                    : "border-[#13202E]/12 bg-white text-[#48596B] hover:border-[#13202E]/35"
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  setUnmutedId(null);
+                  scrollerRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+                }}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-extrabold transition ${
+                  active
+                    ? "border-[#D7FF00] bg-[#D7FF00] text-[#101010] shadow-[0_0_20px_rgba(215,255,0,0.3)]"
+                    : "border-white/12 bg-[#17171D]/90 text-[#A1A1AA] hover:border-[#9B5CFF]/60 hover:text-[#F5F5F5]"
                 }`}
               >
                 {cat}
               </button>
-            ))}
-
-            <div className="ml-1 hidden items-center gap-1.5 sm:flex">
-              <button
-                type="button"
-                aria-label="Geser kiri"
-                onClick={() => scrollByCards(-1)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#13202E]/12 bg-white text-[#13202E] shadow-xs transition hover:border-[#13202E] hover:bg-[#13202E] hover:text-white"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                type="button"
-                aria-label="Geser kanan"
-                onClick={() => scrollByCards(1)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#13202E]/12 bg-white text-[#13202E] shadow-xs transition hover:border-[#13202E] hover:bg-[#13202E] hover:text-white"
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
+            );
+          })}
         </div>
 
-        {/* Horizontal 9:16 Reels Strip */}
+        {/* Horizontal 9:16 Reels Carousel */}
         <div
           ref={scrollerRef}
-          className="mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-1 pb-5 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
         >
           {filtered.map((reel) => {
             const isMuted = unmutedId !== reel.id;
             return (
               <article
                 key={reel.id}
-                className="group w-[245px] shrink-0 snap-start sm:w-[265px]"
+                className="group w-[215px] shrink-0 snap-start sm:w-[258px]"
               >
-                <div className="relative aspect-[9/16] overflow-hidden rounded-[26px] border border-[#13202E]/12 bg-[#13202E] shadow-[0_14px_34px_-14px_rgba(19,32,46,0.28)] transition duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_44px_-14px_rgba(19,32,46,0.38)]">
+                <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[26px] border border-white/12 bg-[#17171D] shadow-[0_14px_34px_rgba(0,0,0,0.5)] transition duration-300 group-hover:-translate-y-1.5 group-hover:border-[#D7FF00]/70 group-hover:shadow-[0_22px_48px_rgba(215,255,0,0.14)]">
                   <video
                     src={reel.src}
                     autoPlay
@@ -276,11 +401,11 @@ export default function MotionVideoShowcase() {
                     muted={isMuted}
                     playsInline
                     preload="metadata"
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                    className="h-full w-full object-cover"
                   />
 
-                  <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/50 to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/70 to-transparent" />
+                  <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-bold text-[#E7D9FF] backdrop-blur-md">
                     {reel.category}
                   </span>
 
@@ -288,25 +413,32 @@ export default function MotionVideoShowcase() {
                     type="button"
                     aria-label={isMuted ? "Nyalakan suara" : "Matikan suara"}
                     onClick={() => setUnmutedId(isMuted ? reel.id : null)}
-                    className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition hover:scale-110 hover:bg-[#FF5C28]"
+                    className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition hover:scale-110 ${
+                      isMuted
+                        ? "border-white/15 bg-black/65 text-[#F5F5F5] hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
+                        : "border-[#D7FF00] bg-[#D7FF00] text-[#101010]"
+                    }`}
                   >
-                    {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+                    {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
                   </button>
 
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-3.5 text-white">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-3.5 text-white">
                     <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-md">
-                      <Eye size={12} className="text-[#FFD84D]" />
+                      <Eye size={11} className="text-[#D7FF00]" />
                       {reel.views}
                     </span>
                   </div>
                 </div>
 
-                <h3 className="mt-3 text-sm font-extrabold text-[#13202E]">
-                  {reel.title}
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#48596B]">
-                  {reel.caption}
-                </p>
+                <div className="mt-3 px-1">
+                  <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-[#F5F5F5]">
+                    <Sparkles size={12} className="shrink-0 text-[#9B5CFF]" />
+                    <span className="line-clamp-1">{reel.title}</span>
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#A1A1AA]">
+                    {reel.caption}
+                  </p>
+                </div>
               </article>
             );
           })}

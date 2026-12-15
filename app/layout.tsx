@@ -14,9 +14,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Next Level — Faceless Creator",
+  title: "NO FACE LAB — Your Skills. Your Digital Empire.",
   description:
-    "Next Level — Faceless Creator. Kelas praktik Motion 3D & storytelling faceless, file skill siap pakai, dan galeri prompt tinggal salin.",
+    "NO FACE LAB — AI × Tools × Experiments × Automation. Belajar bikin konten faceless AI, animasi stickman 2D, cerita anime, Motion 3D, file skill siap pakai, & galeri prompt.",
+  icons: {
+    icon: "/brand/nofacelab-mascot.png",
+  },
 };
 
 export default function RootLayout({

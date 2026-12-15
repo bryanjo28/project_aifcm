@@ -1,103 +1,70 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Shuffle, Sparkles, Wand2 } from "lucide-react";
+import { Check, Copy, Shuffle, Sparkles, Terminal } from "lucide-react";
 import { toast } from "sonner";
 
-type Preset = {
-  id: string;
+type PresetItem = {
   label: string;
-  topic: string;
-  visualStyle: string;
-  mood: string;
-  duration: string;
+  topik: string;
+  hook: string;
+  gaya: string;
+  durasi: string;
 };
 
-const PRESETS: Preset[] = [
+const PRESETS: PresetItem[] = [
   {
-    id: "misteri",
+    label: "Stickman 2D Viral",
+    topik: "nabung buat nikah vs habisin gaji",
+    hook: "split-screen 2 pilihan hidup dalam 3 tahun",
+    gaya: "2D Stickman clean neon dark",
+    durasi: "45 detik",
+  },
+  {
     label: "Konten Misteri",
-    topic: "hilangnya Penerbangan 19 di Segitiga Bermuda",
-    visualStyle: "arsip dokumenter 9:16 + peta radar",
-    mood: "mencekam & misterius (teal-amber)",
-    duration: "60 detik",
+    topik: "Misteri Segitiga Bermuda 1945",
+    hook: "5 pesawat hilang serentak tanpa jejak radar",
+    gaya: "Arsip Misteri & kliping koran vintage",
+    durasi: "60 detik",
   },
   {
-    id: "motion3d",
-    label: "Motion 3D",
-    topic: "meja studio kreator isometric melayang",
-    visualStyle: "Blender 3D soft clay render",
-    mood: "hangat, clean & sinematik",
-    duration: "30 detik",
-  },
-  {
-    id: "story",
-    label: "Storytelling Horor",
-    topic: "kronologi rumah tua Enfield tahun 1977",
-    visualStyle: "ilustrasi editorial 2D/3D + kliping koran",
-    mood: "gelap, dramatis & penuh ketegangan",
-    duration: "45 detik",
-  },
-];
-
-const RANDOM_IDEAS: Array<Omit<Preset, "id" | "label">> = [
-  {
-    topic: "misteri kapal hantu Mary Celeste 1872",
-    visualStyle: "arsip dokumenter 9:16 + peta laut kuno",
-    mood: "misterius & berkabut",
-    duration: "60 detik",
-  },
-  {
-    topic: "perbandingan produktivitas pagi vs malam",
-    visualStyle: "Motion 3D diorama kamar mini",
-    mood: "cerah, estetik & rapi",
-    duration: "35 detik",
-  },
-  {
-    topic: "fakta tersembunyi kasus ruang sidang 1978",
-    visualStyle: "siluet editorial dramatis + tekstur kertas tua",
-    mood: "tegang & sinematik",
-    duration: "50 detik",
+    label: "Cerita Anime AI",
+    topik: "Pintu di Ujung Gang Kosong",
+    hook: "jam 2 pagi ada ketukan pelan di luar kamar",
+    gaya: "Anime thriller lighting moody neon",
+    durasi: "58 detik",
   },
 ];
 
 export default function PromptPlaygroundSection() {
-  const [activePreset, setActivePreset] = useState("misteri");
-  const [topic, setTopic] = useState(PRESETS[0].topic);
-  const [visualStyle, setVisualStyle] = useState(PRESETS[0].visualStyle);
-  const [mood, setMood] = useState(PRESETS[0].mood);
-  const [duration, setDuration] = useState(PRESETS[0].duration);
+  const [presetIdx, setPresetIdx] = useState(0);
+  const [topik, setTopik] = useState(PRESETS[0].topik);
+  const [hook, setHook] = useState(PRESETS[0].hook);
+  const [gaya, setGaya] = useState(PRESETS[0].gaya);
+  const [durasi, setDurasi] = useState(PRESETS[0].durasi);
   const [copied, setCopied] = useState(false);
 
-  const safeTopic = topic.trim() || "topik konten kamu";
-  const safeStyle = visualStyle.trim() || "Motion 3D 9:16";
-  const safeMood = mood.trim() || "sinematik & tajam";
-  const safeDuration = duration.trim() || "60 detik";
-
-  const generatedPrompt = `Buat video faceless 9:16 berdurasi ${safeDuration} tentang ${safeTopic}. Gunakan gaya visual ${safeStyle} dengan atmosfer ${safeMood}. Susun hook kuat di 3 detik pertama, pacing cepat anti bosan, dan akhiri dengan twist yang bikin penonton komen.`;
-
-  const applyPreset = (preset: Preset) => {
-    setActivePreset(preset.id);
-    setTopic(preset.topic);
-    setVisualStyle(preset.visualStyle);
-    setMood(preset.mood);
-    setDuration(preset.duration);
+  const applyPreset = (idx: number) => {
+    const p = PRESETS[idx];
+    setPresetIdx(idx);
+    setTopik(p.topik);
+    setHook(p.hook);
+    setGaya(p.gaya);
+    setDurasi(p.durasi);
   };
 
   const handleShuffle = () => {
-    const pick = RANDOM_IDEAS[Math.floor(Math.random() * RANDOM_IDEAS.length)];
-    setActivePreset("");
-    setTopic(pick.topic);
-    setVisualStyle(pick.visualStyle);
-    setMood(pick.mood);
-    setDuration(pick.duration);
+    const nextIdx = (presetIdx + 1) % PRESETS.length;
+    applyPreset(nextIdx);
   };
+
+  const fullPrompt = `Buat video faceless 9:16 durasi ${durasi || "60 detik"} tentang "${topik || "topik pilihanmu"}".\nBuka 3 detik pertama dengan hook: "${hook || "fakta mengejutkan"}".\nGunakan gaya visual ${gaya || "cinematic dark neon"}, pacing cepat, subtitle rapi di tengah, dan render MP4 siap posting.`;
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(generatedPrompt);
+      await navigator.clipboard.writeText(fullPrompt);
       setCopied(true);
-      toast.success("Prompt racikan kamu berhasil disalin!");
+      toast.success("Prompt berhasil disalin!");
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Gagal menyalin prompt.");
@@ -106,48 +73,55 @@ export default function PromptPlaygroundSection() {
 
   return (
     <section className="px-4 py-14 md:px-6 md:py-20">
-      <div className="mx-auto max-w-6xl rounded-[36px] border border-[#13202E]/10 bg-white p-6 shadow-[0_20px_50px_rgba(19,32,46,0.06)] md:rounded-[44px] md:p-10 lg:p-12">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-          {/* Left: 3-Step Explanation */}
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] border border-white/10 bg-[#141419] px-5 py-10 shadow-[0_24px_70px_rgba(0,0,0,0.65)] md:rounded-[44px] md:px-10 md:py-14">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#9B5CFF]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#D7FF00]/12 blur-3xl" />
+
+        <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+          {/* Left Column: 3-Step AI Agent Workflow */}
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0EB] px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF5C28]">
-              <Wand2 size={13} />
-              Coba Langsung
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D7FF00]/35 bg-[#D7FF00]/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#D7FF00]">
+              <Sparkles size={12} />
+              AI Lab Workflow
             </span>
-            <h2 className="font-display mt-3 text-3xl font-extrabold leading-tight tracking-tight text-[#13202E] md:text-4xl">
-              Cukup ketik topikmu, konsep videonya langsung jadi.
+            <h2 className="font-display mt-3 text-3xl font-extrabold leading-tight tracking-tight text-[#F5F5F5] md:text-5xl">
+              Ketik topiknya,{" "}
+              <span className="text-[#9B5CFF]">agen AI</span> yang bikin.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#48596B]">
-              Coba ganti teks di kotak sebelah kanan — bagian yang disorot kuning otomatis berubah mengikuti idemu. Di dalam kelas, kamu dapat formula &amp; file skill lengkapnya.
+            <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
+              Bagian yang menyala hijau lime otomatis berubah sesuai ketikanmu. Coba ubah isian di sebelah kanan untuk lihat hasil prompt siap pakai.
             </p>
 
-            <div className="mt-7 divide-y divide-[#13202E]/10">
+            <div className="mt-7 space-y-4">
               {[
                 {
                   num: "01",
-                  title: "Download skill & template",
-                  desc: "Buka dashboard member setelah akses aktif, unduh file .zip & panduan PDF.",
+                  title: "Unduh Paket Skill & Template",
+                  desc: "Begitu akses aktif, download folder skill pack + aset siap pakai dari dashboard Member Area.",
                 },
                 {
                   num: "02",
-                  title: "Masukkan topik & gaya visual",
-                  desc: "Pilih format (Konten Misteri / Motion 3D), ganti topiknya, lalu salin prompt-nya.",
+                  title: "Masukkan Topik ke Agen AI",
+                  desc: "Tempel prompt ke Claude Code, Codex, atau Antigravity — tinggal sebut format & topikmu.",
                 },
                 {
                   num: "03",
-                  title: "Render & langsung upload",
-                  desc: "Ikuti alur video praktik di kelas sampai file MP4 9:16 siap tayang di Reels/TikTok.",
+                  title: "Video 9:16 Langsung Jadi",
+                  desc: "Agen AI menyusun skrip, visual, subtitle, hingga render MP4 siap upload ke Reels/TikTok/Shorts.",
                 },
               ].map((step) => (
-                <div key={step.num} className="flex gap-4 py-4 first:pt-0 last:pb-0">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EEF4EB] text-xs font-extrabold text-[#4E6B3C]">
+                <div
+                  key={step.num}
+                  className="flex items-start gap-4 rounded-2xl border border-white/8 bg-white/[0.03] p-4 transition hover:border-[#9B5CFF]/40"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D7FF00]/15 font-mono text-xs font-extrabold text-[#D7FF00]">
                     {step.num}
                   </span>
                   <div>
-                    <h3 className="text-sm font-extrabold text-[#13202E]">
+                    <h3 className="text-sm font-extrabold text-[#F5F5F5]">
                       {step.title}
                     </h3>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#48596B]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">
                       {step.desc}
                     </p>
                   </div>
@@ -156,19 +130,19 @@ export default function PromptPlaygroundSection() {
             </div>
           </div>
 
-          {/* Right: Interactive Live Prompt Builder */}
-          <div className="rounded-[28px] border border-[#13202E]/12 bg-[#13202E] p-5 text-white shadow-[0_22px_48px_-16px_rgba(19,32,46,0.45)] sm:p-6">
+          {/* Right Column: Interactive Cyber Terminal Prompt Builder */}
+          <div className="rounded-[28px] border border-[#9B5CFF]/35 bg-[#0D0D11] p-5 shadow-[0_0_50px_rgba(155,92,255,0.14)] sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#FF5C28] text-white">
-                  <Sparkles size={14} />
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#9B5CFF]/20 text-[#E7D9FF]">
+                  <Terminal size={15} />
                 </span>
                 <div>
-                  <p className="text-sm font-extrabold text-white">
-                    Racik Prompt Live
+                  <p className="text-xs font-extrabold text-[#F5F5F5]">
+                    Perintah ke Agen AI
                   </p>
-                  <p className="text-[11px] text-white/60">
-                    Interactive Playground
+                  <p className="text-[11px] text-[#71717A]">
+                    Live Prompt Playground • NO FACE LAB
                   </p>
                 </div>
               </div>
@@ -176,24 +150,24 @@ export default function PromptPlaygroundSection() {
               <button
                 type="button"
                 onClick={handleShuffle}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1.5 text-[11px] font-bold text-white/90 transition hover:border-[#FFD84D] hover:bg-white/15 hover:text-[#FFD84D]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-[#E7D9FF] transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
               >
                 <Shuffle size={12} />
                 Acak Ide
               </button>
             </div>
 
-            {/* Preset pills */}
+            {/* Preset Pills */}
             <div className="mt-4 flex flex-wrap gap-1.5">
-              {PRESETS.map((preset) => (
+              {PRESETS.map((preset, idx) => (
                 <button
-                  key={preset.id}
+                  key={preset.label}
                   type="button"
-                  onClick={() => applyPreset(preset)}
+                  onClick={() => applyPreset(idx)}
                   className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                    activePreset === preset.id
-                      ? "bg-[#FFD84D] text-[#13202E]"
-                      : "bg-white/10 text-white/75 hover:bg-white/18 hover:text-white"
+                    presetIdx === idx
+                      ? "bg-[#9B5CFF] text-white shadow-[0_0_16px_rgba(155,92,255,0.45)]"
+                      : "bg-white/5 text-[#A1A1AA] hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   {preset.label}
@@ -204,100 +178,91 @@ export default function PromptPlaygroundSection() {
             {/* 4 Live Inputs */}
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="grid gap-1">
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/55">
-                  Topik / Kasus
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A1A1AA]">
+                  Topik Video
                 </span>
                 <input
-                  value={topic}
-                  onChange={(e) => {
-                    setActivePreset("");
-                    setTopic(e.target.value);
-                  }}
-                  placeholder="Ketik topik videomu..."
-                  className="w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-xs font-medium text-white outline-none transition placeholder:text-white/35 focus:border-[#FFD84D] focus:bg-white/12"
+                  type="text"
+                  value={topik}
+                  onChange={(e) => setTopik(e.target.value)}
+                  className="rounded-xl border border-white/12 bg-[#16161D] px-3 py-2.5 text-xs font-medium text-[#F5F5F5] outline-none transition focus:border-[#D7FF00]"
                 />
               </label>
 
               <label className="grid gap-1">
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/55">
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A1A1AA]">
+                  Hook 3 Detik Pertama
+                </span>
+                <input
+                  type="text"
+                  value={hook}
+                  onChange={(e) => setHook(e.target.value)}
+                  className="rounded-xl border border-white/12 bg-[#16161D] px-3 py-2.5 text-xs font-medium text-[#F5F5F5] outline-none transition focus:border-[#D7FF00]"
+                />
+              </label>
+
+              <label className="grid gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A1A1AA]">
                   Gaya Visual
                 </span>
                 <input
-                  value={visualStyle}
-                  onChange={(e) => {
-                    setActivePreset("");
-                    setVisualStyle(e.target.value);
-                  }}
-                  placeholder="Mis. arsip dokumenter 9:16"
-                  className="w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-xs font-medium text-white outline-none transition placeholder:text-white/35 focus:border-[#FFD84D] focus:bg-white/12"
+                  type="text"
+                  value={gaya}
+                  onChange={(e) => setGaya(e.target.value)}
+                  className="rounded-xl border border-white/12 bg-[#16161D] px-3 py-2.5 text-xs font-medium text-[#F5F5F5] outline-none transition focus:border-[#D7FF00]"
                 />
               </label>
 
               <label className="grid gap-1">
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/55">
-                  Atmosfer / Mood
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A1A1AA]">
+                  Durasi Target
                 </span>
                 <input
-                  value={mood}
-                  onChange={(e) => {
-                    setActivePreset("");
-                    setMood(e.target.value);
-                  }}
-                  placeholder="Mis. misterius & dramatis"
-                  className="w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-xs font-medium text-white outline-none transition placeholder:text-white/35 focus:border-[#FFD84D] focus:bg-white/12"
-                />
-              </label>
-
-              <label className="grid gap-1">
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/55">
-                  Durasi
-                </span>
-                <input
-                  value={duration}
-                  onChange={(e) => {
-                    setActivePreset("");
-                    setDuration(e.target.value);
-                  }}
-                  placeholder="Mis. 60 detik"
-                  className="w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-xs font-medium text-white outline-none transition placeholder:text-white/35 focus:border-[#FFD84D] focus:bg-white/12"
+                  type="text"
+                  value={durasi}
+                  onChange={(e) => setDurasi(e.target.value)}
+                  className="rounded-xl border border-white/12 bg-[#16161D] px-3 py-2.5 text-xs font-medium text-[#F5F5F5] outline-none transition focus:border-[#D7FF00]"
                 />
               </label>
             </div>
 
             {/* Live Highlighted Prompt Output */}
-            <div className="mt-4 rounded-2xl border border-white/10 bg-[#0B141E] p-4 font-mono text-xs leading-7 text-white/85">
-              Buat video faceless 9:16 berdurasi{" "}
-              <span className="rounded-md bg-[#FFD84D]/20 px-1.5 py-0.5 font-bold text-[#FFD84D]">
-                {safeDuration}
+            <div className="mt-4 rounded-2xl border border-white/10 bg-[#14141B] p-4 font-mono text-xs leading-relaxed text-[#D4D4D8]">
+              Buat video faceless 9:16 durasi{" "}
+              <span className="rounded bg-[#D7FF00]/20 px-1.5 py-0.5 font-bold text-[#D7FF00]">
+                {durasi || "60 detik"}
               </span>{" "}
               tentang{" "}
-              <span className="rounded-md bg-[#FFD84D]/20 px-1.5 py-0.5 font-bold text-[#FFD84D]">
-                {safeTopic}
+              <span className="rounded bg-[#D7FF00]/20 px-1.5 py-0.5 font-bold text-[#D7FF00]">
+                &ldquo;{topik || "topik pilihanmu"}&rdquo;
               </span>
-              . Gunakan gaya visual{" "}
-              <span className="rounded-md bg-[#14B8A6]/25 px-1.5 py-0.5 font-bold text-[#5EEAD4]">
-                {safeStyle}
-              </span>{" "}
-              dengan atmosfer{" "}
-              <span className="rounded-md bg-[#FF5C28]/25 px-1.5 py-0.5 font-bold text-[#FF9B7A]">
-                {safeMood}
+              .
+              <br />
+              Buka 3 detik pertama dengan hook:{" "}
+              <span className="rounded bg-[#9B5CFF]/25 px-1.5 py-0.5 font-bold text-[#E7D9FF]">
+                &ldquo;{hook || "fakta mengejutkan"}&rdquo;
               </span>
-              . Susun hook kuat di 3 detik pertama, pacing cepat anti bosan, dan akhiri dengan twist yang bikin penonton komen.
+              .
+              <br />
+              Gunakan gaya visual{" "}
+              <span className="rounded bg-[#9B5CFF]/25 px-1.5 py-0.5 font-bold text-[#E7D9FF]">
+                {gaya || "cinematic dark neon"}
+              </span>
+              , pacing cepat, subtitle rapi di tengah, dan render MP4 siap posting.
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => void handleCopy()}
-                style={copied ? { background: "#15803D" } : undefined}
-                className="btn-alive inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-br from-[#FF7643] via-[#FF5C28] to-[#EC4B1A] px-5 py-2.5 text-xs font-extrabold text-white"
+                className="btn-neon-lime inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold"
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copied ? "Prompt Tersalin!" : "Salin Prompt"}</span>
+                <span>{copied ? "Prompt Tersalin!" : "Salin Prompt Ini"}</span>
               </button>
 
-              <span className="text-[11px] text-white/50">
-                100% gratis dicoba langsung di sini
+              <span className="text-[11px] font-medium text-[#71717A]">
+                Kompatibel dengan Claude, Codex, &amp; Antigravity
               </span>
             </div>
           </div>

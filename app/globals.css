@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 :root {
+  --noface-night: #101010;
+  --noface-surface: #17171d;
+  --noface-cloud: #f5f5f5;
+  --noface-lime: #d7ff00;
+  --noface-violet: #9b5cff;
+  --noface-lavender: #e7d9ff;
   --deep-blue: #0a1022;
   --deep-dark: #050a14;
   --deep-mid: #0d1e45;
@@ -37,6 +43,84 @@ body {
 .bg-dot-ink {
   background-image: radial-gradient(rgba(19, 32, 46, 0.14) 1.2px, transparent 1.2px);
   background-size: 20px 20px;
+}
+
+/* NO FACE LAB — Futuristic Cyber-Lab Surface & Neon Controls */
+.bg-noface-grid {
+  background-color: #101010;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+.noface-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(25, 25, 33, 0.86) 0%,
+    rgba(16, 16, 21, 0.92) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px);
+}
+
+.btn-neon-lime {
+  position: relative;
+  overflow: hidden;
+  background: #d7ff00;
+  color: #101010;
+  box-shadow: 0 10px 30px -6px rgba(215, 255, 0, 0.35);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    background-color 0.2s ease;
+}
+
+.btn-neon-lime::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-115%) skewX(-20deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-neon-lime:hover {
+  transform: translateY(-2px);
+  background: #e3ff47;
+  box-shadow: 0 14px 36px -4px rgba(215, 255, 0, 0.55);
+}
+
+.btn-neon-lime:hover::before {
+  transform: translateX(120%) skewX(-20deg);
+}
+
+.btn-neon-lime:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn-neon-violet {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #9b5cff 0%, #7c3aed 100%);
+  color: #f5f5f5;
+  box-shadow: 0 10px 28px -6px rgba(155, 92, 255, 0.42);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease;
+}
+
+.btn-neon-violet:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px -4px rgba(155, 92, 255, 0.6);
+}
+
+.btn-neon-violet:active {
+  transform: translateY(0) scale(0.97);
 }
 
 @keyframes marquee-scroll {
