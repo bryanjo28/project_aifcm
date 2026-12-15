@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
@@ -31,7 +31,7 @@ type AuthUser = {
   isActive: boolean;
 };
 
-export default function AdminPage() {
+function AdminPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -415,5 +415,19 @@ export default function AdminPage() {
         onClose={() => setGrantingUser(null)}
       />
     </>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#F6F7F5] text-sm font-bold text-[#6E7872]">
+          Memuat Admin Workspace...
+        </main>
+      }
+    >
+      <AdminPageContent />
+    </Suspense>
   );
 }
