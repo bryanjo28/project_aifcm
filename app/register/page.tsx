@@ -273,7 +273,7 @@ export default function RegisterPage() {
                     disabled={isSubmitting}
                     className="btn-neon-lime mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D7FF00] px-5 py-3 text-sm font-extrabold text-[#101010] disabled:opacity-60"
                   >
-                    {isSubmitting ? "Mengirim Kode OTP..." : "Kirim Kode OTP ke Email"}
+                    {isSubmitting ? "Memproses..." : "Daftar"}
                     <ArrowRight size={16} />
                   </button>
                 </form>

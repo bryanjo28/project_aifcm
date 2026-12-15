@@ -109,6 +109,8 @@ export default function EditorialLanding() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [scrolled, setScrolled] = useState(false);
+  const [showFloatingCta, setShowFloatingCta] = useState(false);
+  const [ctaDismissed, setCtaDismissed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [copiedGalleryId, setCopiedGalleryId] = useState<number | null>(null);
   const [currentUser, setCurrentUser] = useState<{
@@ -117,7 +119,10 @@ export default function EditorialLanding() {
   } | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      setShowFloatingCta(window.scrollY > 520);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -868,8 +873,46 @@ export default function EditorialLanding() {
         </div>
       </section>
 
+      {/* Closing CTA Banner with NO FACE LAB Mascot */}
+      <section className="px-4 pb-16 pt-2 md:px-6 md:pb-20">
+        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[36px] border border-[#9B5CFF]/40 bg-gradient-to-br from-[#1B162C] via-[#14141C] to-[#101312] p-7 shadow-[0_24px_70px_rgba(0,0,0,0.65)] md:p-10">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#D7FF00]/16 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#9B5CFF]/22 blur-3xl" />
+
+          <div className="relative flex flex-col items-center justify-between gap-7 text-center md:flex-row md:text-left">
+            <div className="flex flex-col items-center gap-5 sm:flex-row">
+              <img
+                src="/brand/nofacelab-mascot.png"
+                alt="NO FACE LAB Mascot"
+                className="h-20 w-20 shrink-0 rounded-3xl border-2 border-[#D7FF00]/65 bg-[#101010] object-cover shadow-[0_0_30px_rgba(215,255,0,0.22)]"
+              />
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D7FF00]/35 bg-[#D7FF00]/10 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#D7FF00]">
+                  <Zap size={11} />
+                  Sekali Bayar • Akses Selamanya
+                </span>
+                <h2 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight text-[#F5F5F5] sm:text-3xl">
+                  Siap bangun Digital Faceless Empire-mu?
+                </h2>
+                <p className="mt-1.5 max-w-lg text-sm text-[#A1A1AA]">
+                  Daftar akun dalam 30 detik, intip preview gratis, lalu buka akses penuh 5 format video AI + skill pack lewat QRIS.
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href={currentUser ? "/user" : "/register"}
+              className="btn-neon-lime inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-7 py-3.5 text-sm font-extrabold text-[#101010]"
+            >
+              <span>{currentUser ? "Buka Member Area" : "Daftar & Ambil Akses"}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Footer with NO FACE LAB Neon Emblem */}
-      <footer className="border-t border-white/10 bg-[#0C0C10] px-4 py-12 md:px-6">
+      <footer className="border-t border-white/10 bg-[#0C0C10] px-4 pb-24 pt-12 md:px-6 md:pb-24">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <img
@@ -898,6 +941,42 @@ export default function EditorialLanding() {
           </div>
         </div>
       </footer>
+
+      {/* Floating Slim CTA Pill (appears smoothly after scrolling past Hero) */}
+      {showFloatingCta && !ctaDismissed ? (
+        <div className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2">
+          <div className="flex items-center justify-between gap-2.5 rounded-full border border-white/15 bg-[#121219]/92 py-2 pl-4 pr-2 shadow-[0_18px_50px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:gap-4 sm:pl-5">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D7FF00]/15 text-[#D7FF00]">
+                <Zap size={13} />
+              </span>
+              <p className="truncate text-xs font-bold text-[#F5F5F5]">
+                <span className="hidden sm:inline">5 Format Video AI + Skill Pack • </span>
+                <span className="text-[#D7FF00]">Mulai Rp159rb</span>
+                <span className="hidden text-[#A1A1AA] sm:inline"> sekali bayar</span>
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Link
+                href={currentUser ? "/user" : "/register"}
+                className="btn-neon-lime inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#D7FF00] px-4 py-2 text-xs font-extrabold text-[#101010]"
+              >
+                <span>{currentUser ? "Member Area" : "Ambil Akses"}</span>
+                <ArrowRight size={13} className="shrink-0" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCtaDismissed(true)}
+                aria-label="Tutup banner"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[#A1A1AA] transition hover:bg-white/10 hover:text-white"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
