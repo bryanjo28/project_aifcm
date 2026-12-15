@@ -13,7 +13,7 @@ export const adminSidebarItems: Array<{
   { key: "products", label: "Products", hint: "Course & produk digital" },
   { key: "gallery", label: "Galeri Prompt", hint: "Contoh gaya & prompt salin" },
   { key: "users", label: "Users", hint: "Member & akses kelas" },
-  { key: "orders", label: "Orders", hint: "Riwayat transaksi" },
+  { key: "orders", label: "Orders", hint: "Riwayat transaksi QRIS" },
   { key: "sessions", label: "Sessions", hint: "Kelas & jadwal live" },
 ];
 
@@ -29,7 +29,7 @@ const tabCopy: Record<
 > = {
   overview: {
     title: "Studio Overview",
-    subtitle: "Pantau katalog course, galeri prompt, dan member aktif dalam satu layar.",
+    subtitle: "Pantau katalog course, galeri prompt, member aktif, dan pemasukan dalam satu layar.",
     panelTitle: "Ringkasan Studio",
     panelText: "Data langsung dari backend MariaDB.",
     badge: "Live Studio",
@@ -50,17 +50,17 @@ const tabCopy: Record<
   },
   users: {
     title: "Users & Members",
-    subtitle: "Kelola daftar member, status akun, dan akses kelas.",
+    subtitle: "Kelola daftar member, status akun, dan pemberian akses kelas.",
     panelTitle: "Member Directory",
-    panelText: "",
+    panelText: "Klik Beri Akses untuk langsung membuka kelas ke akun member.",
     badge: "Members",
   },
   orders: {
-    title: "Orders",
-    subtitle: "Lihat status pembayaran dan pengiriman akses.",
-    panelTitle: "Latest Orders",
-    panelText: "Integrasi payment / pencatatan order bisa disambungkan di sini.",
-    badge: "Coming Soon",
+    title: "Orders & Revenue",
+    subtitle: "Pantau transaksi checkout QRIS Sumopod, status bayar, dan auto-unlock kelas.",
+    panelTitle: "Transaksi Terbaru",
+    panelText: "Order yang lunas otomatis membuka akses course untuk member.",
+    badge: "Sumopod Live",
   },
   sessions: {
     title: "Sessions",
@@ -110,8 +110,8 @@ export default function AdminMainLayout({
   const resolvedBadge = badgeText ?? content.badge;
 
   return (
-    <main className="dashboard-shell min-h-dvh bg-[#F7F6F2] text-[#111111]">
-      <section className="dashboard-frame mx-auto grid min-h-dvh w-full max-w-[1800px] grid-cols-1 border border-[#111111]/15 bg-[#F7F6F2] shadow-[0_20px_50px_rgba(17,17,17,0.06)] lg:grid-cols-[220px_minmax(0,1fr)]">
+    <main className="dashboard-shell min-h-dvh bg-[#F6F7F5] text-[#19241F]">
+      <section className="dashboard-frame grid min-h-dvh w-full grid-cols-1 bg-[#F6F7F5] lg:grid-cols-[252px_minmax(0,1fr)]">
         <AdminSidebar
           activeTab={activeTab}
           items={adminSidebarItems}
@@ -119,91 +119,95 @@ export default function AdminMainLayout({
           onLogout={onLogout}
         />
 
-        <section className="flex min-w-0 flex-col p-4 sm:p-5 lg:p-6">
-          <header className="flex flex-col gap-4 border-b border-[#111111]/12 pb-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#111111]/15 bg-white px-3 py-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#FF5C28]" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#52524C]">
-                  Admin Workspace
-                </span>
-              </div>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111111] lg:text-3xl">
-                {content.title}
-              </h1>
-              <p className="mt-1.5 text-sm text-[#52524C]">{content.subtitle}</p>
-            </div>
-
-            {primaryAction && !primaryAction.hidden ? (
-              <button
-                type="button"
-                onClick={primaryAction.onClick}
-                className="inline-flex items-center justify-center rounded-full border-2 border-[#111111] bg-[#FF5C28] px-5 py-2.5 text-sm font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:-translate-y-0.5 hover:bg-[#E24A19] active:translate-y-0"
-              >
-                {primaryAction.label}
-              </button>
-            ) : null}
-          </header>
-
-          {!hideTopToolbar ? (
-            <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              {onSearchChange ? (
-                <label className="flex w-full max-w-md items-center gap-2.5 rounded-full border border-[#111111]/15 bg-white px-4 py-2.5 focus-within:border-[#111111]">
-                  <Search size={16} className="shrink-0 text-[#85857D]" />
-                  <input
-                    type="text"
-                    value={searchValue ?? ""}
-                    onChange={(e) => onSearchChange(e.target.value)}
-                    placeholder={searchPlaceholder}
-                    className="w-full bg-transparent text-sm text-[#111111] outline-none placeholder:text-[#85857D]"
-                  />
-                </label>
-              ) : (
-                <div />
-              )}
-
-              {resolvedBadge ? (
-                <span className="inline-flex w-fit items-center rounded-full border border-[#111111]/15 bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#111111]">
-                  {resolvedBadge}
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-
-          {hidePanelWrapper ? (
-            <div className="mt-4 min-w-0">{children}</div>
-          ) : (
-            <section className="mt-4 min-w-0 rounded-2xl border border-[#111111]/15 bg-white p-3 sm:p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#111111]/10 pb-4">
-                <div>
-                  <h2 className="text-lg font-extrabold text-[#111111]">
-                    {content.panelTitle}
-                  </h2>
-                  {content.panelText ? (
-                    <p className="mt-0.5 text-xs text-[#6B6B63]">
-                      {content.panelText}
-                    </p>
-                  ) : null}
+        <section className="dashboard-content flex min-w-0 flex-col px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+          <div className="mx-auto w-full max-w-[1360px]">
+            <header className="flex flex-col gap-4 border-b border-[#E4E9E0] pb-6 md:flex-row md:items-end md:justify-between">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E9E0] bg-white px-3 py-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF6935]" />
+                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5C6B61]">
+                    Admin Workspace
+                  </span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F6F2] px-3 py-1 text-[11px] font-semibold text-[#52524C]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
-                  Live Data
-                </span>
+                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#19241F] lg:text-3xl">
+                  {content.title}
+                </h1>
+                <p className="mt-1.5 text-sm text-[#6E7872]">
+                  {content.subtitle}
+                </p>
               </div>
 
-              {children ? (
-                <div className="mt-4">{children}</div>
-              ) : (
-                <p className="mt-4 text-sm text-[#6B6B63]">
-                  Konten untuk tab{" "}
-                  <span className="font-bold text-[#111111]">
-                    {content.title}
-                  </span>{" "}
-                  akan segera hadir.
-                </p>
-              )}
-            </section>
-          )}
+              {primaryAction && !primaryAction.hidden ? (
+                <button
+                  type="button"
+                  onClick={primaryAction.onClick}
+                  className="dashboard-primary-action shrink-0"
+                >
+                  {primaryAction.label}
+                </button>
+              ) : null}
+            </header>
+
+            {!hideTopToolbar ? (
+              <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                {onSearchChange ? (
+                  <label className="flex w-full max-w-md items-center gap-2.5 rounded-xl border border-[#E4E9E0] bg-white px-4 py-2.5 shadow-[0_2px_8px_rgba(25,36,31,0.03)] focus-within:border-[#8BA17B]">
+                    <Search size={16} className="shrink-0 text-[#8B978F]" />
+                    <input
+                      type="text"
+                      value={searchValue ?? ""}
+                      onChange={(e) => onSearchChange(e.target.value)}
+                      placeholder={searchPlaceholder}
+                      className="w-full bg-transparent text-sm text-[#19241F] outline-none placeholder:text-[#8B978F]"
+                    />
+                  </label>
+                ) : (
+                  <div />
+                )}
+
+                {resolvedBadge ? (
+                  <span className="inline-flex w-fit items-center rounded-full border border-[#DCE4D7] bg-[#EEF4EB] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#4E6B3C]">
+                    {resolvedBadge}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+
+            {hidePanelWrapper ? (
+              <div className="dashboard-view mt-6 min-w-0">{children}</div>
+            ) : (
+              <section className="dashboard-view mt-5 min-w-0 rounded-2xl border border-[#E4E9E0] bg-white p-5 shadow-[0_4px_18px_rgba(36,53,34,0.04)] sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E9E0] pb-4">
+                  <div>
+                    <h2 className="text-base font-extrabold text-[#19241F]">
+                      {content.panelTitle}
+                    </h2>
+                    {content.panelText ? (
+                      <p className="mt-0.5 text-xs text-[#6E7872]">
+                        {content.panelText}
+                      </p>
+                    ) : null}
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF4EB] px-3 py-1 text-[11px] font-bold text-[#4E6B3C]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                    Live Data
+                  </span>
+                </div>
+
+                {children ? (
+                  <div className="mt-4">{children}</div>
+                ) : (
+                  <p className="mt-4 text-sm text-[#6E7872]">
+                    Konten untuk tab{" "}
+                    <span className="font-bold text-[#19241F]">
+                      {content.title}
+                    </span>{" "}
+                    akan segera hadir.
+                  </p>
+                )}
+              </section>
+            )}
+          </div>
         </section>
       </section>
     </main>

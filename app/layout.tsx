@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Motion 3D Lab — Kelas Praktik Motion 3D, Skill Pack & Galeri Prompt",
+  title: "Next Level — Faceless Creator",
   description:
-    "Belajar bikin video Motion 3D & animasi sinematik dari nol sampai render siap tayang. Lengkap dengan file skill .zip dan galeri prompt tinggal salin.",
+    "Next Level — Faceless Creator. Kelas praktik Motion 3D & storytelling faceless, file skill siap pakai, dan galeri prompt tinggal salin.",
 };
 
 export default function RootLayout({

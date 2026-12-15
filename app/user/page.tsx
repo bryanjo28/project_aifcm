@@ -112,8 +112,8 @@ export default function UserPage() {
   if (!user) return null;
 
   return (
-    <main className="dashboard-shell min-h-dvh bg-[#F7F6F2] text-[#111111]">
-      <section className="dashboard-frame mx-auto grid min-h-dvh w-full max-w-[1800px] grid-cols-1 border border-[#111111]/15 bg-[#F7F6F2] shadow-[0_20px_50px_rgba(17,17,17,0.06)] lg:grid-cols-[220px_minmax(0,1fr)]">
+    <main className="dashboard-shell min-h-dvh bg-[#F6F7F5] text-[#19241F]">
+      <section className="dashboard-frame grid min-h-dvh w-full grid-cols-1 bg-[#F6F7F5] lg:grid-cols-[252px_minmax(0,1fr)]">
         <DashboardSidebar user={user} onLogout={handleLogout}>
           <nav aria-label="Menu member" className="sidebar-nav">
             <p className="sidebar-nav-caption" data-sidebar-label>EXPLORE & LEARN</p>
@@ -139,35 +139,91 @@ export default function UserPage() {
         </DashboardSidebar>
 
         {/* Main Content */}
-        <section className="dashboard-content flex min-w-0 flex-col p-4 sm:p-5 lg:p-7">
-          <header className="member-page-header">
-            <div className="inline-flex items-center gap-2 text-sm text-[#727874]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FF5C28]" />
-              <span className="text-xs font-medium text-[#727874]">
-                Halo, {user.name}
-              </span>
-            </div>
-            <h1 className="mt-2 text-[1.65rem] font-extrabold tracking-tight text-[#19241F] sm:text-3xl">
-              {activeTab === "courses" ? "Kelas Saya" : activeTab === "catalog" ? "Kelas & Paket" : "Galeri Gaya & Prompt"}
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#727874]">
-              {activeTab === "courses"
-                ? "Satu tempat untuk video, materi, dan semua ide yang siap kamu wujudkan."
-                : activeTab === "catalog"
-                ? "Temukan kelas berikutnya dan buka akses melalui pembayaran QRIS."
-                : "Jelajahi contoh gaya visual dan salin prompt siap pakai dalam satu klik."}
-            </p>
-          </header>
+        <section className="dashboard-content flex min-w-0 flex-col px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:py-8">
+          <div className="mx-auto w-full max-w-[1280px]">
+            <header className="flex flex-col gap-3 border-b border-[#E4E9E0] pb-6 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E9E0] bg-white px-3 py-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF6935]" />
+                  <span className="text-[11px] font-semibold text-[#5C6B61]">
+                    Halo, {user.name}
+                  </span>
+                </div>
+                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#19241F] sm:text-3xl">
+                  {activeTab === "courses"
+                    ? "Kelas Saya"
+                    : activeTab === "catalog"
+                      ? "Kelas & Paket"
+                      : "Galeri Gaya & Prompt"}
+                </h1>
+                <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#6E7872]">
+                  {activeTab === "courses"
+                    ? "Satu tempat untuk video praktik, file skill .zip, dan semua karya yang siap kamu wujudkan."
+                    : activeTab === "catalog"
+                      ? "Pilih kelas Motion 3D yang cocok buatmu dan buka akses instan lewat pembayaran QRIS."
+                      : "Jelajahi contoh gaya visual dan salin prompt siap pakai dalam satu klik."}
+                </p>
+              </div>
 
-          <div key={activeTab} className="dashboard-view mt-5 min-w-0">
-            {activeTab !== "gallery" ? (
-              <MemberCoursePlayer key={activeTab} view={activeTab} onBrowseCatalog={() => switchTab("catalog")} />
-            ) : (
-              <MemberGalleryView />
-            )}
+              {activeTab !== "catalog" ? (
+                <button
+                  type="button"
+                  onClick={() => switchTab("catalog")}
+                  className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#E4E9E0] bg-white px-4 py-2 text-xs font-bold text-[#19241F] shadow-[0_2px_8px_rgba(25,36,31,0.04)] transition hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
+                >
+                  <ShoppingBag size={14} className="text-[#FF6935]" />
+                  Lihat Katalog Kelas
+                </button>
+              ) : null}
+            </header>
+
+            <div key={activeTab} className="dashboard-view mt-6 min-w-0">
+              {activeTab !== "gallery" ? (
+                <MemberCoursePlayer
+                  key={activeTab}
+                  view={activeTab}
+                  onBrowseCatalog={() => switchTab("catalog")}
+                  onBrowseGallery={() => switchTab("gallery")}
+                />
+              ) : (
+                <MemberGalleryView />
+              )}
+            </div>
           </div>
         </section>
       </section>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Navigasi cepat mobile"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E4E9E0] bg-white/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(25,36,31,0.06)] backdrop-blur-xl lg:hidden"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
+          {[
+            { key: "courses" as const, label: "Kelas Saya", icon: BookOpen },
+            { key: "catalog" as const, label: "Paket", icon: ShoppingBag },
+            { key: "gallery" as const, label: "Galeri", icon: Sparkles },
+          ].map(({ key, label, icon: Icon }) => {
+            const isActive = activeTab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => switchTab(key)}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-bold transition ${
+                  isActive
+                    ? "bg-[#FFF3EE] text-[#FF6935]"
+                    : "text-[#6E7872] hover:bg-[#F6F7F5] hover:text-[#19241F]"
+                }`}
+              >
+                <Icon size={18} strokeWidth={isActive ? 2.4 : 1.9} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </main>
   );
 }

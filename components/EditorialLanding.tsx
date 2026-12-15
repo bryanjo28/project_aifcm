@@ -13,12 +13,16 @@ import {
   FolderArchive,
   Layers,
   Lock,
+  Menu,
   Play,
   Sparkles,
   Video,
+  X,
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
+import MotionVideoShowcase, { HeroVideoDeck } from "./MotionVideoShowcase";
+import PromptPlaygroundSection from "./PromptPlaygroundSection";
 
 type TeaserGalleryItem = {
   id: number;
@@ -68,6 +72,8 @@ export default function EditorialLanding() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [copiedGalleryId, setCopiedGalleryId] = useState<number | null>(null);
   const [currentUser, setCurrentUser] = useState<{
     name: string;
     role: "user" | "admin";
@@ -143,10 +149,14 @@ export default function EditorialLanding() {
     return filtered.slice(0, 6);
   }, [galleryItems, selectedCategory]);
 
-  const handleCopyPrompt = async (prompt: string) => {
+  const handleCopyPrompt = async (id: number, prompt: string) => {
     try {
       await navigator.clipboard.writeText(prompt);
+      setCopiedGalleryId(id);
       toast.success("Prompt gratis berhasil disalin!");
+      window.setTimeout(() => {
+        setCopiedGalleryId((prev) => (prev === id ? null : prev));
+      }, 2000);
     } catch {
       toast.error("Gagal menyalin prompt.");
     }
@@ -169,34 +179,34 @@ export default function EditorialLanding() {
         >
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.16em] text-[#13202E]"
+            className="inline-flex shrink-0 items-center gap-2 text-[11px] font-extrabold tracking-[0.14em] text-[#13202E] sm:text-xs sm:tracking-[0.16em]"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF5C28] text-white shadow-xs">
               <Box size={14} />
             </span>
-            <span className="hidden sm:inline">MOTION 3D LAB</span>
+            <span>NEXT LEVEL</span>
           </Link>
 
           <nav className="hidden items-center gap-7 text-xs font-semibold text-[#48596B] md:flex">
+            <a href="#contoh-video" className="transition hover:text-[#13202E]">
+              Contoh Video
+            </a>
             <a href="#materi" className="transition hover:text-[#13202E]">
               Isi Kelas
             </a>
             <a href="#galeri" className="transition hover:text-[#13202E]">
-              Galeri 3D
+              Galeri Prompt
             </a>
             <a href="#harga" className="transition hover:text-[#13202E]">
               Paket
             </a>
-            <a href="#faq" className="transition hover:text-[#13202E]">
-              FAQ
-            </a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {currentUser ? (
               <Link
                 href={currentUser.role === "admin" ? "/admin?tab=overview" : "/user"}
-                className="rounded-full bg-[#13202E] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#FF5C28]"
+                className="rounded-full bg-[#13202E] px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-[#FF5C28] sm:px-4"
               >
                 Dashboard ({currentUser.name.split(" ")[0]})
               </Link>
@@ -204,88 +214,144 @@ export default function EditorialLanding() {
               <>
                 <Link
                   href="/login"
-                  className="rounded-full px-3.5 py-2 text-xs font-bold text-[#13202E]/80 transition hover:bg-[#13202E]/6 hover:text-[#13202E]"
+                  className="hidden rounded-full px-3.5 py-2 text-xs font-bold text-[#13202E]/80 transition hover:bg-[#13202E]/6 hover:text-[#13202E] sm:inline-flex"
                 >
                   Masuk
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-full bg-[#FF5C28] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(255,92,40,0.28)] transition hover:bg-[#E84D1B]"
+                  className="rounded-full bg-[#FF5C28] px-3.5 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(255,92,40,0.28)] transition hover:bg-[#E84D1B] sm:px-4"
                 >
                   Mulai Belajar
                 </Link>
               </>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
+              aria-expanded={mobileMenuOpen}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#13202E]/10 bg-white/80 text-[#13202E] transition hover:bg-[#13202E]/5 md:hidden"
+            >
+              {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
+            </button>
           </div>
         </header>
+
+        {/* Mobile Dropdown Menu */}
+        {mobileMenuOpen ? (
+          <div className="mx-auto mt-2 max-w-4xl rounded-3xl border border-[#13202E]/10 bg-white/95 p-4 shadow-[0_18px_40px_rgba(19,32,46,0.14)] backdrop-blur-xl md:hidden">
+            <nav className="flex flex-col gap-1 text-sm font-bold text-[#13202E]">
+              {[
+                { href: "#contoh-video", label: "Contoh Video 9:16" },
+                { href: "#materi", label: "Isi Kelas" },
+                { href: "#galeri", label: "Galeri Prompt" },
+                { href: "#harga", label: "Paket & Harga" },
+                { href: "#faq", label: "FAQ" },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-2xl px-3.5 py-2.5 transition hover:bg-[#FFF0EB] hover:text-[#FF5C28]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            {!currentUser ? (
+              <div className="mt-3 flex gap-2 border-t border-[#13202E]/10 pt-3">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 rounded-full border border-[#13202E]/15 py-2.5 text-center text-xs font-bold text-[#13202E]"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 rounded-full bg-[#FF5C28] py-2.5 text-center text-xs font-extrabold text-white"
+                >
+                  Daftar Gratis
+                </Link>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
-      {/* Hero Section with Animata-Style Interactive Text Hover */}
-      <section className="relative overflow-hidden px-4 pb-16 pt-28 md:px-6 md:pb-24 md:pt-36">
+      {/* Hero Section: Split Editorial Copy + Interactive 9:16 Fanned Video Deck */}
+      <section className="relative overflow-hidden px-4 pb-16 pt-28 md:px-6 md:pb-24 md:pt-32">
         <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[46rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#FF5C28]/15 via-[#FFD84D]/22 to-[#14B8A6]/16 blur-3xl" />
 
-        <div className="relative mx-auto max-w-5xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#13202E]/10 bg-white/95 px-4 py-1.5 text-xs font-bold text-[#13202E] shadow-[0_6px_20px_rgba(19,32,46,0.06)]">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E0F7F4] text-[#0D9488]">
-              <Zap size={12} />
-            </span>
-            Kelas Praktik Motion 3D • Skill Pack .zip • Galeri Prompt
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+          <div className="text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#13202E]/10 bg-white/95 px-4 py-1.5 text-xs font-bold text-[#13202E] shadow-[0_6px_20px_rgba(19,32,46,0.06)]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E0F7F4] text-[#0D9488]">
+                <Zap size={12} />
+              </span>
+              Next Level • Faceless Creator
+            </div>
+
+            <h1 className="font-display mt-7 text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[#13202E] sm:text-5xl md:text-[58px]">
+              Bikin Video{" "}
+              {/* Animata Interactive Hover Word 1 */}
+              <span className="group relative inline-block cursor-pointer text-[#FF5C28] underline decoration-[#FFD84D] decoration-[6px] underline-offset-4 transition">
+                Motion 3D
+                <span className="pointer-events-none absolute -left-8 -top-12 hidden rotate-[-6deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-[#13202E] px-3.5 py-2 text-xs font-bold tracking-normal text-white opacity-0 shadow-[0_14px_30px_rgba(19,32,46,0.28)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:rotate-[-3deg] group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
+                  <Film size={13} className="text-[#FFD84D]" />
+                  Clay &amp; Isometric 3D
+                </span>
+                <span className="pointer-events-none absolute -right-10 -top-11 hidden rotate-[6deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-[#FFD84D] px-3.5 py-2 text-xs font-extrabold tracking-normal text-[#13202E] opacity-0 shadow-[0_14px_30px_rgba(19,32,46,0.14)] transition-all duration-300 delay-75 group-hover:-translate-y-2 group-hover:rotate-[4deg] group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
+                  <Sparkles size={13} className="text-[#FF5C28]" />
+                  Blender &amp; AI
+                </span>
+              </span>{" "}
+              &amp;{" "}
+              {/* Animata Interactive Hover Word 2 */}
+              <span className="group relative inline-block cursor-pointer rounded-[20px] bg-[#E0F7F4] px-3.5 py-0.5 text-[#0F766E] transition-colors duration-200 hover:bg-[#14B8A6] hover:text-white">
+                Konten Faceless
+                <span className="pointer-events-none absolute -left-4 -bottom-11 hidden rotate-[-4deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-white px-3.5 py-2 text-xs font-bold tracking-normal text-[#13202E] opacity-0 shadow-[0_14px_28px_rgba(19,32,46,0.14)] transition-all duration-300 group-hover:translate-y-1 group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
+                  <Video size={13} className="text-[#FF5C28]" />
+                  20 Lesson Step-by-Step
+                </span>
+                <span className="pointer-events-none absolute -right-6 -bottom-11 hidden rotate-[4deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-[#FF5C28] px-3.5 py-2 text-xs font-bold tracking-normal text-white opacity-0 shadow-[0_14px_28px_rgba(255,92,40,0.3)] transition-all duration-300 delay-75 group-hover:translate-y-1 group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
+                  <Download size={13} />
+                  File Project .zip
+                </span>
+              </span>{" "}
+              Siap Viral.
+            </h1>
+
+            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#48596B] lg:mx-0 md:text-lg">
+              Resep lengkap di balik konten misteri &amp; Motion 3D faceless — video praktik ringkas, file template siap download, dan galeri prompt tinggal salin dalam satu dashboard member.
+            </p>
+
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
+              <Link
+                href={currentUser ? "/user" : "/register"}
+                className="btn-alive inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-br from-[#FF7643] via-[#FF5C28] to-[#EC4B1A] px-7 py-4 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(255,92,40,0.34)]"
+              >
+                <span>{currentUser ? "Buka Member Area" : "Daftar & Intip Preview Gratis"}</span>
+                <ArrowRight size={16} className="shrink-0" />
+              </Link>
+              <a
+                href="#contoh-video"
+                className="inline-flex items-center gap-2 rounded-full border border-[#13202E]/12 bg-white px-7 py-4 text-sm font-bold text-[#13202E] shadow-[0_8px_24px_rgba(19,32,46,0.06)] transition hover:-translate-y-0.5 hover:border-[#13202E]/30"
+              >
+                <Play size={15} className="text-[#0D9488]" />
+                Lihat Contoh Video
+              </a>
+            </div>
           </div>
 
-          <h1 className="font-display mx-auto mt-10 max-w-4xl text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[#13202E] sm:text-5xl md:text-[64px]">
-            Bikin Video{" "}
-            {/* Animata Interactive Hover Word 1 */}
-            <span className="group relative inline-block cursor-pointer text-[#FF5C28] underline decoration-[#FFD84D] decoration-[6px] underline-offset-4 transition">
-              Motion 3D
-              <span className="pointer-events-none absolute -left-12 -top-12 hidden rotate-[-6deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-[#13202E] px-3.5 py-2 text-xs font-bold tracking-normal text-white opacity-0 shadow-[0_14px_30px_rgba(19,32,46,0.28)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:rotate-[-3deg] group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
-                <Film size={13} className="text-[#FFD84D]" />
-                Clay &amp; Isometric 3D
-              </span>
-              <span className="pointer-events-none absolute -right-14 -top-11 hidden rotate-[6deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-[#FFD84D] px-3.5 py-2 text-xs font-extrabold tracking-normal text-[#13202E] opacity-0 shadow-[0_14px_30px_rgba(19,32,46,0.14)] transition-all duration-300 delay-75 group-hover:-translate-y-2 group-hover:rotate-[4deg] group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
-                <Sparkles size={13} className="text-[#FF5C28]" />
-                Blender &amp; AI
-              </span>
-            </span>{" "}
-            &amp;{" "}
-            {/* Animata Interactive Hover Word 2 */}
-            <span className="group relative inline-block cursor-pointer rounded-[20px] bg-[#E0F7F4] px-4 py-0.5 text-[#0F766E] transition-colors duration-200 hover:bg-[#14B8A6] hover:text-white">
-              Animasi Sinematik
-              <span className="pointer-events-none absolute -left-6 -bottom-11 hidden rotate-[-4deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-white px-3.5 py-2 text-xs font-bold tracking-normal text-[#13202E] opacity-0 shadow-[0_14px_28px_rgba(19,32,46,0.14)] transition-all duration-300 group-hover:translate-y-1 group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
-                <Video size={13} className="text-[#FF5C28]" />
-                20 Lesson Step-by-Step
-              </span>
-              <span className="pointer-events-none absolute -right-8 -bottom-11 hidden rotate-[4deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-[#FF5C28] px-3.5 py-2 text-xs font-bold tracking-normal text-white opacity-0 shadow-[0_14px_28px_rgba(255,92,40,0.3)] transition-all duration-300 delay-75 group-hover:translate-y-1 group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
-                <Download size={13} />
-                File Project .zip
-              </span>
-            </span>{" "}
-            Siap Tayang.
-          </h1>
-
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#48596B] md:text-lg">
-            Semua yang kamu butuhin buat bikin konten 3D berkelas — video praktik ringkas, file template siap download, dan galeri gaya prompt tinggal salin dalam satu dashboard member.
-          </p>
-
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 rounded-full bg-[#FF5C28] px-7 py-4 text-sm font-extrabold text-white shadow-[0_14px_32px_rgba(255,92,40,0.32)] transition hover:-translate-y-0.5 hover:bg-[#E84D1B]"
-            >
-              Daftar & Intip Preview Gratis
-              <ArrowRight size={16} />
-            </Link>
-            <a
-              href="#galeri"
-              className="inline-flex items-center gap-2 rounded-full border border-[#13202E]/12 bg-white px-7 py-4 text-sm font-bold text-[#13202E] shadow-[0_8px_24px_rgba(19,32,46,0.06)] transition hover:-translate-y-0.5 hover:border-[#13202E]/30"
-            >
-              <Play size={15} className="text-[#0D9488]" />
-              Jelajahi Galeri Gaya
-            </a>
-          </div>
+          <HeroVideoDeck />
         </div>
 
         {/* Playful Marquee Strip */}
-        <div className="mx-auto mt-14 max-w-6xl overflow-hidden rounded-full border border-[#13202E]/10 bg-white/85 py-3 shadow-[0_6px_24px_rgba(19,32,46,0.04)] backdrop-blur-sm">
+        <div className="mx-auto mt-16 max-w-6xl overflow-hidden rounded-full border border-[#13202E]/10 bg-white/85 py-3 shadow-[0_6px_24px_rgba(19,32,46,0.04)] backdrop-blur-sm">
           <div className="animate-marquee flex items-center gap-3">
             {[...STYLE_MARQUEE_ITEMS, ...STYLE_MARQUEE_ITEMS].map(
               (label, idx) => (
@@ -309,6 +375,12 @@ export default function EditorialLanding() {
           </div>
         </div>
       </section>
+
+      {/* 9:16 Motion & Mystery Video Showcase Carousel */}
+      <MotionVideoShowcase />
+
+      {/* Interactive Live Prompt Playground */}
+      <PromptPlaygroundSection />
 
       {/* Asymmetric Playful Bento Grid — Isi Kelas */}
       <section id="materi" className="px-4 py-12 md:px-6 md:py-16">
@@ -429,31 +501,33 @@ export default function EditorialLanding() {
         </div>
       </section>
 
-      {/* Color-Blocked Rounded Panel — Live Galeri Prompt (Tangerine Coral) */}
-      <section id="galeri" className="px-2 py-8 md:px-5 md:py-12">
-        <div className="bg-dot-ink relative mx-auto max-w-[1340px] overflow-hidden rounded-[36px] bg-[#FF5C28] px-5 py-14 text-white md:rounded-[48px] md:px-10 md:py-20">
-          {/* Playful decorative geometric accent */}
-          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#FFD84D]/90" />
-          <div className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-[#13202E]/15" />
+      {/* Reworked Soft Editorial Panel — Koleksi Gaya & Prompt */}
+      <section id="galeri" className="px-4 py-12 md:px-6 md:py-16">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] border border-[#E4E9E0] bg-gradient-to-br from-[#FFF5F0] via-[#FAF9F5] to-[#EEF4EB] px-5 py-12 shadow-[0_20px_50px_rgba(19,32,46,0.05)] md:rounded-[44px] md:px-10 md:py-16">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#FF5C28]/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#14B8A6]/10 blur-3xl" />
 
-          <div className="relative mx-auto max-w-6xl">
+          <div className="relative">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#13202E] px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#FFD84D]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD4C6] bg-white/90 px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF5C28] shadow-xs">
                   <Sparkles size={13} />
-                  Galeri Live dari Database
+                  Koleksi Gaya &amp; Prompt
                 </span>
-                <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-white md:text-5xl">
+                <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#13202E] md:text-5xl">
                   Pilih gaya, salin prompt, langsung jadi.
                 </h2>
+                <p className="mt-2 max-w-xl text-sm text-[#48596B]">
+                  Coba salin beberapa prompt gratis di bawah ini. Seluruh koleksi lengkap &amp; update gaya baru terbuka di Member Area.
+                </p>
               </div>
 
               <Link
-                href="/register"
-                className="inline-flex w-fit items-center gap-2 rounded-full bg-[#FFD84D] px-5 py-3 text-xs font-extrabold text-[#13202E] shadow-[0_10px_24px_rgba(19,32,46,0.2)] transition hover:-translate-y-0.5 hover:bg-[#FFE375]"
+                href={currentUser ? "/user" : "/register"}
+                className="btn-alive inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-br from-[#FF7643] via-[#FF5C28] to-[#EC4B1A] px-5 py-3 text-xs font-extrabold text-white"
               >
-                Buka Semua di Member Area
-                <ArrowRight size={14} />
+                <span>Buka Semua di Member Area</span>
+                <ArrowRight size={14} className="shrink-0" />
               </Link>
             </div>
 
@@ -463,10 +537,10 @@ export default function EditorialLanding() {
                 <button
                   type="button"
                   onClick={() => setSelectedCategory("")}
-                  className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition ${
+                  className={`rounded-full border px-4 py-2 text-xs font-bold transition ${
                     selectedCategory === ""
-                      ? "bg-[#13202E] text-white"
-                      : "bg-white/20 text-white hover:bg-white/30"
+                      ? "border-[#13202E] bg-[#13202E] text-white shadow-xs"
+                      : "border-[#13202E]/10 bg-white/90 text-[#48596B] hover:border-[#13202E]/30 hover:text-[#13202E]"
                   }`}
                 >
                   Semua Gaya
@@ -476,10 +550,10 @@ export default function EditorialLanding() {
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition ${
+                    className={`rounded-full border px-4 py-2 text-xs font-bold transition ${
                       selectedCategory === cat
-                        ? "bg-[#13202E] text-white"
-                        : "bg-white/20 text-white hover:bg-white/30"
+                        ? "border-[#FF5C28] bg-[#FF5C28] text-white shadow-[0_6px_16px_rgba(255,92,40,0.25)]"
+                        : "border-[#13202E]/10 bg-white/90 text-[#48596B] hover:border-[#13202E]/30 hover:text-[#13202E]"
                     }`}
                   >
                     {cat}
@@ -489,80 +563,110 @@ export default function EditorialLanding() {
             ) : null}
 
             {visibleGallery.length === 0 ? (
-              <div className="mt-8 rounded-3xl bg-white/15 p-10 text-center text-sm font-semibold text-white backdrop-blur-sm">
-                Item galeri akan otomatis tampil di sini begitu ditambahkan di Admin Panel.
+              <div className="mt-8 rounded-3xl border border-dashed border-[#13202E]/15 bg-white/80 p-10 text-center text-sm font-semibold text-[#64748B]">
+                Koleksi gaya &amp; prompt akan segera tampil di sini.
               </div>
             ) : (
               <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {visibleGallery.map((item) => (
-                  <article
-                    key={item.id}
-                    className="flex flex-col overflow-hidden rounded-[26px] bg-white text-[#13202E] shadow-[0_20px_40px_-18px_rgba(19,32,46,0.45)] transition hover:-translate-y-1.5"
-                  >
-                    <div className="relative aspect-video w-full bg-[#13202E]">
-                      {item.media_type === "video" ? (
-                        <video
-                          src={item.preview_url}
-                          muted
-                          loop
-                          playsInline
-                          controls
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <img
-                          src={item.preview_url}
-                          alt={item.title}
-                          className="h-full w-full object-cover"
-                        />
-                      )}
-                      <span className="absolute left-3 top-3 rounded-full bg-[#13202E]/85 px-3 py-1 text-[10px] font-extrabold uppercase text-white backdrop-blur-sm">
-                        {item.category}
-                      </span>
-                      {item.is_preview ? (
-                        <span className="absolute right-3 top-3 rounded-full bg-[#FFD84D] px-2.5 py-1 text-[10px] font-extrabold text-[#13202E]">
-                          Teaser Gratis
+                {visibleGallery.map((item) => {
+                  const isCopied = copiedGalleryId === item.id;
+                  return (
+                    <article
+                      key={item.id}
+                      className="group flex flex-col overflow-hidden rounded-[24px] border border-[#E4E9E0] bg-white text-[#13202E] shadow-[0_8px_28px_rgba(19,32,46,0.05)] transition duration-300 hover:-translate-y-1.5 hover:border-[#BFCDB5] hover:shadow-[0_18px_40px_rgba(19,32,46,0.1)]"
+                    >
+                      <div className="relative aspect-video w-full overflow-hidden bg-[#13202E]">
+                        {item.media_type === "video" ? (
+                          <video
+                            src={item.preview_url}
+                            muted
+                            loop
+                            playsInline
+                            controls
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <img
+                            src={item.preview_url}
+                            alt={item.title}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                          />
+                        )}
+                        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/45 to-transparent" />
+                        <span className="absolute left-3 top-3 rounded-full bg-[#13202E]/80 px-2.5 py-1 text-[10px] font-bold uppercase text-white backdrop-blur-md">
+                          {item.category}
                         </span>
-                      ) : null}
-                    </div>
+                        {item.is_preview ? (
+                          <span className="absolute right-3 top-3 rounded-full bg-[#FFD84D] px-2.5 py-1 text-[10px] font-extrabold text-[#13202E] shadow-xs">
+                            Gratis Dicoba
+                          </span>
+                        ) : null}
+                      </div>
 
-                    <div className="flex flex-1 flex-col p-5">
-                      <h3 className="font-display text-lg font-extrabold text-[#13202E]">
-                        {item.title}
-                      </h3>
-                      {item.style_tag ? (
-                        <p className="mt-0.5 text-xs font-semibold text-[#64748B]">
-                          {item.style_tag}
-                        </p>
-                      ) : null}
-
-                      {item.prompt_text ? (
-                        <>
-                          <p className="mt-3 line-clamp-3 rounded-2xl bg-[#FAF8F2] p-3 font-mono text-[11px] text-[#48596B]">
-                            {item.prompt_text}
+                      <div className="flex flex-1 flex-col p-5">
+                        <h3 className="font-display text-base font-extrabold text-[#13202E]">
+                          {item.title}
+                        </h3>
+                        {item.style_tag ? (
+                          <p className="mt-0.5 text-xs font-medium text-[#64748B]">
+                            {item.style_tag}
                           </p>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void handleCopyPrompt(item.prompt_text!)
-                            }
-                            className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#13202E] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#FF5C28]"
-                          >
-                            <Copy size={12} />
-                            Salin Prompt Gratis
-                          </button>
-                        </>
-                      ) : (
-                        <div className="mt-auto pt-4">
-                          <div className="flex items-center gap-2 rounded-2xl bg-[#FAF8F2] px-3.5 py-2.5 text-xs font-bold text-[#48596B]">
-                            <Lock size={13} className="shrink-0 text-[#FF5C28]" />
-                            Prompt terbuka untuk member berakses
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                ))}
+                        ) : null}
+
+                        {item.prompt_text ? (
+                          <>
+                            <p className="mt-3 line-clamp-3 rounded-2xl border border-[#E4E9E0] bg-[#FAF9F5] p-3 font-mono text-[11px] leading-relaxed text-[#48596B]">
+                              {item.prompt_text}
+                            </p>
+                            <div className="mt-auto pt-4">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleCopyPrompt(item.id, item.prompt_text!)
+                                }
+                                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition ${
+                                  isCopied
+                                    ? "bg-[#15803D]"
+                                    : "bg-[#13202E] hover:bg-[#FF5C28]"
+                                }`}
+                              >
+                                {isCopied ? <Check size={13} /> : <Copy size={12} />}
+                                {isCopied ? "Tersalin ke Clipboard!" : "Salin Prompt Gratis"}
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="relative mt-3 overflow-hidden rounded-2xl border border-[#E4E9E0] bg-[#FAF9F5] p-3">
+                              <p
+                                aria-hidden="true"
+                                className="line-clamp-3 select-none font-mono text-[11px] leading-relaxed text-[#48596B] blur-[4px]"
+                              >
+                                Vertical 9:16 stylized cinematic lighting with smooth camera orbit, moody rim light, high retention pacing and clean visual storytelling.
+                              </p>
+                              <div className="absolute inset-0 flex items-center justify-center bg-white/40 backdrop-blur-[1px]">
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E9E0] bg-white/95 px-3 py-1 text-[11px] font-bold text-[#13202E] shadow-xs">
+                                  <Lock size={11} className="text-[#FF5C28]" />
+                                  Khusus Member
+                                </span>
+                              </div>
+                            </div>
+                            <div className="mt-auto pt-4">
+                              <Link
+                                href={currentUser ? "/user" : "/register"}
+                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] px-4 py-2.5 text-xs font-bold text-[#13202E] transition hover:border-[#13202E] hover:bg-[#13202E] hover:text-white"
+                              >
+                                <Lock size={12} className="text-[#FF5C28]" />
+                                Buka Akses Prompt
+                              </Link>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -666,10 +770,10 @@ export default function EditorialLanding() {
               <div className="mt-auto pt-8">
                 <Link
                   href={currentUser ? "/user" : "/register"}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5C28] px-5 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(255,92,40,0.35)] transition hover:bg-[#E84D1B]"
+                  className="btn-alive inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-br from-[#FF7643] via-[#FF5C28] to-[#EC4B1A] px-5 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(255,92,40,0.34)]"
                 >
-                  Ambil Plus • Rp199.000
-                  <ArrowRight size={15} />
+                  <span>Ambil Plus • Rp199.000</span>
+                  <ArrowRight size={15} className="shrink-0" />
                 </Link>
               </div>
             </article>
@@ -721,7 +825,7 @@ export default function EditorialLanding() {
 
       {/* Footer */}
       <footer className="border-t border-[#13202E]/10 bg-white/80 px-4 py-8 text-center text-xs font-semibold text-[#64748B]">
-        © {new Date().getFullYear()} Motion 3D Lab. Dibuat untuk para kreator 3D.
+        © {new Date().getFullYear()} Next Level — Faceless Creator. All rights reserved.
       </footer>
     </div>
   );

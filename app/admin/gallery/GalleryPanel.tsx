@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Copy, Film, Image as ImageIcon, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import { Check, Copy, Film, Image as ImageIcon, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
 import type { GalleryItem } from "./types";
@@ -17,6 +17,7 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
 
   const fetchGallery = useCallback(async () => {
     setLoading(true);
@@ -56,10 +57,14 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
     void fetchGallery();
   }, [fetchGallery, refreshSignal]);
 
-  const handleCopy = async (promptText: string) => {
+  const handleCopy = async (id: number, promptText: string) => {
     try {
       await navigator.clipboard.writeText(promptText);
+      setCopiedId(id);
       toast.success("Prompt disalin ke clipboard.");
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? null : prev));
+      }, 2000);
     } catch {
       toast.error("Gagal menyalin prompt.");
     }
@@ -98,14 +103,14 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedCategory("")}
-            className={`rounded-full border px-3 py-1 text-xs font-bold transition ${
+            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
               selectedCategory === ""
-                ? "border-[#111111] bg-[#111111] text-white"
-                : "border-[#111111]/15 bg-[#F7F6F2] text-[#111111] hover:border-[#111111]"
+                ? "border-[#19241F] bg-[#19241F] text-white"
+                : "border-[#E4E9E0] bg-[#F6F7F5] text-[#4C5C52] hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
             }`}
           >
             Semua ({items.length})
@@ -115,10 +120,10 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full border px-3 py-1 text-xs font-bold transition ${
+              className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                 selectedCategory === cat
-                  ? "border-[#111111] bg-[#FF5C28] text-white"
-                  : "border-[#111111]/15 bg-[#F7F6F2] text-[#111111] hover:border-[#111111]"
+                  ? "border-[#FF6935] bg-[#FF6935] text-white"
+                  : "border-[#E4E9E0] bg-[#F6F7F5] text-[#4C5C52] hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
               }`}
             >
               {cat}
@@ -129,7 +134,7 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
         <button
           type="button"
           onClick={() => void fetchGallery()}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#111111]/15 bg-[#F7F6F2] px-3 py-1.5 text-xs font-bold text-[#111111] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] px-3 py-1.5 text-xs font-bold text-[#19241F] transition hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
         >
           <RefreshCw size={12} />
           Refresh
@@ -137,116 +142,130 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
       </div>
 
       {loading ? (
-        <p className="text-sm text-[#6B6B63]">Memuat galeri prompt...</p>
+        <div className="dashboard-card-grid grid gap-4">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-72 animate-pulse rounded-2xl bg-[#F6F7F5]" />
+          ))}
+        </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#111111]/20 bg-[#F7F6F2] p-10 text-center">
-          <p className="text-sm font-bold text-[#111111]">
+        <div className="rounded-2xl border border-dashed border-[#D3DEC9] bg-[#F6F7F5] p-10 text-center">
+          <p className="text-sm font-bold text-[#19241F]">
             Belum ada item di Galeri Prompt.
           </p>
-          <p className="mt-1 text-xs text-[#6B6B63]">
+          <p className="mt-1 text-xs text-[#6E7872]">
             Klik tombol &quot;+ Tambah Gaya&quot; di kanan atas untuk mulai mengisi contoh gaya & prompt siap salin.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((item) => (
-            <article
-              key={item.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-[#111111]/15 bg-[#F7F6F2] transition hover:border-[#111111]"
-            >
-              <div className="relative aspect-video w-full overflow-hidden bg-[#111111]">
-                {item.media_type === "video" ? (
-                  <video
-                    src={item.preview_url}
-                    muted
-                    loop
-                    playsInline
-                    controls
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src={item.preview_url}
-                    alt={item.title}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-                <div className="absolute left-3 top-3 flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#111111]/85 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                    {item.media_type === "video" ? (
-                      <Film size={11} />
-                    ) : (
-                      <ImageIcon size={11} />
-                    )}
-                    {item.category}
-                  </span>
-                  {item.is_preview ? (
-                    <span className="rounded-full bg-[#FF5C28] px-2 py-0.5 text-[10px] font-bold text-white">
-                      Teaser
+        <div className="dashboard-card-grid grid gap-4">
+          {items.map((item) => {
+            const isCopied = copiedId === item.id;
+            return (
+              <article
+                key={item.id}
+                className="flex flex-col overflow-hidden rounded-2xl border border-[#E4E9E0] bg-[#F6F7F5] transition hover:border-[#BFCDB5]"
+              >
+                <div className="relative aspect-video w-full overflow-hidden bg-[#19241F]">
+                  {item.media_type === "video" ? (
+                    <video
+                      src={item.preview_url}
+                      muted
+                      loop
+                      playsInline
+                      controls
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={item.preview_url}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                  <div className="absolute left-3 top-3 flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#19241F]/80 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white backdrop-blur-sm">
+                      {item.media_type === "video" ? (
+                        <Film size={11} />
+                      ) : (
+                        <ImageIcon size={11} />
+                      )}
+                      {item.category}
                     </span>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-extrabold text-[#111111]">
-                      {item.title}
-                    </h3>
-                    {item.style_tag ? (
-                      <p className="mt-0.5 text-[11px] font-semibold text-[#6B6B63]">
-                        {item.style_tag}
-                      </p>
+                    {item.is_preview ? (
+                      <span className="rounded-full bg-[#FF6935] px-2 py-0.5 text-[10px] font-bold text-white">
+                        Teaser
+                      </span>
                     ) : null}
                   </div>
-                  <span
-                    className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                      item.is_published
-                        ? "border-[#BBF7D0] bg-[#ECFDF3] text-[#15803D]"
-                        : "border-[#FDE047] bg-[#FEF9C3] text-[#A16207]"
-                    }`}
-                  >
-                    {item.is_published ? "Live" : "Draft"}
-                  </span>
                 </div>
 
-                <p className="mt-3 line-clamp-3 rounded-xl border border-[#111111]/10 bg-white p-2.5 font-mono text-[11px] text-[#52524C]">
-                  {item.prompt_text}
-                </p>
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#19241F]">
+                        {item.title}
+                      </h3>
+                      {item.style_tag ? (
+                        <p className="mt-0.5 text-[11px] font-medium text-[#727874]">
+                          {item.style_tag}
+                        </p>
+                      ) : null}
+                    </div>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        item.is_published
+                          ? "bg-[#ECFDF3] text-[#15803D]"
+                          : "bg-[#FEF9C3] text-[#A16207]"
+                      }`}
+                    >
+                      {item.is_published ? "Live" : "Draft"}
+                    </span>
+                  </div>
 
-                <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                  <button
-                    type="button"
-                    onClick={() => void handleCopy(item.prompt_text)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#111111] bg-[#111111] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#FF5C28] hover:border-[#FF5C28]"
-                  >
-                    <Copy size={12} />
-                    Salin Prompt
-                  </button>
+                  <p className="mt-3 line-clamp-3 rounded-xl border border-[#E4E9E0] bg-white p-2.5 font-mono text-[11px] text-[#4C5C52]">
+                    {item.prompt_text}
+                  </p>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="mt-auto flex items-center justify-between gap-2 pt-3">
                     <button
                       type="button"
-                      onClick={() => onEdit(item)}
-                      className="rounded-xl border border-[#111111]/15 bg-white p-1.5 text-[#111111] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
-                      title="Edit"
+                      onClick={() => void handleCopy(item.id, item.prompt_text)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white transition ${
+                        isCopied
+                          ? "bg-[#15803D]"
+                          : "bg-[#19241F] hover:bg-[#FF6935]"
+                      }`}
                     >
-                      <Pencil size={14} />
+                      {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                      {isCopied ? "Tersalin!" : "Salin Prompt"}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleDelete(item)}
-                      className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-1.5 text-[#B91C1C] transition hover:bg-[#B91C1C] hover:text-white"
-                      title="Hapus"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onEdit(item)}
+                        className="rounded-xl border border-[#E4E9E0] bg-white p-1.5 text-[#4C5C52] transition hover:border-[#19241F] hover:bg-[#19241F] hover:text-white"
+                        title="Edit"
+                        aria-label={`Edit ${item.title}`}
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(item)}
+                        className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-1.5 text-[#B91C1C] transition hover:bg-[#B91C1C] hover:text-white"
+                        title="Hapus"
+                        aria-label={`Hapus ${item.title}`}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

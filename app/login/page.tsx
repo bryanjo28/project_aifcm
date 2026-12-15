@@ -74,7 +74,7 @@ export default function LoginPage() {
             className="inline-flex items-center gap-2 rounded-full border border-[#111111]/15 bg-white px-4 py-2 text-xs font-extrabold tracking-[0.16em] text-[#111111] transition hover:border-[#111111]"
           >
             <span className="h-2 w-2 rounded-full bg-[#FF5C28]" />
-            CREATOR STUDIO
+            NEXT LEVEL
           </Link>
 
           <Link
@@ -92,7 +92,7 @@ export default function LoginPage() {
             <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF0EB] px-3 py-1">
               <span className="h-1.5 w-1.5 rounded-full bg-[#FF5C28]" />
               <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#FF5C28]">
-                Member Area
+                Faceless Creator
               </span>
             </div>
 
@@ -169,7 +169,7 @@ export default function LoginPage() {
         </div>
 
         <footer className="text-center text-xs text-[#85857D]">
-          © {new Date().getFullYear()} Creator Studio. All rights reserved.
+          © {new Date().getFullYear()} Next Level — Faceless Creator. All rights reserved.
         </footer>
       </div>
     </main>

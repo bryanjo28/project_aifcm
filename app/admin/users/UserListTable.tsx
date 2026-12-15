@@ -24,9 +24,11 @@ export default function UserListTable({
 }: Props) {
   if (loading) {
     return (
-      <p className="mt-4 text-sm font-medium text-[#6B6B63]">
-        Memuat daftar user...
-      </p>
+      <div className="mt-3 space-y-2.5">
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="h-14 animate-pulse rounded-xl bg-[#F6F7F5]" />
+        ))}
+      </div>
     );
   }
 
@@ -37,7 +39,7 @@ export default function UserListTable({
   return (
     <div className="mt-2">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#6B6B63]">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#7B8779]">
           Page {page} / {totalPages} • Total {total} Users
         </p>
 
@@ -46,7 +48,7 @@ export default function UserListTable({
             type="button"
             onClick={onRefresh}
             disabled={!onRefresh}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#111111]/15 bg-[#F7F6F2] px-3 py-1.5 text-xs font-bold text-[#111111] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] px-3 py-1.5 text-xs font-bold text-[#19241F] transition hover:border-[#BFCDB5] hover:bg-[#EEF4EB] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RefreshCw size={12} />
             Refresh
@@ -56,7 +58,7 @@ export default function UserListTable({
             type="button"
             onClick={onPrev}
             disabled={!onPrev || page <= 1}
-            className="rounded-full border border-[#111111]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] transition hover:border-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl border border-[#E4E9E0] bg-white px-3 py-1.5 text-xs font-bold text-[#19241F] transition hover:border-[#BFCDB5] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Prev
           </button>
@@ -65,7 +67,7 @@ export default function UserListTable({
             type="button"
             onClick={onNext}
             disabled={!onNext || page >= totalPages}
-            className="rounded-full border border-[#111111]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] transition hover:border-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl border border-[#E4E9E0] bg-white px-3 py-1.5 text-xs font-bold text-[#19241F] transition hover:border-[#BFCDB5] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Next
           </button>
@@ -73,13 +75,13 @@ export default function UserListTable({
       </div>
 
       {!data.length ? (
-        <div className="rounded-2xl border border-dashed border-[#111111]/20 bg-[#F7F6F2] p-8 text-center">
-          <p className="text-sm font-bold text-[#111111]">Belum ada user.</p>
+        <div className="rounded-2xl border border-dashed border-[#D3DEC9] bg-[#F6F7F5] p-10 text-center">
+          <p className="text-sm font-bold text-[#19241F]">Belum ada user.</p>
         </div>
       ) : (
-        <div tabIndex={0} role="region" aria-label="Daftar member" className="max-w-full overflow-x-auto rounded-xl focus-visible:outline-2 focus-visible:outline-[#FF5C28]">
-          <table className="w-full min-w-[640px] text-left text-sm text-[#111111]">
-            <thead className="border-b-2 border-[#111111]/12 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#6B6B63]">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm text-[#19241F]">
+            <thead className="border-b border-[#E4E9E0] text-[11px] font-bold uppercase tracking-[0.12em] text-[#7B8779]">
               <tr>
                 <th className="py-3 pr-4">Name</th>
                 <th className="py-3 pr-4">Email</th>
@@ -89,36 +91,36 @@ export default function UserListTable({
                 <th className="py-3 text-right">Akses Kelas</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#111111]/8">
+            <tbody className="divide-y divide-[#EEF2EC]">
               {data.map((u) => {
                 const statusStyle = u.isActive
-                  ? "bg-[#ECFDF3] text-[#15803D] border-[#BBF7D0]"
-                  : "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]";
+                  ? "bg-[#ECFDF3] text-[#15803D]"
+                  : "bg-[#FEF2F2] text-[#B91C1C]";
 
                 const roleStyle =
                   u.role === "admin"
-                    ? "bg-[#FFF0EB] text-[#FF5C28] border-[#FFD4C6]"
-                    : "bg-[#F2F0E8] text-[#111111] border-[#111111]/15";
+                    ? "bg-[#FFF3EE] text-[#FF6935]"
+                    : "bg-[#EEF4EB] text-[#4E6B3C]";
 
                 return (
-                  <tr key={u.id} className="transition hover:bg-[#F7F6F2]">
+                  <tr key={u.id} className="transition hover:bg-[#F6F7F5]">
                     <td className="py-3.5 pr-4 font-bold">{u.name}</td>
-                    <td className="py-3.5 pr-4 text-[#52524C]">{u.email}</td>
+                    <td className="py-3.5 pr-4 text-[#5C6B61]">{u.email}</td>
                     <td className="py-3.5 pr-4">
                       <span
-                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold capitalize ${roleStyle}`}
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${roleStyle}`}
                       >
                         {u.role}
                       </span>
                     </td>
                     <td className="py-3.5 pr-4">
                       <span
-                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${statusStyle}`}
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${statusStyle}`}
                       >
                         {u.isActive ? "active" : "inactive"}
                       </span>
                     </td>
-                    <td className="py-3.5 pr-4 text-xs text-[#6B6B63]">
+                    <td className="py-3.5 pr-4 text-xs text-[#6E7872]">
                       {u.createdAt
                         ? new Date(u.createdAt).toLocaleDateString("id-ID")
                         : "—"}
@@ -127,7 +129,7 @@ export default function UserListTable({
                       <button
                         type="button"
                         onClick={() => onGrantAccess?.(u)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#111111] bg-[#111111] px-3 py-1.5 text-xs font-bold text-white transition hover:border-[#FF5C28] hover:bg-[#FF5C28]"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#19241F] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#FF6935]"
                       >
                         <KeyRound size={12} />
                         Beri Akses

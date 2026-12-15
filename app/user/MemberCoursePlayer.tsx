@@ -6,6 +6,8 @@ import {
   ArrowUpRight,
   BookOpen,
   Box,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
   Download,
   ExternalLink,
@@ -14,6 +16,8 @@ import {
   Lock,
   Play,
   RefreshCw,
+  Smartphone,
+  Sparkles,
   Unlock,
   Video,
 } from "lucide-react";
@@ -81,9 +85,11 @@ type PublicCourseDetail = PublicCourseItem & {
 export default function MemberCoursePlayer({
   view = "courses",
   onBrowseCatalog,
+  onBrowseGallery,
 }: {
   view?: "courses" | "catalog";
   onBrowseCatalog?: () => void;
+  onBrowseGallery?: () => void;
 }) {
   const [courses, setCourses] = useState<PublicCourseItem[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
@@ -301,14 +307,26 @@ export default function MemberCoursePlayer({
     void loadDetail();
   }, [selectedSlug]);
 
-  const activeLesson = useMemo(() => {
-    if (!courseDetail || !activeLessonId) return null;
-    for (const mod of courseDetail.modules) {
-      const found = mod.lessons.find((l) => l.id === activeLessonId);
-      if (found) return { moduleTitle: mod.title, lesson: found };
-    }
-    return null;
-  }, [courseDetail, activeLessonId]);
+  const flatLessons = useMemo(() => {
+    if (!courseDetail) return [];
+    return courseDetail.modules.flatMap((mod) =>
+      mod.lessons.map((lesson) => ({ moduleTitle: mod.title, lesson }))
+    );
+  }, [courseDetail]);
+
+  const activeLessonIndex = useMemo(
+    () => flatLessons.findIndex((item) => item.lesson.id === activeLessonId),
+    [flatLessons, activeLessonId]
+  );
+
+  const activeLesson =
+    activeLessonIndex >= 0 ? flatLessons[activeLessonIndex] : null;
+  const prevLesson =
+    activeLessonIndex > 0 ? flatLessons[activeLessonIndex - 1] : null;
+  const nextLesson =
+    activeLessonIndex >= 0 && activeLessonIndex < flatLessons.length - 1
+      ? flatLessons[activeLessonIndex + 1]
+      : null;
 
   if (selectedSlug) {
     return (
@@ -391,10 +409,10 @@ export default function MemberCoursePlayer({
                       />
                     </div>
                   ) : activeLesson.lesson.content_type === "pdf" ? (
-                    <div className="space-y-3 bg-[#F7F6F2] p-5">
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#111111]/15 bg-white p-4">
+                    <div className="space-y-3 bg-[#F7F6F2] p-4 sm:p-5">
+                      <div className="flex flex-col gap-3 rounded-2xl border border-[#111111]/15 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF0EB] text-[#FF5C28]">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF0EB] text-[#FF5C28]">
                             <FileText size={20} />
                           </span>
                           <div>
@@ -402,7 +420,7 @@ export default function MemberCoursePlayer({
                               Dokumen PDF Materi
                             </p>
                             <p className="text-xs text-[#6B6B63]">
-                              Klik tombol di kanan untuk buka layar penuh atau simpan.
+                              Di HP, tap tombol di bawah agar PDF terbuka penuh &amp; lebih nyaman dibaca.
                             </p>
                           </div>
                         </div>
@@ -410,16 +428,16 @@ export default function MemberCoursePlayer({
                           href={activeLesson.lesson.content_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#111111] bg-[#FF5C28] px-4 py-2 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:bg-[#E24A19]"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border-2 border-[#111111] bg-[#FF5C28] px-4 py-2.5 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:bg-[#E24A19] sm:w-auto sm:py-2"
                         >
                           <ExternalLink size={13} />
-                          Buka PDF
+                          Buka / Simpan PDF
                         </a>
                       </div>
                       <iframe
                         src={activeLesson.lesson.content_url}
                         title={activeLesson.lesson.title}
-                        className="h-[60dvh] min-h-64 w-full rounded-2xl border border-[#111111]/15 bg-white"
+                        className="hidden h-[60dvh] min-h-64 w-full rounded-2xl border border-[#111111]/15 bg-white md:block"
                       />
                     </div>
                   ) : activeLesson.lesson.content_type === "file" ? (
@@ -468,36 +486,74 @@ export default function MemberCoursePlayer({
                         {activeLesson.lesson.description}
                       </p>
                     ) : null}
+
+                    {flatLessons.length > 1 ? (
+                      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#E4E9E0] pt-4">
+                        <button
+                          type="button"
+                          disabled={!prevLesson}
+                          onClick={() => {
+                            if (prevLesson) {
+                              setActiveLessonId(prevLesson.lesson.id);
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }
+                          }}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] px-3.5 py-2 text-xs font-bold text-[#19241F] transition hover:border-[#BFCDB5] hover:bg-[#EEF4EB] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <ChevronLeft size={14} />
+                          <span>Sebelumnya</span>
+                        </button>
+
+                        <span className="text-[11px] font-bold text-[#727874]">
+                          {activeLessonIndex + 1} / {flatLessons.length}
+                        </span>
+
+                        <button
+                          type="button"
+                          disabled={!nextLesson}
+                          onClick={() => {
+                            if (nextLesson) {
+                              setActiveLessonId(nextLesson.lesson.id);
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }
+                          }}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#19241F] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#FF6935] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <span>Selanjutnya</span>
+                          <ChevronRight size={14} />
+                        </button>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               )}
             </div>
 
             {/* Curriculum Sidebar */}
-            <aside className="min-w-0 self-start rounded-2xl border border-[#111111]/15 bg-white p-4">
-              <div className="border-b border-[#111111]/10 pb-3">
-                <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#6B6B63]">
+            <aside className="min-w-0 self-start rounded-2xl border border-[#E4E9E0] bg-white p-4 shadow-[0_4px_18px_rgba(25,36,31,0.04)]">
+              <div className="border-b border-[#E4E9E0] pb-3">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7B8779]">
                   Kurikulum Kelas
                 </p>
-                <h3 className="mt-1 text-lg font-extrabold text-[#111111]">
+                <h3 className="mt-1 text-base font-extrabold text-[#19241F]">
                   {courseDetail.title}
                 </h3>
               </div>
 
-              <div className="mt-4 space-y-4">
+              <div className="mt-4 space-y-3">
                 {courseDetail.modules.map((mod) => (
-                  <details key={mod.id} open className="group rounded-xl border border-[#111111]/10 bg-[#F7F6F2] p-2">
-                    <summary className="cursor-pointer px-2 py-3 text-xs font-extrabold text-[#52524C]">
-                      {mod.title} <span className="font-normal">({mod.lessons.length} materi)</span>
+                  <details key={mod.id} open className="group rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] p-2">
+                    <summary className="cursor-pointer px-2 py-2.5 text-xs font-extrabold text-[#263D2E]">
+                      {mod.title} <span className="font-medium text-[#727874]">({mod.lessons.length} materi)</span>
                     </summary>
                     {mod.lessons.length === 0 ? (
-                      <p className="rounded-xl bg-[#F7F6F2] px-3 py-2 text-xs text-[#85857D]">
+                      <p className="rounded-xl px-3 py-2 text-xs text-[#7B8779]">
                         {courseDetail.access.has_full_access
                           ? "Belum ada lesson."
                           : "Terkunci — butuh akses kelas."}
                       </p>
                     ) : (
-                      <div className="space-y-1.5">
+                      <div className="space-y-1.5 pt-1">
                         {mod.lessons.map((lesson) => {
                           const isActive = lesson.id === activeLessonId;
                           return (
@@ -507,15 +563,15 @@ export default function MemberCoursePlayer({
                               onClick={() => setActiveLessonId(lesson.id)}
                               className={`flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
                                 isActive
-                                  ? "border-[#111111] bg-[#111111] text-white shadow-[3px_3px_0px_#FF5C28]"
-                                  : "border-[#111111]/10 bg-[#F7F6F2] text-[#111111] hover:border-[#111111]"
+                                  ? "border-[#FF6935]/40 bg-[#FFF3EE] text-[#19241F] shadow-[0_2px_8px_rgba(255,105,53,0.1)]"
+                                  : "border-transparent bg-white text-[#19241F] hover:border-[#D3DEC9] hover:bg-[#EEF4EB]/60"
                               }`}
                             >
                               <span
-                                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
+                                className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
                                   isActive
-                                    ? "bg-[#FF5C28] text-white"
-                                    : "bg-white text-[#111111]"
+                                    ? "bg-[#FF6935] text-white"
+                                    : "bg-[#F2F5F0] text-[#4C5C52]"
                                 }`}
                               >
                                 {lesson.content_type === "video" ? (
@@ -530,11 +586,7 @@ export default function MemberCoursePlayer({
                                 <p className="text-xs font-bold [overflow-wrap:anywhere]">
                                   {lesson.title}
                                 </p>
-                                <p
-                                  className={`mt-0.5 text-[10px] uppercase tracking-[0.1em] ${
-                                    isActive ? "text-white/70" : "text-[#6B6B63]"
-                                  }`}
-                                >
+                                <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#727874]">
                                   {lesson.content_type === "file"
                                     ? "Skill / Template"
                                     : lesson.content_type}
@@ -566,61 +618,104 @@ export default function MemberCoursePlayer({
           Memuat daftar kelas...
         </p>
       ) : courses.length === 0 ? (
-        <div className="course-empty-state">
-          <div className="course-empty-art">
-            <BookOpen size={28} aria-hidden="true" />
+        <div className="space-y-5">
+          <div className="course-empty-state">
+            <div className="course-empty-art">
+              <BookOpen size={28} aria-hidden="true" />
+            </div>
+            <p className="mt-4 text-xl font-extrabold tracking-tight text-[#19241F]">
+              Skill baru dimulai dari sini.
+            </p>
+            <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-[#6E7872]">
+              Pilih kelas pertamamu dan mulai berkarya. Semua video, PDF, dan file skill yang kamu miliki akan tersimpan rapi di sini.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {catalogProducts.some((product) => !courses.some((owned) => owned.id === product.course_id)) ? (
+                <a
+                  href="#katalog-kelas"
+                  onClick={onBrowseCatalog ? (event) => { event.preventDefault(); onBrowseCatalog(); } : undefined}
+                  className="dashboard-primary-action"
+                >
+                  Jelajahi Kelas <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              ) : null}
+              {onBrowseGallery ? (
+                <button
+                  type="button"
+                  onClick={onBrowseGallery}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#DCE4D7] bg-white px-4 py-3 text-xs font-bold text-[#19241F] transition hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
+                >
+                  <Sparkles size={15} className="text-[#FF6935]" />
+                  Intip Galeri Prompt Gratis
+                </button>
+              ) : null}
+            </div>
           </div>
-          <p className="mt-4 text-lg font-extrabold text-[#111111]">
-            Skill baru dimulai dari sini.
-          </p>
-          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#6B6B63]">
-            Pilih kelas pertamamu dan mulai berkarya. Semua kelas yang kamu miliki akan tersimpan di sini.
-          </p>
-          {catalogProducts.some((product) => !courses.some((owned) => owned.id === product.course_id)) ? <div className="mt-6 flex justify-center">
-            <a
-              href="#katalog-kelas"
-              onClick={onBrowseCatalog ? (event) => { event.preventDefault(); onBrowseCatalog(); } : undefined}
-              className="dashboard-primary-action"
-            >
-              Jelajahi Kelas <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
-          </div> : null}
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {[
+              {
+                step: "01",
+                title: "Pilih Paket Kelas",
+                desc: "Lihat kurikulum & pilih kelas Motion 3D yang paling pas di menu Kelas & Paket.",
+              },
+              {
+                step: "02",
+                title: "Bayar Instan via QRIS",
+                desc: "Scan QRIS sekali bayar untuk akses selamanya — verifikasi otomatis.",
+              },
+              {
+                step: "03",
+                title: "Mulai Praktik & Download",
+                desc: "Tonton video HD, unduh file skill .zip/.blend, dan salin prompt di Galeri.",
+              },
+            ].map((item) => (
+              <div
+                key={item.step}
+                className="rounded-2xl border border-[#E4E9E0] bg-white p-5 shadow-[0_3px_14px_rgba(36,53,34,0.03)]"
+              >
+                <span className="inline-flex rounded-lg bg-[#EEF4EB] px-2.5 py-1 text-[11px] font-extrabold text-[#4E6B3C]">
+                  LANGKAH {item.step}
+                </span>
+                <h3 className="mt-3 text-sm font-extrabold text-[#19241F]">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#6E7872]">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
-        <div className="dashboard-card-grid grid gap-4">
+        <div className="dashboard-card-grid grid gap-5">
           {courses.map((course) => (
-            <article
-              key={course.id}
-              className="group flex flex-col overflow-hidden rounded-3xl border-2 border-[#111111]/15 bg-white transition hover:-translate-y-0.5 hover:border-[#111111] hover:shadow-[4px_4px_0px_#111111]"
-            >
-              <div className="relative aspect-video w-full bg-[#111111]">
+            <article key={course.id} className="catalog-card">
+              <div className="catalog-card-cover">
                 {course.thumbnail_url ? (
-                  <img
-                    src={course.thumbnail_url}
-                    alt={course.title}
-                    className="h-full w-full object-cover"
-                  />
+                  <img src={course.thumbnail_url} alt={course.title} loading="lazy" />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#111111] to-[#262622] p-6 text-center text-white">
-                    <span className="rounded-full bg-[#FF5C28] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]">
-                      {course.level}
-                    </span>
-                    <p className="mt-3 text-xl font-extrabold">{course.title}</p>
+                  <div className="flex flex-col items-center justify-center p-4 text-center">
+                    <Box size={36} strokeWidth={1.4} aria-hidden="true" />
+                    <p className="mt-2 text-sm font-extrabold text-[#263D2E]">{course.title}</p>
                   </div>
                 )}
               </div>
 
-              <div className="flex flex-1 flex-col p-5">
+              <div className="catalog-card-body">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-[#F7F6F2] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#52524C]">
+                  <span className="rounded-full bg-[#EEF4EB] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#4E6B3C]">
                     {course.level}
                   </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#15803D]">
+                    <Unlock size={11} /> Aktif
+                  </span>
                 </div>
-                <h3 className="mt-2.5 text-lg font-extrabold text-[#111111]">
+                <h3 className="mt-2.5 text-base font-extrabold text-[#19241F]">
                   {course.title}
                 </h3>
                 {course.description ? (
-                  <p className="mt-1.5 line-clamp-2 text-xs text-[#6B6B63]">
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#6E7872]">
                     {course.description}
                   </p>
                 ) : null}
@@ -629,10 +724,10 @@ export default function MemberCoursePlayer({
                   <button
                     type="button"
                     onClick={() => setSelectedSlug(course.slug)}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#111111] bg-[#FF5C28] px-4 py-2.5 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:bg-[#E24A19]"
+                    className="dashboard-primary-action"
                   >
                     <Play size={14} />
-                    Buka Kelas
+                    Mulai Belajar
                   </button>
                 </div>
               </div>
@@ -652,6 +747,14 @@ export default function MemberCoursePlayer({
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E9DF] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#7B8779]">
               <CreditCard size={12} aria-hidden="true" /> Pembayaran QRIS
             </span>
+          </div>
+          <div className="flex items-start gap-2.5 rounded-2xl border border-[#DCE4D7] bg-[#EEF4EB]/70 px-3.5 py-3 text-xs leading-relaxed text-[#263D2E]">
+            <Smartphone size={15} className="mt-0.5 shrink-0 text-[#FF6935]" />
+            <p>
+              <strong className="font-extrabold">Bayar dari HP yang sama?</strong>{" "}
+              Screenshot kode QRIS di halaman pembayaran, lalu pilih{" "}
+              <span className="font-semibold">Scan dari Galeri</span> di m-banking / e-wallet (BCA, Mandiri, GoPay, DANA, OVO, ShopeePay).
+            </p>
           </div>
           {catalogError ? (
             <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm">
@@ -709,26 +812,44 @@ export default function MemberCoursePlayer({
 
       {/* Riwayat Transaksi Member */}
       {myOrders.length > 0 ? (
-        <section className="space-y-3 border-t border-[#111111]/10 pt-6">
-          <h2 className="text-base font-extrabold text-[#111111]">
-            Riwayat Transaksi Saya
-          </h2>
-          <div className="space-y-2">
+        <section className="space-y-3 border-t border-[#E4E9E0] pt-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold uppercase tracking-[0.1em] text-[#5C6B61]">
+              Riwayat Transaksi Saya
+            </h2>
+            <button
+              type="button"
+              onClick={() => void loadMemberData()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E4E9E0] bg-white px-3 py-1.5 text-xs font-bold text-[#19241F] transition hover:bg-[#EEF4EB]"
+            >
+              <RefreshCw size={12} />
+              Refresh Status
+            </button>
+          </div>
+          <div className="space-y-2.5">
             {myOrders.map((order) => (
               <div
                 key={order.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#111111]/12 bg-white px-4 py-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4E9E0] bg-white px-4 py-3.5 text-xs shadow-[0_2px_10px_rgba(25,36,31,0.03)]"
               >
                 <div>
-                  <p className="font-bold text-[#111111]">
+                  <p className="font-bold text-[#19241F]">
                     {order.product_title ?? "Produk"}{" "}
-                    <span className="font-mono font-normal text-[#6B6B63]">
+                    <span className="font-mono font-normal text-[#7B8779]">
                       ({order.order_code})
                     </span>
                   </p>
-                  <p className="mt-0.5 text-[#6B6B63]">
-                    Rp {Number(order.amount).toLocaleString("id-ID")} •{" "}
-                    <span className="font-bold capitalize text-[#111111]">
+                  <p className="mt-1 flex items-center gap-2 text-[#6E7872]">
+                    <span>Rp {Number(order.amount).toLocaleString("id-ID")}</span>
+                    <span
+                      className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${
+                        order.status === "paid"
+                          ? "bg-[#ECFDF3] text-[#15803D]"
+                          : order.status === "pending"
+                            ? "bg-[#FEF9C3] text-[#A16207]"
+                            : "bg-[#FEF2F2] text-[#B91C1C]"
+                      }`}
+                    >
                       {order.status}
                     </span>
                   </p>
@@ -741,20 +862,11 @@ export default function MemberCoursePlayer({
                         href={order.payment_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-full bg-[#FF5C28] px-3 py-1.5 font-bold text-white hover:bg-[#E24A19]"
+                        className="rounded-xl bg-[#FF6935] px-3.5 py-2 font-bold text-white shadow-[0_4px_12px_rgba(255,105,53,0.22)] transition hover:bg-[#EB5726]"
                       >
                         Lanjutkan Bayar
                       </a>
                     ) : null}
-                    <button
-                      type="button"
-                      disabled={syncingOrderCode !== null}
-                      onClick={() => void handleSyncOrder(order.order_code)}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#111111]/20 bg-[#F7F6F2] px-3 py-1.5 font-bold text-[#111111] hover:border-[#111111]"
-                    >
-                      <RefreshCw size={12} />
-                      {syncingOrderCode === order.order_code ? "Memeriksa..." : "Cek Status Pembayaran"}
-                    </button>
                   </div>
                 ) : null}
               </div>

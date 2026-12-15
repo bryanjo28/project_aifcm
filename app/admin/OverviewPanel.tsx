@@ -6,11 +6,12 @@ import {
   ArrowUpRight,
   FolderPlus,
   Package,
+  Receipt,
+  RefreshCw,
   Sparkles,
   Users,
-  RefreshCw,
+  Wallet,
 } from "lucide-react";
-import OrdersPanel from "./orders/OrdersPanel";
 import type { Product } from "./products/types";
 
 type OverviewStats = {
@@ -19,6 +20,8 @@ type OverviewStats = {
   totalUsers: number;
   totalGallery: number;
   galleryCategories: number;
+  totalRevenue: number;
+  paidOrders: number;
   recentProducts: Product[];
 };
 
@@ -39,6 +42,8 @@ export default function OverviewPanel({
     totalUsers: 0,
     totalGallery: 0,
     galleryCategories: 0,
+    totalRevenue: 0,
+    paidOrders: 0,
     recentProducts: [],
   });
 
@@ -49,20 +54,25 @@ export default function OverviewPanel({
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
         "http://localhost:4000";
 
-      const [productsRes, usersRes, galleryRes] = await Promise.allSettled([
-        fetch(`${apiBaseUrl}/api/v1/products?page=1&limit=5`, {
-          credentials: "include",
-          cache: "no-store",
-        }),
-        fetch(`${apiBaseUrl}/api/v1/user?page=1&limit=5`, {
-          credentials: "include",
-          cache: "no-store",
-        }),
-        fetch(`${apiBaseUrl}/api/v1/gallery?page=1&limit=5`, {
-          credentials: "include",
-          cache: "no-store",
-        }),
-      ]);
+      const [productsRes, usersRes, galleryRes, ordersRes] =
+        await Promise.allSettled([
+          fetch(`${apiBaseUrl}/api/v1/products?page=1&limit=5`, {
+            credentials: "include",
+            cache: "no-store",
+          }),
+          fetch(`${apiBaseUrl}/api/v1/user?page=1&limit=5`, {
+            credentials: "include",
+            cache: "no-store",
+          }),
+          fetch(`${apiBaseUrl}/api/v1/gallery?page=1&limit=5`, {
+            credentials: "include",
+            cache: "no-store",
+          }),
+          fetch(`${apiBaseUrl}/api/v1/orders`, {
+            credentials: "include",
+            cache: "no-store",
+          }),
+        ]);
 
       let totalProducts = 0;
       let activeProducts = 0;
@@ -105,12 +115,24 @@ export default function OverviewPanel({
         galleryCategories = json.categories?.length ?? 0;
       }
 
+      let totalRevenue = 0;
+      let paidOrders = 0;
+      if (ordersRes.status === "fulfilled" && ordersRes.value.ok) {
+        const json = (await ordersRes.value.json()) as {
+          summary?: { total_revenue?: number; paid_orders?: number };
+        };
+        totalRevenue = json.summary?.total_revenue ?? 0;
+        paidOrders = json.summary?.paid_orders ?? 0;
+      }
+
       setStats({
         totalProducts,
         activeProducts,
         totalUsers,
         totalGallery,
         galleryCategories,
+        totalRevenue,
+        paidOrders,
         recentProducts,
       });
     } finally {
@@ -124,61 +146,75 @@ export default function OverviewPanel({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-[#111111]/15 bg-white p-5">
-        <h2 className="mb-4 text-lg font-extrabold text-[#111111]">Penjualan & Transaksi Terbaru</h2>
-        <OrdersPanel compact />
-      </section>
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <article className="relative overflow-hidden rounded-2xl border-2 border-[#111111] bg-[#111111] p-5 text-[#F7F6F2] shadow-[4px_4px_0px_#FF5C28]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-white/65">
-              Products & Courses
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article className="relative overflow-hidden rounded-2xl bg-[#19241F] p-5 text-white shadow-[0_12px_28px_rgba(25,36,31,0.16)]">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#FF6935]/20 blur-2xl" />
+          <div className="relative flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/65">
+              Total Revenue
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF5C28] text-white">
-              <Package size={18} />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF6935] text-white">
+              <Wallet size={17} />
             </span>
           </div>
-          <p className="mt-4 text-4xl font-black tracking-tight">
+          <p className="relative mt-4 text-3xl font-extrabold tracking-tight">
+            {loading ? "—" : `Rp ${stats.totalRevenue.toLocaleString("id-ID")}`}
+          </p>
+          <p className="relative mt-2 text-xs text-white/70">
+            {loading ? "Memuat..." : `${stats.paidOrders} transaksi lunas`}
+          </p>
+        </article>
+
+        <article className="rounded-2xl border border-[#E4E9E0] bg-white p-5 shadow-[0_3px_14px_rgba(36,53,34,0.03)] transition hover:border-[#BFCDB5]">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7B8779]">
+              Products & Courses
+            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF3EE] text-[#FF6935]">
+              <Package size={17} />
+            </span>
+          </div>
+          <p className="mt-4 text-3xl font-extrabold tracking-tight text-[#19241F]">
             {loading ? "—" : stats.totalProducts}
           </p>
-          <p className="mt-2 text-xs text-white/70">
+          <p className="mt-2 text-xs text-[#6E7872]">
             {loading ? "Memuat..." : `${stats.activeProducts} berstatus active`}
           </p>
         </article>
 
-        <article className="rounded-2xl border border-[#111111]/15 bg-white p-5 transition hover:border-[#111111]">
+        <article className="rounded-2xl border border-[#E4E9E0] bg-white p-5 shadow-[0_3px_14px_rgba(36,53,34,0.03)] transition hover:border-[#BFCDB5]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#6B6B63]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7B8779]">
               Galeri Prompt
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0EB] text-[#FF5C28]">
-              <Sparkles size={18} />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF4EB] text-[#4E6B3C]">
+              <Sparkles size={17} />
             </span>
           </div>
-          <p className="mt-4 text-4xl font-black tracking-tight text-[#111111]">
+          <p className="mt-4 text-3xl font-extrabold tracking-tight text-[#19241F]">
             {loading ? "—" : stats.totalGallery}
           </p>
-          <p className="mt-2 text-xs text-[#6B6B63]">
+          <p className="mt-2 text-xs text-[#6E7872]">
             {loading
               ? "Memuat..."
               : `${stats.galleryCategories} kategori gaya tersimpan`}
           </p>
         </article>
 
-        <article className="rounded-2xl border border-[#111111]/15 bg-white p-5 transition hover:border-[#111111]">
+        <article className="rounded-2xl border border-[#E4E9E0] bg-white p-5 shadow-[0_3px_14px_rgba(36,53,34,0.03)] transition hover:border-[#BFCDB5]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#6B6B63]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7B8779]">
               Total Members
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F2F0E8] text-[#111111]">
-              <Users size={18} />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F2F5F0] text-[#263D2E]">
+              <Users size={17} />
             </span>
           </div>
-          <p className="mt-4 text-4xl font-black tracking-tight text-[#111111]">
+          <p className="mt-4 text-3xl font-extrabold tracking-tight text-[#19241F]">
             {loading ? "—" : stats.totalUsers}
           </p>
-          <p className="mt-2 text-xs text-[#6B6B63]">
+          <p className="mt-2 text-xs text-[#6E7872]">
             Akun terdaftar (admin & member)
           </p>
         </article>
@@ -187,15 +223,15 @@ export default function OverviewPanel({
       {/* Quick Actions & Recent Products */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Quick Actions */}
-        <section className="rounded-2xl border border-[#111111]/15 bg-white p-5">
-          <div className="flex items-center justify-between border-b border-[#111111]/10 pb-3">
-            <h2 className="text-base font-extrabold text-[#111111]">
+        <section className="rounded-2xl border border-[#E4E9E0] bg-white p-5 shadow-[0_4px_18px_rgba(36,53,34,0.04)]">
+          <div className="flex items-center justify-between border-b border-[#E4E9E0] pb-3.5">
+            <h2 className="text-sm font-extrabold text-[#19241F]">
               Aksi Cepat
             </h2>
             <button
               type="button"
               onClick={() => void loadOverview()}
-              className="inline-flex items-center gap-1 rounded-full border border-[#111111]/15 px-2.5 py-1 text-[11px] font-bold text-[#52524C] transition hover:border-[#111111] hover:text-[#111111]"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] px-2.5 py-1 text-[11px] font-bold text-[#5C6B61] transition hover:border-[#BFCDB5] hover:text-[#19241F]"
             >
               <RefreshCw size={12} />
               Sync
@@ -206,56 +242,68 @@ export default function OverviewPanel({
             <button
               type="button"
               onClick={onCreateProduct}
-              className="flex w-full items-center justify-between rounded-xl border-2 border-[#111111] bg-[#FF5C28] px-4 py-3 text-left text-sm font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:-translate-y-0.5 hover:bg-[#E24A19]"
+              className="dashboard-primary-action w-full justify-between"
             >
               <span className="flex items-center gap-2.5">
-                <FolderPlus size={17} />
+                <FolderPlus size={16} />
                 Tambah Course / Produk
               </span>
-              <ArrowUpRight size={16} />
+              <ArrowUpRight size={15} />
             </button>
 
             <button
               type="button"
               onClick={onOpenGalleryCreate}
-              className="flex w-full items-center justify-between rounded-xl border border-[#111111]/15 bg-[#F7F6F2] px-4 py-3 text-left text-sm font-bold text-[#111111] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+              className="flex w-full items-center justify-between rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] px-4 py-3 text-left text-xs font-bold text-[#19241F] transition hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
             >
               <span className="flex items-center gap-2.5">
-                <Sparkles size={17} />
+                <Sparkles size={16} className="text-[#FF6935]" />
                 Tambah Gaya ke Galeri Prompt
               </span>
-              <ArrowUpRight size={16} />
+              <ArrowUpRight size={15} className="text-[#7B8779]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => router.push("/admin?tab=orders")}
+              className="flex w-full items-center justify-between rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] px-4 py-3 text-left text-xs font-bold text-[#19241F] transition hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
+            >
+              <span className="flex items-center gap-2.5">
+                <Receipt size={16} className="text-[#4E6B3C]" />
+                Cek Riwayat Transaksi QRIS
+              </span>
+              <ArrowUpRight size={15} className="text-[#7B8779]" />
             </button>
 
             <button
               type="button"
               onClick={() => router.push("/admin?tab=users")}
-              className="flex w-full items-center justify-between rounded-xl border border-[#111111]/15 bg-[#F7F6F2] px-4 py-3 text-left text-sm font-bold text-[#111111] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+              className="flex w-full items-center justify-between rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] px-4 py-3 text-left text-xs font-bold text-[#19241F] transition hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
             >
               <span className="flex items-center gap-2.5">
-                <Users size={17} />
-                Lihat Daftar Member
+                <Users size={16} className="text-[#5C6B61]" />
+                Kelola Member & Akses Kelas
               </span>
-              <ArrowUpRight size={16} />
+              <ArrowUpRight size={15} className="text-[#7B8779]" />
             </button>
           </div>
         </section>
 
         {/* Recent Products */}
-        <section className="rounded-2xl border border-[#111111]/15 bg-white p-5 lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-[#111111]/10 pb-3">
+        <section className="rounded-2xl border border-[#E4E9E0] bg-white p-5 shadow-[0_4px_18px_rgba(36,53,34,0.04)] lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-[#E4E9E0] pb-3.5">
             <div>
-              <h2 className="text-base font-extrabold text-[#111111]">
+              <h2 className="text-sm font-extrabold text-[#19241F]">
                 Produk & Course Terbaru
               </h2>
-              <p className="text-xs text-[#6B6B63]">
+              <p className="mt-0.5 text-xs text-[#6E7872]">
                 Klik item untuk langsung kelola modul, video, PDF, & file skill.
               </p>
             </div>
             <button
               type="button"
               onClick={() => router.push("/admin?tab=products")}
-              className="inline-flex items-center gap-1 rounded-full border border-[#111111]/15 px-3 py-1.5 text-xs font-bold text-[#111111] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] px-3 py-1.5 text-xs font-bold text-[#19241F] transition hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
             >
               Lihat Semua
               <ArrowUpRight size={13} />
@@ -263,42 +311,49 @@ export default function OverviewPanel({
           </div>
 
           {loading ? (
-            <p className="mt-5 text-sm text-[#6B6B63]">Memuat data produk...</p>
+            <div className="mt-4 space-y-2.5">
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-14 animate-pulse rounded-xl bg-[#F6F7F5]"
+                />
+              ))}
+            </div>
           ) : stats.recentProducts.length === 0 ? (
-            <div className="mt-5 rounded-xl border border-dashed border-[#111111]/20 bg-[#F7F6F2] p-6 text-center">
-              <p className="text-sm font-bold text-[#111111]">
+            <div className="mt-5 rounded-2xl border border-dashed border-[#D3DEC9] bg-[#F6F7F5] p-8 text-center">
+              <p className="text-sm font-bold text-[#19241F]">
                 Belum ada produk atau course.
               </p>
-              <p className="mt-1 text-xs text-[#6B6B63]">
+              <p className="mt-1 text-xs text-[#6E7872]">
                 Mulai buat course pertama kamu lewat tombol Tambah Course di kiri.
               </p>
             </div>
           ) : (
-            <div className="mt-4 divide-y divide-[#111111]/8">
+            <div className="mt-3 divide-y divide-[#EEF2EC]">
               {stats.recentProducts.map((product) => (
                 <button
                   key={product.id}
                   type="button"
                   onClick={() => router.push(`/admin/products/${product.id}`)}
-                  className="flex w-full items-center justify-between gap-4 py-3 text-left transition hover:bg-[#F7F6F2]/80 px-2 rounded-xl"
+                  className="flex w-full items-center justify-between gap-4 rounded-xl px-2.5 py-3 text-left transition hover:bg-[#F6F7F5]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     {product.thumbnail_url ? (
                       <img
                         src={product.thumbnail_url}
                         alt={product.title}
-                        className="h-11 w-16 shrink-0 rounded-lg border border-[#111111]/12 object-cover"
+                        className="h-11 w-16 shrink-0 rounded-xl border border-[#E4E9E0] object-cover"
                       />
                     ) : (
-                      <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-[#111111]/20 bg-[#F7F6F2] text-[10px] font-bold text-[#85857D]">
+                      <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#D3DEC9] bg-[#F6F7F5] text-[10px] font-bold text-[#8B978F]">
                         NO IMG
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[#111111]">
+                      <p className="truncate text-sm font-bold text-[#19241F]">
                         {product.title}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#6B6B63]">
+                      <p className="mt-0.5 text-xs text-[#6E7872]">
                         Rp {Number(product.price).toLocaleString("id-ID")} •{" "}
                         {product.total_sales ?? 0} sales
                       </p>
@@ -306,12 +361,12 @@ export default function OverviewPanel({
                   </div>
 
                   <span
-                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
                       product.status === "active"
-                        ? "border-[#BBF7D0] bg-[#ECFDF3] text-[#15803D]"
+                        ? "bg-[#ECFDF3] text-[#15803D]"
                         : product.status === "draft"
-                          ? "border-[#FDE047] bg-[#FEF9C3] text-[#A16207]"
-                          : "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
+                          ? "bg-[#FEF9C3] text-[#A16207]"
+                          : "bg-[#FEF2F2] text-[#B91C1C]"
                     }`}
                   >
                     {product.status}

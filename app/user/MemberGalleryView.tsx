@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Copy, Film, Image as ImageIcon, Lock, Search } from "lucide-react";
+import { Check, Copy, Film, Image as ImageIcon, Lock, Search } from "lucide-react";
 import { toast } from "sonner";
 
 type PublicGalleryItem = {
@@ -25,6 +25,7 @@ export default function MemberGalleryView() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
 
   const loadGallery = useCallback(async () => {
     setLoading(true);
@@ -67,10 +68,14 @@ export default function MemberGalleryView() {
     void loadGallery();
   }, [loadGallery]);
 
-  const handleCopy = async (promptText: string) => {
+  const handleCopy = async (id: number, promptText: string) => {
     try {
       await navigator.clipboard.writeText(promptText);
+      setCopiedId(id);
       toast.success("Prompt berhasil disalin!");
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? null : prev));
+      }, 2000);
     } catch {
       toast.error("Gagal menyalin prompt.");
     }
@@ -79,14 +84,14 @@ export default function MemberGalleryView() {
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedCategory("")}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
               selectedCategory === ""
-                ? "border-[#111111] bg-[#111111] text-white"
-                : "border-[#111111]/15 bg-white text-[#111111] hover:border-[#111111]"
+                ? "border-[#19241F] bg-[#19241F] text-white"
+                : "border-[#E4E9E0] bg-white text-[#4C5C52] hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
             }`}
           >
             Semua Gaya
@@ -96,10 +101,10 @@ export default function MemberGalleryView() {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                 selectedCategory === cat
-                  ? "border-[#111111] bg-[#FF5C28] text-white"
-                  : "border-[#111111]/15 bg-white text-[#111111] hover:border-[#111111]"
+                  ? "border-[#FF6935] bg-[#FF6935] text-white shadow-[0_4px_12px_rgba(255,105,53,0.22)]"
+                  : "border-[#E4E9E0] bg-white text-[#4C5C52] hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
               }`}
             >
               {cat}
@@ -107,111 +112,122 @@ export default function MemberGalleryView() {
           ))}
         </div>
 
-        <label className="flex w-full sm:max-w-xs items-center gap-2 rounded-full border border-[#111111]/15 bg-white px-4 py-2 focus-within:border-[#111111]">
-          <Search size={15} className="text-[#85857D]" />
+        <label className="flex w-full max-w-xs items-center gap-2 rounded-xl border border-[#E4E9E0] bg-white px-3.5 py-2 shadow-[0_2px_8px_rgba(25,36,31,0.03)] focus-within:border-[#8BA17B]">
+          <Search size={15} className="shrink-0 text-[#8B978F]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari gaya atau tag..."
-            className="w-full bg-transparent text-base sm:text-sm text-[#111111] outline-none placeholder:text-[#85857D]"
+            className="w-full bg-transparent text-xs text-[#19241F] outline-none placeholder:text-[#8B978F]"
           />
         </label>
       </div>
 
       {loading ? (
-        <p className="text-sm text-[#6B6B63]">Memuat Galeri Prompt...</p>
+        <div className="dashboard-card-grid grid gap-5">
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              className="h-80 animate-pulse rounded-2xl border border-[#E4E9E0] bg-white"
+            />
+          ))}
+        </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#111111]/20 bg-white px-4 py-8 text-center text-sm font-bold text-[#6B6B63]">
+        <div className="rounded-2xl border border-dashed border-[#D3DEC9] bg-white p-12 text-center text-sm font-bold text-[#6E7872]">
           Belum ada item galeri yang cocok.
         </div>
       ) : (
-        <div className="dashboard-card-grid grid gap-4">
-          {items.map((item) => (
-            <article
-              key={item.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-[#111111]/15 bg-white transition hover:border-[#111111]"
-            >
-              <div className="relative aspect-video w-full bg-[#111111]">
-                {item.media_type === "video" ? (
-                  <video
-                    src={item.preview_url}
-                    controls
-                    muted
-                    loop
-                    playsInline
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src={item.preview_url}
-                    alt={item.title}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-                <div className="absolute left-3 top-3 flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#111111]/85 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                    {item.media_type === "video" ? (
-                      <Film size={11} />
-                    ) : (
-                      <ImageIcon size={11} />
-                    )}
-                    {item.category}
-                  </span>
-                  {item.is_preview ? (
-                    <span className="rounded-full bg-[#FF5C28] px-2 py-0.5 text-[10px] font-bold text-white">
-                      Gratis
+        <div className="dashboard-card-grid grid gap-5">
+          {items.map((item) => {
+            const isCopied = copiedId === item.id;
+            return (
+              <article key={item.id} className="catalog-card overflow-hidden">
+                <div className="relative aspect-video w-full bg-[#19241F]">
+                  {item.media_type === "video" ? (
+                    <video
+                      src={item.preview_url}
+                      controls
+                      muted
+                      loop
+                      playsInline
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={item.preview_url}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                  <div className="absolute left-3 top-3 flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#19241F]/80 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white backdrop-blur-sm">
+                      {item.media_type === "video" ? (
+                        <Film size={11} />
+                      ) : (
+                        <ImageIcon size={11} />
+                      )}
+                      {item.category}
                     </span>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="flex min-w-0 flex-1 flex-col p-4">
-                <h3 className="text-base font-extrabold text-[#111111]">
-                  {item.title}
-                </h3>
-                {item.style_tag ? (
-                  <p className="mt-0.5 text-xs font-semibold text-[#6B6B63]">
-                    {item.style_tag}
-                  </p>
-                ) : null}
-
-                {item.has_access && item.prompt_text ? (
-                  <>
-                    <pre className="mt-3 max-h-36 overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl border border-[#111111]/10 bg-[#F7F6F2] p-3 font-mono text-[11px] text-[#111111]">
-                      {item.prompt_text}
-                    </pre>
-                    {item.notes ? (
-                      <p className="mt-2 text-xs text-[#6B6B63]">
-                        Tips: {item.notes}
-                      </p>
+                    {item.is_preview ? (
+                      <span className="rounded-full bg-[#FF6935] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                        Gratis
+                      </span>
                     ) : null}
-                    <div className="mt-auto pt-4">
-                      <button
-                        type="button"
-                        onClick={() => void handleCopy(item.prompt_text!)}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#111111] bg-[#111111] px-4 py-2.5 text-xs font-extrabold text-white transition hover:border-[#FF5C28] hover:bg-[#FF5C28]"
-                      >
-                        <Copy size={13} />
-                        Salin Prompt
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <div className="mt-3 flex flex-1 flex-col justify-between rounded-2xl border border-dashed border-[#111111]/20 bg-[#F7F6F2] p-4 text-center">
-                    <div>
-                      <Lock size={18} className="mx-auto text-[#FF5C28]" />
-                      <p className="mt-2 text-xs font-bold text-[#111111]">
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="text-base font-extrabold text-[#19241F]">
+                    {item.title}
+                  </h3>
+                  {item.style_tag ? (
+                    <p className="mt-0.5 text-xs font-medium text-[#727874]">
+                      {item.style_tag}
+                    </p>
+                  ) : null}
+
+                  {item.has_access && item.prompt_text ? (
+                    <>
+                      <pre className="mt-3 max-h-36 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] p-3 font-mono text-[11px] leading-relaxed text-[#263D2E]">
+                        {item.prompt_text}
+                      </pre>
+                      {item.notes ? (
+                        <p className="mt-2.5 text-xs text-[#6E7872]">
+                          <span className="font-bold text-[#19241F]">Tips:</span>{" "}
+                          {item.notes}
+                        </p>
+                      ) : null}
+                      <div className="mt-auto pt-4">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopy(item.id, item.prompt_text!)}
+                          className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+                            isCopied
+                              ? "bg-[#15803D] text-white"
+                              : "bg-[#19241F] text-white hover:bg-[#FF6935]"
+                          }`}
+                        >
+                          {isCopied ? <Check size={14} /> : <Copy size={13} />}
+                          {isCopied ? "Tersalin ke Clipboard!" : "Salin Prompt"}
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mt-3 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#D3DEC9] bg-[#F6F7F5] p-4 text-center">
+                      <Lock size={17} className="text-[#FF6935]" />
+                      <p className="mt-2 text-xs font-bold text-[#19241F]">
                         Prompt khusus member berakses
                       </p>
-                      <p className="mt-1 text-[11px] text-[#6B6B63]">
-                        Dapatkan akses kelas untuk membuka dan menyalin prompt ini.
+                      <p className="mt-1 text-[11px] text-[#727874]">
+                        Buka akses kelas di menu Kelas & Paket untuk menyalin prompt ini.
                       </p>
                     </div>
-                  </div>
-                )}
-              </div>
-            </article>
-          ))}
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>
