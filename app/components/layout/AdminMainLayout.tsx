@@ -14,7 +14,6 @@ export const adminSidebarItems: Array<{
   { key: "gallery", label: "Galeri Prompt", hint: "Contoh gaya & prompt salin" },
   { key: "users", label: "Users", hint: "Member & akses kelas" },
   { key: "orders", label: "Orders", hint: "Riwayat transaksi QRIS" },
-  { key: "sessions", label: "Sessions", hint: "Kelas & jadwal live" },
 ];
 
 const tabCopy: Record<
@@ -61,13 +60,6 @@ const tabCopy: Record<
     panelTitle: "Transaksi Terbaru",
     panelText: "Order yang lunas otomatis membuka akses course untuk member.",
     badge: "Sumopod Live",
-  },
-  sessions: {
-    title: "Sessions",
-    subtitle: "Monitor kelas live, rekaman, dan peserta.",
-    panelTitle: "Upcoming Sessions",
-    panelText: "Jadwal sesi mentoring dan webinar mingguan.",
-    badge: "Coming Soon",
   },
 };
 

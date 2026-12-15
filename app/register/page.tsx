@@ -21,6 +21,7 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [website, setWebsite] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -52,6 +53,7 @@ export default function RegisterPage() {
           name: name.trim(),
           email: email.trim().toLowerCase(),
           password,
+          website,
         }),
       });
 
@@ -130,6 +132,20 @@ export default function RegisterPage() {
             </p>
 
             <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+              {/* Anti-bot honeypot field (invisible to humans) */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="website-field">Website</label>
+                <input
+                  id="website-field"
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                />
+              </div>
+
               <label className="grid gap-1.5">
                 <span className="text-xs font-bold text-[#52524C]">
                   Nama Lengkap

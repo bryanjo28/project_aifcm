@@ -104,6 +104,11 @@ export default function MemberCoursePlayer({
   );
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [activeLessonId, setActiveLessonId] = useState<number | null>(null);
+  const [isPortraitVideo, setIsPortraitVideo] = useState(false);
+
+  useEffect(() => {
+    setIsPortraitVideo(false);
+  }, [activeLessonId]);
 
   const loadMemberData = async () => {
     setLoadingCourses(true);
@@ -396,21 +401,34 @@ export default function MemberCoursePlayer({
                   </p>
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-3xl border border-[#111111]/15 bg-white">
+                <div className="space-y-4">
+                  {/* Standalone Media Player (separated from lesson info card) */}
                   {activeLesson.lesson.content_type === "video" ? (
-                    <div className="aspect-video w-full bg-[#111111]">
+                    <div
+                      className={
+                        isPortraitVideo
+                          ? "mx-auto aspect-[9/16] max-h-[72dvh] w-full max-w-[360px] overflow-hidden rounded-2xl bg-[#111111] shadow-[0_14px_34px_rgba(19,32,46,0.18)] sm:max-h-[580px] sm:max-w-[340px]"
+                          : "aspect-video w-full overflow-hidden rounded-2xl bg-[#111111] shadow-[0_12px_30px_rgba(19,32,46,0.12)]"
+                      }
+                    >
                       <video
                         key={activeLesson.lesson.content_url}
                         src={activeLesson.lesson.content_url}
                         controls
                         controlsList="nodownload"
                         playsInline
-                        className="h-full w-full"
+                        onLoadedMetadata={(e) => {
+                          setIsPortraitVideo(
+                            e.currentTarget.videoHeight >
+                              e.currentTarget.videoWidth
+                          );
+                        }}
+                        className="h-full w-full object-contain"
                       />
                     </div>
                   ) : activeLesson.lesson.content_type === "pdf" ? (
-                    <div className="space-y-3 bg-[#F7F6F2] p-4 sm:p-5">
-                      <div className="flex flex-col gap-3 rounded-2xl border border-[#111111]/15 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-3 rounded-2xl border border-[#E4E9E0] bg-[#F7F6F2] p-4 sm:p-5">
+                      <div className="flex flex-col gap-3 rounded-2xl border border-[#E4E9E0] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
                           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF0EB] text-[#FF5C28]">
                             <FileText size={20} />
@@ -437,19 +455,19 @@ export default function MemberCoursePlayer({
                       <iframe
                         src={activeLesson.lesson.content_url}
                         title={activeLesson.lesson.title}
-                        className="hidden h-[60dvh] min-h-64 w-full rounded-2xl border border-[#111111]/15 bg-white md:block"
+                        className="hidden h-[60dvh] min-h-64 w-full rounded-2xl border border-[#E4E9E0] bg-white md:block"
                       />
                     </div>
                   ) : activeLesson.lesson.content_type === "file" ? (
-                    <div className="bg-[#111111] p-4 text-[#F7F6F2] sm:p-6">
+                    <div className="rounded-2xl bg-[#111111] p-4 text-[#F7F6F2] shadow-[0_12px_30px_rgba(19,32,46,0.14)] sm:p-6">
                       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                         <div className="flex items-center gap-4">
-                          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5C28] text-white">
+                          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FF5C28] text-white">
                             <FolderArchive size={26} />
                           </span>
                           <div>
                             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF5C28]">
-                              SKILL & TEMPLATE FILE
+                              SKILL &amp; TEMPLATE FILE
                             </p>
                             <h3 className="mt-1 text-xl font-extrabold">
                               {activeLesson.lesson.title}
@@ -465,7 +483,7 @@ export default function MemberCoursePlayer({
                           download
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-2 rounded-full border-2 border-white bg-[#FF5C28] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#E24A19]"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-white bg-[#FF5C28] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#E24A19] sm:w-auto"
                         >
                           <Download size={16} />
                           Download File
@@ -474,7 +492,8 @@ export default function MemberCoursePlayer({
                     </div>
                   ) : null}
 
-                  <div className="p-4 sm:p-5">
+                  {/* Separate Lesson Info & Navigation Card */}
+                  <div className="rounded-2xl border border-[#E4E9E0] bg-white p-4 shadow-[0_4px_18px_rgba(25,36,31,0.04)] sm:p-5">
                     <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#FF5C28]">
                       {activeLesson.moduleTitle}
                     </p>
