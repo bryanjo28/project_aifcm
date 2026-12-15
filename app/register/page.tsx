@@ -24,10 +24,24 @@ type ApiResponse = {
   };
 };
 
+function deriveNameFromEmail(rawEmail: string): string {
+  const local = rawEmail.trim().split("@")[0] ?? "";
+  const cleaned = local
+    .replace(/[._-]+/g, " ")
+    .replace(/[^a-zA-Z0-9 ]/g, "")
+    .trim();
+  if (cleaned.length < 2) return "Creator";
+  return cleaned
+    .split(/\s+/)
+    .slice(0, 3)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ")
+    .slice(0, 60);
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   const [step, setStep] = useState<"form" | "otp">("form");
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [website, setWebsite] = useState("");
@@ -56,7 +70,7 @@ export default function RegisterPage() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        name: name.trim(),
+        name: deriveNameFromEmail(email),
         email: email.trim().toLowerCase(),
         password,
         website,
@@ -74,10 +88,6 @@ export default function RegisterPage() {
   const handleRequestOtpSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (name.trim().length < 2) {
-      toast.error("Nama minimal 2 karakter.");
-      return;
-    }
     if (password.length < 8) {
       toast.error("Password minimal 8 karakter.");
       return;
@@ -220,21 +230,6 @@ export default function RegisterPage() {
                       onChange={(event) => setWebsite(event.target.value)}
                     />
                   </div>
-
-                  <label className="grid gap-1.5">
-                    <span className="text-xs font-bold text-[#D4D4D8]">
-                      Nama Lengkap
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="Nama panggilan atau lengkap"
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      minLength={2}
-                      required
-                      className="w-full rounded-xl border border-white/12 bg-[#0E0E13] px-4 py-3 text-sm text-[#F5F5F5] outline-none transition placeholder:text-[#71717A] focus:border-[#D7FF00]"
-                    />
-                  </label>
 
                   <label className="grid gap-1.5">
                     <span className="text-xs font-bold text-[#D4D4D8]">Email Aktif</span>
