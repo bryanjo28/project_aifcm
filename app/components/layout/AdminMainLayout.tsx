@@ -102,8 +102,8 @@ export default function AdminMainLayout({
   const resolvedBadge = badgeText ?? content.badge;
 
   return (
-    <main className="dashboard-shell min-h-dvh bg-[#F6F7F5] text-[#19241F]">
-      <section className="dashboard-frame grid min-h-dvh w-full grid-cols-1 bg-[#F6F7F5] lg:grid-cols-[252px_minmax(0,1fr)]">
+    <main className="dashboard-shell min-h-dvh bg-[#101010] text-[#F5F5F5]">
+      <section className="dashboard-frame grid min-h-dvh w-full grid-cols-1 bg-[#101010] lg:grid-cols-[252px_minmax(0,1fr)]">
         <AdminSidebar
           activeTab={activeTab}
           items={adminSidebarItems}
@@ -113,18 +113,18 @@ export default function AdminMainLayout({
 
         <section className="dashboard-content flex min-w-0 flex-col px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
           <div className="mx-auto w-full max-w-[1360px]">
-            <header className="flex flex-col gap-4 border-b border-[#E4E9E0] pb-6 md:flex-row md:items-end md:justify-between">
+            <header className="flex flex-col gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end md:justify-between">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E9E0] bg-white px-3 py-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF6935]" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5C6B61]">
-                    Admin Workspace
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-3 py-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D7FF00]" />
+                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E7D9FF]">
+                    NO FACE LAB • Admin
                   </span>
                 </div>
-                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#19241F] lg:text-3xl">
+                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#F5F5F5] lg:text-3xl">
                   {content.title}
                 </h1>
-                <p className="mt-1.5 text-sm text-[#6E7872]">
+                <p className="mt-1.5 text-sm text-[#A1A1AA]">
                   {content.subtitle}
                 </p>
               </div>
@@ -143,14 +143,14 @@ export default function AdminMainLayout({
             {!hideTopToolbar ? (
               <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 {onSearchChange ? (
-                  <label className="flex w-full max-w-md items-center gap-2.5 rounded-xl border border-[#E4E9E0] bg-white px-4 py-2.5 shadow-[0_2px_8px_rgba(25,36,31,0.03)] focus-within:border-[#8BA17B]">
-                    <Search size={16} className="shrink-0 text-[#8B978F]" />
+                  <label className="flex w-full max-w-md items-center gap-2.5 rounded-xl border border-white/12 bg-[#16161D] px-4 py-2.5 focus-within:border-[#D7FF00]">
+                    <Search size={16} className="shrink-0 text-[#71717A]" />
                     <input
                       type="text"
                       value={searchValue ?? ""}
                       onChange={(e) => onSearchChange(e.target.value)}
                       placeholder={searchPlaceholder}
-                      className="w-full bg-transparent text-sm text-[#19241F] outline-none placeholder:text-[#8B978F]"
+                      className="w-full bg-transparent text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A]"
                     />
                   </label>
                 ) : (
@@ -158,7 +158,7 @@ export default function AdminMainLayout({
                 )}
 
                 {resolvedBadge ? (
-                  <span className="inline-flex w-fit items-center rounded-full border border-[#DCE4D7] bg-[#EEF4EB] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#4E6B3C]">
+                  <span className="inline-flex w-fit items-center rounded-full border border-[#D7FF00]/35 bg-[#D7FF00]/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#D7FF00]">
                     {resolvedBadge}
                   </span>
                 ) : null}
@@ -168,20 +168,20 @@ export default function AdminMainLayout({
             {hidePanelWrapper ? (
               <div className="dashboard-view mt-6 min-w-0">{children}</div>
             ) : (
-              <section className="dashboard-view mt-5 min-w-0 rounded-2xl border border-[#E4E9E0] bg-white p-5 shadow-[0_4px_18px_rgba(36,53,34,0.04)] sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E9E0] pb-4">
+              <section className="dashboard-view mt-5 min-w-0 rounded-2xl border border-white/10 bg-[#16161D] p-5 shadow-[0_12px_36px_rgba(0,0,0,0.5)] sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
                   <div>
-                    <h2 className="text-base font-extrabold text-[#19241F]">
+                    <h2 className="text-base font-extrabold text-[#F5F5F5]">
                       {content.panelTitle}
                     </h2>
                     {content.panelText ? (
-                      <p className="mt-0.5 text-xs text-[#6E7872]">
+                      <p className="mt-0.5 text-xs text-[#A1A1AA]">
                         {content.panelText}
                       </p>
                     ) : null}
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF4EB] px-3 py-1 text-[11px] font-bold text-[#4E6B3C]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D7FF00]/30 bg-[#D7FF00]/10 px-3 py-1 text-[11px] font-bold text-[#D7FF00]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#D7FF00]" />
                     Live Data
                   </span>
                 </div>
@@ -189,9 +189,9 @@ export default function AdminMainLayout({
                 {children ? (
                   <div className="mt-4">{children}</div>
                 ) : (
-                  <p className="mt-4 text-sm text-[#6E7872]">
+                  <p className="mt-4 text-sm text-[#A1A1AA]">
                     Konten untuk tab{" "}
-                    <span className="font-bold text-[#19241F]">
+                    <span className="font-bold text-[#F5F5F5]">
                       {content.title}
                     </span>{" "}
                     akan segera hadir.

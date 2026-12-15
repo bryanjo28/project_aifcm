@@ -101,8 +101,8 @@ export default function UserPage() {
 
   if (checkingAuth) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-6 text-[#111111]">
-        <p className="text-sm font-bold text-[#52524C]">
+      <main className="flex min-h-screen items-center justify-center bg-[#101010] px-6 text-[#F5F5F5]">
+        <p className="text-sm font-bold text-[#A1A1AA]">
           Memeriksa sesi login...
         </p>
       </main>
@@ -112,8 +112,8 @@ export default function UserPage() {
   if (!user) return null;
 
   return (
-    <main className="dashboard-shell min-h-dvh bg-[#F6F7F5] text-[#19241F]">
-      <section className="dashboard-frame grid min-h-dvh w-full grid-cols-1 bg-[#F6F7F5] lg:grid-cols-[252px_minmax(0,1fr)]">
+    <main className="dashboard-shell min-h-dvh bg-[#101010] text-[#F5F5F5]">
+      <section className="dashboard-frame grid min-h-dvh w-full grid-cols-1 bg-[#101010] lg:grid-cols-[252px_minmax(0,1fr)]">
         <DashboardSidebar user={user} onLogout={handleLogout}>
           <nav aria-label="Menu member" className="sidebar-nav">
             <p className="sidebar-nav-caption" data-sidebar-label>EXPLORE & LEARN</p>
@@ -141,26 +141,26 @@ export default function UserPage() {
         {/* Main Content */}
         <section className="dashboard-content flex min-w-0 flex-col px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:py-8">
           <div className="mx-auto w-full max-w-[1280px]">
-            <header className="flex flex-col gap-3 border-b border-[#E4E9E0] pb-6 sm:flex-row sm:items-end sm:justify-between">
+            <header className="flex flex-col gap-3 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E9E0] bg-white px-3 py-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF6935]" />
-                  <span className="text-[11px] font-semibold text-[#5C6B61]">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-3 py-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D7FF00]" />
+                  <span className="text-[11px] font-semibold text-[#E7D9FF]">
                     Halo, {user.name}
                   </span>
                 </div>
-                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#19241F] sm:text-3xl">
+                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#F5F5F5] sm:text-3xl">
                   {activeTab === "courses"
                     ? "Kelas Saya"
                     : activeTab === "catalog"
                       ? "Kelas & Paket"
                       : "Galeri Gaya & Prompt"}
                 </h1>
-                <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#6E7872]">
+                <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#A1A1AA]">
                   {activeTab === "courses"
                     ? "Satu tempat untuk video praktik, file skill .zip, dan semua karya yang siap kamu wujudkan."
                     : activeTab === "catalog"
-                      ? "Pilih kelas Motion 3D yang cocok buatmu dan buka akses instan lewat pembayaran QRIS."
+                      ? "Pilih kelas NO FACE LAB yang cocok buatmu dan buka akses instan lewat pembayaran QRIS."
                       : "Jelajahi contoh gaya visual dan salin prompt siap pakai dalam satu klik."}
                 </p>
               </div>
@@ -169,9 +169,9 @@ export default function UserPage() {
                 <button
                   type="button"
                   onClick={() => switchTab("catalog")}
-                  className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#E4E9E0] bg-white px-4 py-2 text-xs font-bold text-[#19241F] shadow-[0_2px_8px_rgba(25,36,31,0.04)] transition hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
+                  className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/12 bg-[#16161D] px-4 py-2 text-xs font-bold text-[#F5F5F5] transition hover:border-[#D7FF00]/60 hover:bg-[#1E1E28]"
                 >
-                  <ShoppingBag size={14} className="text-[#FF6935]" />
+                  <ShoppingBag size={14} className="text-[#D7FF00]" />
                   Lihat Katalog Kelas
                 </button>
               ) : null}
@@ -196,7 +196,7 @@ export default function UserPage() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi cepat mobile"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E4E9E0] bg-white/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(25,36,31,0.06)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#13131A]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_28px_rgba(0,0,0,0.65)] backdrop-blur-xl lg:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
           {[
@@ -213,8 +213,8 @@ export default function UserPage() {
                 aria-current={isActive ? "page" : undefined}
                 className={`flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-bold transition ${
                   isActive
-                    ? "bg-[#FFF3EE] text-[#FF6935]"
-                    : "text-[#6E7872] hover:bg-[#F6F7F5] hover:text-[#19241F]"
+                    ? "bg-[#D7FF00]/12 text-[#D7FF00]"
+                    : "text-[#A1A1AA] hover:bg-white/5 hover:text-[#F5F5F5]"
                 }`}
               >
                 <Icon size={18} strokeWidth={isActive ? 2.4 : 1.9} aria-hidden="true" />

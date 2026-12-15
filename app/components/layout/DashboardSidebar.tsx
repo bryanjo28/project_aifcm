@@ -7,7 +7,7 @@ import { Box, ChevronLeft, LogOut, Menu, PanelLeftOpen, X } from "lucide-react";
 type SidebarUser = { name: string; email: string; role: "user" | "admin" };
 
 export default function DashboardSidebar({
-  title = "Next Level", user, onLogout, children,
+  title = "NO FACE LAB", user, onLogout, children,
 }: { title?: string; user: SidebarUser; onLogout: () => void; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -66,9 +66,15 @@ export default function DashboardSidebar({
   };
 
   const brand = (
-    <Link href="/" className="sidebar-brand" aria-label="Next Level — Faceless Creator">
-      <span className="sidebar-brand-mark"><Box size={21} aria-hidden="true" /></span>
-      <span data-sidebar-label><strong>{title}</strong><small>{title === "Creator Studio" ? "Admin Workspace" : "Faceless Creator"}</small></span>
+    <Link href="/" className="sidebar-brand" aria-label="NO FACE LAB">
+      <span className="sidebar-brand-mark">
+        <img
+          src="/brand/nofacelab-mascot.png"
+          alt="NO FACE LAB"
+          className="h-full w-full object-cover"
+        />
+      </span>
+      <span data-sidebar-label><strong>{title}</strong><small>{title === "Creator Studio" ? "Admin Workspace" : "AI • Faceless Lab"}</small></span>
     </Link>
   );
   const account = (
