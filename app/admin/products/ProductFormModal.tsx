@@ -353,7 +353,7 @@ export default function ProductFormModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: AI Faceless Content Mastery"
-                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
+                className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-4 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
               />
             </label>
 
@@ -372,7 +372,7 @@ export default function ProductFormModal({
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder={generatedSlug || "contoh-slug-produk"}
-                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
+                className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-4 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
               />
               <p className="text-[11px] text-[#6B6B63]">
                 URL akan jadi:{" "}
@@ -414,25 +414,27 @@ export default function ProductFormModal({
                   />
                 </label>
               </div>
-              <input
-                type="url"
-                value={thumbnailUrl}
-                onChange={(event) => setThumbnailUrl(event.target.value)}
-                placeholder="Atau tempel URL gambar publik (otomatis terisi setelah upload)"
-                aria-describedby="thumbnail-help"
-                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
-              />
-              <p id="thumbnail-help" className="text-xs text-[#6B6B63]">
+              <div className="flex items-center gap-3">
+                {/^https?:\/\//i.test(thumbnailUrl.trim()) ? (
+                  <img
+                    key={thumbnailUrl.trim()}
+                    src={thumbnailUrl.trim()}
+                    alt="Preview thumbnail produk"
+                    className="h-14 w-24 shrink-0 rounded-xl border border-white/15 bg-[#0E0E13] object-cover"
+                  />
+                ) : null}
+                <input
+                  type="url"
+                  value={thumbnailUrl}
+                  onChange={(event) => setThumbnailUrl(event.target.value)}
+                  placeholder="Atau tempel URL gambar publik (otomatis terisi setelah upload)"
+                  aria-describedby="thumbnail-help"
+                  className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-4 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
+                />
+              </div>
+              <p id="thumbnail-help" className="text-xs text-[#A1A1AA]">
                 Klik &quot;Upload Gambar&quot; (PNG/JPG/WebP) agar otomatis tersimpan ke CDN Backblaze, atau tempel URL manual.
               </p>
-              {/^https?:\/\//i.test(thumbnailUrl.trim()) ? (
-                <img
-                  key={thumbnailUrl.trim()}
-                  src={thumbnailUrl.trim()}
-                  alt="Preview thumbnail produk"
-                  className="aspect-video w-full rounded-xl border border-[#111111]/20 object-contain"
-                />
-              ) : null}
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -445,7 +447,7 @@ export default function ProductFormModal({
                   onChange={(e) => setPrice(e.target.value)}
                   inputMode="numeric"
                   placeholder="0"
-                  className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
+                  className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-4 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
                 />
               </label>
 

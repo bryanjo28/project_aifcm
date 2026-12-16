@@ -263,6 +263,13 @@ body {
 /* Dashboard-only rules keep the public landing page independent. */
 .dashboard-shell {
   overflow-wrap: break-word;
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.dashboard-shell * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
 .dashboard-shell > section > section {
