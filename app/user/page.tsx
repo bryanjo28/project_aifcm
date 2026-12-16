@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, Shield, ShoppingBag, Sparkles } from "lucide-react";
+import { BookOpen, Receipt, Shield, ShoppingBag, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
 import DashboardSidebar from "@/app/components/layout/DashboardSidebar";
@@ -18,7 +18,7 @@ type AuthUser = {
   isActive: boolean;
 };
 
-type MemberTab = "courses" | "catalog" | "gallery";
+type MemberTab = "courses" | "catalog" | "gallery" | "orders";
 
 export default function UserPage() {
   const router = useRouter();
@@ -121,6 +121,7 @@ export default function UserPage() {
               { key: "courses" as const, label: "Kelas Saya", hint: "Lanjutkan perjalanan belajarmu", icon: BookOpen },
               { key: "catalog" as const, label: "Kelas & Paket", hint: "Temukan skill berikutnya", icon: ShoppingBag },
               { key: "gallery" as const, label: "Galeri Prompt", hint: "Inspirasi untuk karya barumu", icon: Sparkles },
+              { key: "orders" as const, label: "Transaksi", hint: "Riwayat pembayaran & invoice", icon: Receipt },
             ].map(({ key, label, hint, icon: Icon }) => (
               <button key={key} type="button" data-nav-item aria-label={label} title={label}
                 aria-current={activeTab === key ? "page" : undefined}
@@ -154,14 +155,18 @@ export default function UserPage() {
                     ? "Kelas Saya"
                     : activeTab === "catalog"
                       ? "Kelas & Paket"
-                      : "Galeri Gaya & Prompt"}
+                      : activeTab === "orders"
+                        ? "Riwayat Transaksi"
+                        : "Galeri Gaya & Prompt"}
                 </h1>
                 <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#A1A1AA]">
                   {activeTab === "courses"
                     ? "Satu tempat untuk video praktik, file skill .zip, dan semua karya yang siap kamu wujudkan."
                     : activeTab === "catalog"
                       ? "Pilih kelas NO FACE LAB yang cocok buatmu dan buka akses instan lewat pembayaran QRIS."
-                      : "Jelajahi contoh gaya visual dan salin prompt siap pakai dalam satu klik."}
+                      : activeTab === "orders"
+                        ? "Pantau status pembayaran QRIS, lanjutkan transaksi tertunda, dan lihat nomor invoice kamu."
+                        : "Jelajahi contoh gaya visual dan salin prompt siap pakai dalam satu klik."}
                 </p>
               </div>
 
@@ -198,11 +203,12 @@ export default function UserPage() {
         aria-label="Navigasi cepat mobile"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#13131A]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_28px_rgba(0,0,0,0.65)] backdrop-blur-xl lg:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
+        <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
           {[
             { key: "courses" as const, label: "Kelas Saya", icon: BookOpen },
             { key: "catalog" as const, label: "Paket", icon: ShoppingBag },
             { key: "gallery" as const, label: "Galeri", icon: Sparkles },
+            { key: "orders" as const, label: "Transaksi", icon: Receipt },
           ].map(({ key, label, icon: Icon }) => {
             const isActive = activeTab === key;
             return (

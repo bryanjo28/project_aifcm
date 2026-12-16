@@ -89,7 +89,7 @@ export default function MemberCoursePlayer({
   onBrowseCatalog,
   onBrowseGallery,
 }: {
-  view?: "courses" | "catalog";
+  view?: "courses" | "catalog" | "orders";
   onBrowseCatalog?: () => void;
   onBrowseGallery?: () => void;
 }) {
@@ -1048,9 +1048,17 @@ export default function MemberCoursePlayer({
         </section>
       ) : null}
 
-      {/* Riwayat Transaksi Member */}
-      {myOrders.length > 0 ? (
-        <section className="space-y-3 border-t border-[#E4E9E0] pt-6">
+      {/* Riwayat Transaksi Member (Tab Transaksi) */}
+      {!loadingCourses && view === "orders" ? (
+        myOrders.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-white/15 bg-[#141418] p-10 text-center">
+            <p className="text-sm font-bold text-white">Belum ada riwayat transaksi</p>
+            <p className="mt-1 text-xs text-white/55">
+              Transaksi pembelian kelas atau Gallery Pass akan muncul otomatis di sini.
+            </p>
+          </div>
+        ) : (
+        <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold uppercase tracking-[0.1em] text-[#5C6B61]">
               Riwayat Transaksi Saya
@@ -1111,6 +1119,7 @@ export default function MemberCoursePlayer({
             ))}
           </div>
         </section>
+        )
       ) : null}
 
       {/* Modal Konfirmasi Pembayaran */}
