@@ -7,6 +7,8 @@ export interface Product {
   description: string | null;
   thumbnail_url: string | null;
   type: "course" | "ebook" | "template";
+  access_scope?: "course_access" | "gallery_pass";
+  duration_days?: number | null;
   price: string; // DECIMAL dari API
   currency: string;
   status: "draft" | "active" | "inactive";

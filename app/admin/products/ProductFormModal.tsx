@@ -13,6 +13,8 @@ type CreateProductPayload = {
   short_description?: string;
   price: number;
   status?: "draft" | "active" | "inactive";
+  access_scope?: "course_access" | "gallery_pass";
+  duration_days?: number | null;
   categoryIds?: number[];
 };
 
@@ -52,6 +54,8 @@ export default function ProductFormModal({
   const [shortDescription, setShortDescription] = useState("");
   const [price, setPrice] = useState<string>("0");
   const [status, setStatus] = useState<ProductStatus>("draft");
+  const [accessScope, setAccessScope] = useState<"course_access" | "gallery_pass">("course_access");
+  const [durationDays, setDurationDays] = useState<string>("30");
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | "">("");
   const [showAddCategory, setShowAddCategory] = useState(false);
@@ -72,6 +76,8 @@ export default function ProductFormModal({
       setShortDescription(product.short_description ?? "");
       setPrice(String(product.price ?? "0"));
       setStatus(product.status ?? "draft");
+      setAccessScope(product.access_scope ?? "course_access");
+      setDurationDays(String(product.duration_days ?? 30));
       setSelectedCategoryId(product.category_ids?.[0] ?? "");
       return;
     }
@@ -82,6 +88,8 @@ export default function ProductFormModal({
     setShortDescription("");
     setPrice("0");
     setStatus("draft");
+    setAccessScope("course_access");
+    setDurationDays("30");
     setSelectedCategoryId("");
   }, [open, product]);
 
@@ -252,6 +260,11 @@ export default function ProductFormModal({
         : undefined,
       price: numericPrice,
       status,
+      access_scope: accessScope,
+      duration_days:
+        accessScope === "gallery_pass"
+          ? Math.max(1, Number(durationDays) || 30)
+          : null,
       categoryIds: selectedCategoryId ? [selectedCategoryId] : [],
     };
 
@@ -463,6 +476,52 @@ export default function ProductFormModal({
                   <option value="inactive">inactive</option>
                 </select>
               </label>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="grid gap-1.5">
+                <span className="text-xs font-bold text-[#A1A1AA]">
+                  Tipe Akses Produk
+                </span>
+                <select
+                  value={accessScope}
+                  onChange={(e) =>
+                    setAccessScope(
+                      e.target.value as "course_access" | "gallery_pass"
+                    )
+                  }
+                  className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-4 py-2.5 text-sm text-[#F5F5F5] outline-none focus:border-[#D7FF00]"
+                >
+                  <option value="course_access">
+                    Kelas Video (Course + Galeri Selamanya)
+                  </option>
+                  <option value="gallery_pass">
+                    Gallery Pass (Khusus Galeri Prompt)
+                  </option>
+                </select>
+              </label>
+
+              {accessScope === "gallery_pass" ? (
+                <label className="grid gap-1.5">
+                  <span className="text-xs font-bold text-[#A1A1AA]">
+                    Durasi Akses (Hari)
+                  </span>
+                  <input
+                    type="number"
+                    min={1}
+                    value={durationDays}
+                    onChange={(e) => setDurationDays(e.target.value)}
+                    placeholder="30"
+                    className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-4 py-2.5 text-sm text-[#F5F5F5] outline-none focus:border-[#D7FF00]"
+                  />
+                </label>
+              ) : (
+                <div className="flex items-end">
+                  <p className="rounded-xl border border-white/10 bg-[#0E0E13] px-3.5 py-2.5 text-xs text-[#A1A1AA]">
+                    Produk ini terhubung ke menu <strong className="text-white">Course</strong> & otomatis membuka Galeri Prompt selamanya.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="grid gap-1.5">
