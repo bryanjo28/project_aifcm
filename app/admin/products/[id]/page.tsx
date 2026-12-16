@@ -971,8 +971,8 @@ export default function AdminProductDetailPage() {
 
   if (checkingAuth || loadingProduct || loadingCourse || loadingModules) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-6 text-[#111111]">
-        <p className="text-sm font-bold text-[#52524C]">Memuat detail produk...</p>
+      <main className="flex min-h-screen items-center justify-center bg-[#101010] px-6 text-[#F5F5F5]">
+        <p className="text-sm font-bold text-[#A1A1AA]">Memuat detail produk...</p>
       </main>
     );
   }
@@ -987,8 +987,8 @@ export default function AdminProductDetailPage() {
     : `Course #${product.course_id} aktif — susun chapter, upload video/PDF/file skill ke Backblaze, lalu simpan per lesson.`;
 
   return (
-    <main className="dashboard-shell min-h-dvh bg-[#F7F6F2] text-[#111111]">
-      <section className="dashboard-frame mx-auto grid min-h-dvh w-full max-w-[1800px] grid-cols-1 border border-[#111111]/15 bg-[#F7F6F2] shadow-[0_20px_50px_rgba(17,17,17,0.06)] lg:grid-cols-[220px_minmax(0,1fr)]">
+    <main className="dashboard-shell min-h-dvh bg-[#101010] text-[#F5F5F5]">
+      <section className="dashboard-frame grid min-h-dvh w-full grid-cols-1 bg-[#101010] lg:grid-cols-[252px_minmax(0,1fr)]">
         <AdminSidebar
           activeTab="products"
           items={adminSidebarItems}
