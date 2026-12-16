@@ -183,7 +183,7 @@ export default function ProductFormModal({
         "http://localhost:4000";
 
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("media", file);
 
       const res = await fetch(`${apiBaseUrl}/api/v1/gallery/upload`, {
         method: "POST",
