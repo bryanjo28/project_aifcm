@@ -3,6 +3,7 @@
 import Link from "next/link";
 import DashboardSidebar from "./DashboardSidebar";
 import {
+  Bot,
   LayoutGrid,
   Package,
   Receipt,
@@ -15,7 +16,8 @@ export type AdminTab =
   | "products"
   | "gallery"
   | "users"
-  | "orders";
+  | "orders"
+  | "agents";
 
 type SidebarItem = {
   key: AdminTab;
@@ -40,6 +42,7 @@ const tabIcons: Record<AdminTab, typeof LayoutGrid> = {
   gallery: Sparkles,
   users: Users,
   orders: Receipt,
+  agents: Bot,
 };
 
 export default function AdminSidebar({

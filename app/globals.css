@@ -568,7 +568,7 @@ body {
 }
 
 /* Keep editable fields readable even when dark theme utility overrides apply. */
-.dashboard-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+.dashboard-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([data-dashboard-search]),
 .dashboard-shell textarea,
 .dashboard-shell select {
   color-scheme: light;
@@ -577,7 +577,7 @@ body {
   caret-color: #111111;
 }
 
-.dashboard-shell input::placeholder,
+.dashboard-shell input:not([data-dashboard-search])::placeholder,
 .dashboard-shell textarea::placeholder {
   color: #65655f !important;
   opacity: 1;

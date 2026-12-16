@@ -22,6 +22,7 @@ import GalleryPanel from "./gallery/GalleryPanel";
 import GalleryFormModal from "./gallery/GalleryFormModal";
 import type { GalleryItem } from "./gallery/types";
 import OrdersPanel from "./orders/OrdersPanel";
+import AgentPanel from "./agents/AgentPanel";
 
 type AuthUser = {
   id: string;
@@ -275,6 +276,8 @@ function AdminPageContent() {
       );
     }
 
+    if (activeTab === "agents") return <AgentPanel />;
+
     if (activeTab === "orders") {
       return <OrdersPanel />;
     }
@@ -365,8 +368,8 @@ function AdminPageContent() {
         activeTab={activeTab}
         user={user}
         onLogout={handleLogout}
-        hideTopToolbar={activeTab === "overview"}
-        hidePanelWrapper={activeTab === "overview"}
+        hideTopToolbar={activeTab === "overview" || activeTab === "agents"}
+        hidePanelWrapper={activeTab === "overview" || activeTab === "agents"}
         searchValue={searchText}
         onSearchChange={showSearch ? setSearchText : undefined}
         searchPlaceholder={

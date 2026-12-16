@@ -14,6 +14,7 @@ export const adminSidebarItems: Array<{
   { key: "gallery", label: "Galeri Prompt", hint: "Contoh gaya & prompt salin" },
   { key: "users", label: "Users", hint: "Member & akses kelas" },
   { key: "orders", label: "Orders", hint: "Riwayat transaksi QRIS" },
+  { key: "agents", label: "AI Agents", hint: "Koneksi & izin agent" },
 ];
 
 const tabCopy: Record<
@@ -26,6 +27,7 @@ const tabCopy: Record<
     badge: string;
   }
 > = {
+  agents: { title: "AI Agents", subtitle: "Hubungkan client AI dan kelola izin akses aplikasi.", panelTitle: "Koneksi agent", panelText: "Persetujuan dan akses setiap koneksi ada dalam kendalimu.", badge: "Integrations" },
   overview: {
     title: "Studio Overview",
     subtitle: "Pantau katalog course, galeri prompt, member aktif, dan pemasukan dalam satu layar.",
@@ -147,10 +149,12 @@ export default function AdminMainLayout({
                     <Search size={16} className="shrink-0 text-[#71717A]" />
                     <input
                       type="text"
+                      data-dashboard-search
+                      aria-label="Cari data admin"
                       value={searchValue ?? ""}
                       onChange={(e) => onSearchChange(e.target.value)}
                       placeholder={searchPlaceholder}
-                      className="w-full bg-transparent text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A]"
+                      className="w-full bg-[#16161D] text-sm text-[#F5F5F5] outline-none placeholder:text-[#A1A1AA] [color-scheme:dark]"
                     />
                   </label>
                 ) : (

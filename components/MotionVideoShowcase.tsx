@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -304,18 +304,146 @@ export function HeroVideoDeck() {
 
 export default function MotionVideoShowcase() {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const firstSetRef = useRef<HTMLDivElement>(null);
+  const isHoveredRef = useRef(false);
+  const isDraggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragStartScrollRef = useRef(0);
+  const autoScrollAccRef = useRef(0);
   const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
-  const [unmutedId, setUnmutedId] = useState<string | null>(null);
+  const [unmutedKey, setUnmutedKey] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const filtered =
-    selectedCategory === "Semua"
-      ? SHOWCASE_REELS
-      : SHOWCASE_REELS.filter((r) => r.category === selectedCategory);
+  const filtered = useMemo(
+    () =>
+      selectedCategory === "Semua"
+        ? SHOWCASE_REELS
+        : SHOWCASE_REELS.filter((r) => r.category === selectedCategory),
+    [selectedCategory]
+  );
+
+  // Repeat short categories so one loop set is always wider than the desktop viewport
+  const baseReels = useMemo(() => {
+    const minItemsPerSet = 6;
+    const repeatCount = Math.max(1, Math.ceil(minItemsPerSet / filtered.length));
+    const list: ShowcaseReel[] = [];
+    for (let i = 0; i < repeatCount; i += 1) {
+      list.push(...filtered);
+    }
+    return list;
+  }, [filtered]);
+
+  const normalizeScroll = useCallback(() => {
+    const el = scrollerRef.current;
+    const setEl = firstSetRef.current;
+    if (!el || !setEl) return;
+    const setWidth = setEl.offsetWidth;
+    if (setWidth <= 0) return;
+
+    if (el.scrollLeft >= setWidth + 2) {
+      el.scrollLeft -= setWidth;
+    } else if (el.scrollLeft <= 2) {
+      el.scrollLeft += setWidth;
+    }
+  }, []);
+
+  // Position at the start of the second copy so users can immediately scroll left or right
+  useEffect(() => {
+    const resetPosition = () => {
+      const el = scrollerRef.current;
+      const setEl = firstSetRef.current;
+      if (!el || !setEl) return;
+      const setWidth = setEl.offsetWidth;
+      if (setWidth > 0) {
+        el.scrollLeft = setWidth;
+      }
+    };
+
+    const rafId = requestAnimationFrame(resetPosition);
+    window.addEventListener("resize", resetPosition);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resetPosition);
+    };
+  }, [baseReels]);
+
+  // Smooth continuous auto-scroll; pauses on hover, drag, unmute, or reduced motion
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    const speedPxPerSec = 36;
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const el = scrollerRef.current;
+      if (el && !isHoveredRef.current && !isDraggingRef.current && unmutedKey === null) {
+        autoScrollAccRef.current += speedPxPerSec * dt;
+        const step = Math.floor(autoScrollAccRef.current);
+        if (step >= 1) {
+          el.scrollLeft += step;
+          autoScrollAccRef.current -= step;
+          normalizeScroll();
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [normalizeScroll, unmutedKey]);
 
   const scrollByCards = (direction: -1 | 1) => {
     const el = scrollerRef.current;
-    if (!el) return;
+    const setEl = firstSetRef.current;
+    if (!el || !setEl) return;
+    const setWidth = setEl.offsetWidth;
+    if (setWidth <= 0) return;
+
+    // Pre-shift away from edges so smooth scrollBy never hits a boundary
+    if (direction === -1 && el.scrollLeft < 320) {
+      el.scrollLeft += setWidth;
+    } else if (direction === 1 && el.scrollLeft > setWidth * 1.5) {
+      el.scrollLeft -= setWidth;
+    }
+
     el.scrollBy({ left: direction * 290, behavior: "smooth" });
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    isDraggingRef.current = true;
+    setIsDragging(true);
+    dragStartXRef.current = e.clientX;
+    dragStartScrollRef.current = el.scrollLeft;
+    el.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    const dx = e.clientX - dragStartXRef.current;
+    el.scrollLeft = dragStartScrollRef.current - dx;
+    normalizeScroll();
+  };
+
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    setIsDragging(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
   };
 
   return (
@@ -366,8 +494,8 @@ export default function MotionVideoShowcase() {
                 type="button"
                 onClick={() => {
                   setSelectedCategory(cat);
-                  setUnmutedId(null);
-                  scrollerRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+                  setUnmutedKey(null);
+                  autoScrollAccRef.current = 0;
                 }}
                 className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-extrabold transition ${
                   active
@@ -381,67 +509,91 @@ export default function MotionVideoShowcase() {
           })}
         </div>
 
-        {/* Horizontal 9:16 Reels Carousel */}
+        {/* Infinite Horizontal 9:16 Reels Carousel */}
         <div
           ref={scrollerRef}
-          className="mt-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-1 pb-5 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
+          onScroll={normalizeScroll}
+          onMouseEnter={() => {
+            isHoveredRef.current = true;
+          }}
+          onMouseLeave={() => {
+            isHoveredRef.current = false;
+          }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          className={`mt-4 flex select-none overflow-x-auto pb-5 pt-3 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+            isDragging ? "cursor-grabbing" : "cursor-grab"
+          }`}
         >
-          {filtered.map((reel) => {
-            const isMuted = unmutedId !== reel.id;
-            return (
-              <article
-                key={reel.id}
-                className="group w-[215px] shrink-0 snap-start sm:w-[258px]"
-              >
-                <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[26px] border border-white/12 bg-[#17171D] shadow-[0_14px_34px_rgba(0,0,0,0.5)] transition duration-300 group-hover:-translate-y-1.5 group-hover:border-[#D7FF00]/70 group-hover:shadow-[0_22px_48px_rgba(215,255,0,0.14)]">
-                  <video
-                    src={reel.src}
-                    autoPlay
-                    loop
-                    muted={isMuted}
-                    playsInline
-                    preload="metadata"
-                    className="h-full w-full object-cover"
-                  />
-
-                  <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/70 to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-bold text-[#E7D9FF] backdrop-blur-md">
-                    {reel.category}
-                  </span>
-
-                  <button
-                    type="button"
-                    aria-label={isMuted ? "Nyalakan suara" : "Matikan suara"}
-                    onClick={() => setUnmutedId(isMuted ? reel.id : null)}
-                    className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition hover:scale-110 ${
-                      isMuted
-                        ? "border-white/15 bg-black/65 text-[#F5F5F5] hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
-                        : "border-[#D7FF00] bg-[#D7FF00] text-[#101010]"
-                    }`}
+          {[0, 1].map((copyIdx) => (
+            <div
+              key={`${selectedCategory}-copy-${copyIdx}`}
+              ref={copyIdx === 0 ? firstSetRef : undefined}
+              className="flex shrink-0 gap-3.5 pr-3.5 sm:gap-4 sm:pr-4"
+            >
+              {baseReels.map((reel, idx) => {
+                const instanceKey = `${selectedCategory}-${copyIdx}-${idx}-${reel.id}`;
+                const isMuted = unmutedKey !== instanceKey;
+                return (
+                  <article
+                    key={instanceKey}
+                    className="group w-[215px] shrink-0 sm:w-[258px]"
                   >
-                    {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-                  </button>
+                    <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[26px] border border-white/12 bg-[#17171D] shadow-[0_14px_34px_rgba(0,0,0,0.5)] transition duration-300 group-hover:-translate-y-1.5 group-hover:border-[#D7FF00]/70 group-hover:shadow-[0_22px_48px_rgba(215,255,0,0.14)]">
+                      <video
+                        src={reel.src}
+                        autoPlay
+                        loop
+                        muted={isMuted}
+                        playsInline
+                        preload="metadata"
+                        draggable={false}
+                        className="pointer-events-none h-full w-full object-cover"
+                      />
 
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-3.5 text-white">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-md">
-                      <Eye size={11} className="text-[#D7FF00]" />
-                      {reel.views}
-                    </span>
-                  </div>
-                </div>
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/70 to-transparent" />
+                      <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-bold text-[#E7D9FF] backdrop-blur-md">
+                        {reel.category}
+                      </span>
 
-                <div className="mt-3 px-1">
-                  <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-[#F5F5F5]">
-                    <Sparkles size={12} className="shrink-0 text-[#9B5CFF]" />
-                    <span className="line-clamp-1">{reel.title}</span>
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#A1A1AA]">
-                    {reel.caption}
-                  </p>
-                </div>
-              </article>
-            );
-          })}
+                      <button
+                        type="button"
+                        aria-label={isMuted ? "Nyalakan suara" : "Matikan suara"}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={() => setUnmutedKey(isMuted ? instanceKey : null)}
+                        className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition hover:scale-110 ${
+                          isMuted
+                            ? "border-white/15 bg-black/65 text-[#F5F5F5] hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
+                            : "border-[#D7FF00] bg-[#D7FF00] text-[#101010]"
+                        }`}
+                      >
+                        {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                      </button>
+
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-3.5 text-white">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-md">
+                          <Eye size={11} className="text-[#D7FF00]" />
+                          {reel.views}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 px-1">
+                      <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-[#F5F5F5]">
+                        <Sparkles size={12} className="shrink-0 text-[#9B5CFF]" />
+                        <span className="line-clamp-1">{reel.title}</span>
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#A1A1AA]">
+                        {reel.caption}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
     </section>
