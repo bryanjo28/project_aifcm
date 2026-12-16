@@ -111,8 +111,8 @@ export default function MemberGalleryView() {
             onClick={() => setSelectedCategory("")}
             className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
               selectedCategory === ""
-                ? "border-[#19241F] bg-[#19241F] text-white"
-                : "border-[#E4E9E0] bg-white text-[#4C5C52] hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
+                ? "border-[#D7FF00]/50 bg-[#D7FF00]/15 text-[#D7FF00]"
+                : "border-white/10 bg-[#141418] text-white/65 hover:border-white/25 hover:text-white"
             }`}
           >
             Semua Gaya
@@ -124,8 +124,8 @@ export default function MemberGalleryView() {
               onClick={() => setSelectedCategory(cat)}
               className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                 selectedCategory === cat
-                  ? "border-[#FF6935] bg-[#FF6935] text-white shadow-[0_4px_12px_rgba(255,105,53,0.22)]"
-                  : "border-[#E4E9E0] bg-white text-[#4C5C52] hover:border-[#BFCDB5] hover:bg-[#EEF4EB]"
+                  ? "border-[#D7FF00]/50 bg-[#D7FF00]/15 text-[#D7FF00]"
+                  : "border-white/10 bg-[#141418] text-white/65 hover:border-white/25 hover:text-white"
               }`}
             >
               {cat}
@@ -133,15 +133,19 @@ export default function MemberGalleryView() {
           ))}
         </div>
 
-        <label className="flex w-full max-w-xs items-center gap-2 rounded-xl border border-[#E4E9E0] bg-white px-3.5 py-2 shadow-[0_2px_8px_rgba(25,36,31,0.03)] focus-within:border-[#8BA17B]">
-          <Search size={15} className="shrink-0 text-[#8B978F]" />
+        <div className="relative w-full max-w-xs">
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45"
+          />
           <input
+            type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari gaya atau tag..."
-            className="w-full bg-transparent text-xs text-[#19241F] outline-none placeholder:text-[#8B978F]"
+            className="w-full rounded-xl border border-white/15 bg-[#141418] py-2 pl-9 pr-3.5 text-xs text-white outline-none placeholder:text-white/40 focus:border-[#D7FF00]"
           />
-        </label>
+        </div>
       </div>
 
       {loading ? (
@@ -163,7 +167,7 @@ export default function MemberGalleryView() {
             const isCopied = copiedId === item.id;
             return (
               <article key={item.id} className="catalog-card overflow-hidden">
-                <div className="relative aspect-video w-full bg-[#19241F]">
+                <div className="relative h-48 w-full overflow-hidden bg-[#0E0E12]">
                   {item.media_type === "video" ? (
                     <video
                       src={item.preview_url}
@@ -171,6 +175,7 @@ export default function MemberGalleryView() {
                       muted
                       loop
                       playsInline
+                      preload="metadata"
                       className="h-full w-full object-cover"
                     />
                   ) : (
