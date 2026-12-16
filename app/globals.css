@@ -566,6 +566,37 @@ body {
 .dashboard-shell table tbody tr:hover {
   background-color: rgba(255, 255, 255, 0.03) !important;
 }
+.dashboard-shell input:not([type="checkbox"]):not([type="radio"]),
+.dashboard-shell select,
+.dashboard-shell textarea {
+  background-color: #0e0e13 !important;
+  color: #f5f5f5 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+.dashboard-shell input:not([type="checkbox"]):not([type="radio"]):focus,
+.dashboard-shell select:focus,
+.dashboard-shell textarea:focus {
+  border-color: #d7ff00 !important;
+}
+.dashboard-shell .bg-\[\#FF5C28\],
+.dashboard-shell .bg-\[\#FF6935\] {
+  background-color: #d7ff00 !important;
+  color: #101010 !important;
+}
+.dashboard-shell .bg-\[\#FEF2F2\],
+.dashboard-shell .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  color: #fca5a5 !important;
+}
+.dashboard-shell .bg-\[\#ECFDF3\] {
+  background-color: rgba(34, 197, 94, 0.15) !important;
+  color: #86efac !important;
+}
+.dashboard-shell .bg-\[\#FEF9C3\] {
+  background-color: rgba(234, 179, 8, 0.16) !important;
+  color: #fde047 !important;
+}
 
 /* Keep editable fields readable even when dark theme utility overrides apply. */
 .dashboard-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([data-dashboard-search]),

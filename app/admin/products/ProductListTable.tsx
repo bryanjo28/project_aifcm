@@ -90,14 +90,14 @@ export default function ProductListTable({
           <table className="w-full text-left text-sm text-[#19241F]">
             <thead className="border-b border-[#E4E9E0] text-[11px] font-bold uppercase tracking-[0.12em] text-[#7B8779]">
               <tr>
-                <th className="py-3 pr-4">Thumbnail</th>
+                <th className="py-3 pl-2 pr-4">Thumbnail</th>
                 <th className="py-3 pr-4">Title</th>
                 <th className="py-3 pr-4">Category</th>
                 <th className="py-3 pr-4">Price</th>
                 <th className="py-3 pr-4">Views</th>
                 <th className="py-3 pr-4">Sales</th>
                 <th className="py-3 pr-4">Status</th>
-                <th className="py-3 text-right">Actions</th>
+                <th className="py-3 pr-3 text-right">Actions</th>
               </tr>
             </thead>
 
@@ -116,7 +116,7 @@ export default function ProductListTable({
                     className="group cursor-pointer transition hover:bg-[#F6F7F5]"
                     onClick={() => onOpen?.(p)}
                   >
-                    <td className="py-3.5 pr-4">
+                    <td className="py-3.5 pl-2 pr-4">
                       {p.thumbnail_url ? (
                         <img
                           src={p.thumbnail_url}
@@ -129,7 +129,7 @@ export default function ProductListTable({
                         </div>
                       )}
                     </td>
-                    <td className="py-3.5 pr-4">
+                    <td className="py-3.5 pl-2 pr-4">
                       <div className="flex items-center gap-1.5 font-bold text-[#19241F] group-hover:text-[#FF6935]">
                         <span>{p.title}</span>
                         <ArrowUpRight
@@ -151,14 +151,14 @@ export default function ProductListTable({
                     <td className="py-3.5 pr-4 text-[#5C6B61]">
                       {p.total_sales ?? 0}
                     </td>
-                    <td className="py-3.5 pr-4">
+                    <td className="py-3.5 pl-2 pr-4">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${statusStyle}`}
                       >
                         {p.status}
                       </span>
                     </td>
-                    <td className="py-3.5 text-right">
+                    <td className="py-3.5 pr-3 text-right">
                       <div className="flex justify-end gap-1.5">
                         <button
                           type="button"
