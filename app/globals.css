@@ -566,14 +566,14 @@ body {
 .dashboard-shell table tbody tr:hover {
   background-color: rgba(255, 255, 255, 0.03) !important;
 }
-.dashboard-shell input:not([type="checkbox"]):not([type="radio"]),
+.dashboard-shell input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
 .dashboard-shell select,
 .dashboard-shell textarea {
   background-color: #0e0e13 !important;
   color: #f5f5f5 !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
-.dashboard-shell input:not([type="checkbox"]):not([type="radio"]):focus,
+.dashboard-shell input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent):focus,
 .dashboard-shell select:focus,
 .dashboard-shell textarea:focus {
   border-color: #d7ff00 !important;
