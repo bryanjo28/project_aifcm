@@ -83,12 +83,12 @@ export default function UserListTable({
           <table className="w-full text-left text-sm text-[#19241F]">
             <thead className="border-b border-[#E4E9E0] text-[11px] font-bold uppercase tracking-[0.12em] text-[#7B8779]">
               <tr>
-                <th className="py-3 pr-4">Name</th>
+                <th className="py-3 pl-2 pr-4">Name</th>
                 <th className="py-3 pr-4">Email</th>
                 <th className="py-3 pr-4">Role</th>
                 <th className="py-3 pr-4">Status</th>
                 <th className="py-3 pr-4">Created</th>
-                <th className="py-3 text-right">Akses Kelas</th>
+                <th className="py-3 pr-3 text-right">Akses Kelas</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EEF2EC]">
@@ -104,7 +104,7 @@ export default function UserListTable({
 
                 return (
                   <tr key={u.id} className="transition hover:bg-[#F6F7F5]">
-                    <td className="py-3.5 pr-4 font-bold">{u.name}</td>
+                    <td className="py-3.5 pl-2 pr-4 font-bold">{u.name}</td>
                     <td className="py-3.5 pr-4 text-[#5C6B61]">{u.email}</td>
                     <td className="py-3.5 pr-4">
                       <span
@@ -125,14 +125,14 @@ export default function UserListTable({
                         ? new Date(u.createdAt).toLocaleDateString("id-ID")
                         : "—"}
                     </td>
-                    <td className="py-3.5 text-right">
+                    <td className="py-3.5 pr-3 text-right">
                       <button
                         type="button"
                         onClick={() => onGrantAccess?.(u)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#19241F] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#FF6935]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#1E1E28] px-3.5 py-2 text-xs font-bold text-[#F5F5F5] transition hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
                       >
                         <KeyRound size={12} />
-                        Beri Akses
+                        Kelola Akses
                       </button>
                     </td>
                   </tr>
