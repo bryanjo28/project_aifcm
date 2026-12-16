@@ -246,7 +246,7 @@ export default function GalleryFormModal({
             </label>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="grid gap-1.5">
               <span className="text-xs font-bold text-[#52524C]">
                 Style Tag (opsional)
@@ -271,17 +271,6 @@ export default function GalleryFormModal({
                 <option value="image">Image</option>
                 <option value="video">Video</option>
               </select>
-            </label>
-
-            <label className="grid gap-1.5">
-              <span className="text-xs font-bold text-[#52524C]">Urutan</span>
-              <input
-                type="number"
-                min={1}
-                value={position}
-                onChange={(e) => setPosition(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
-              />
             </label>
           </div>
 
