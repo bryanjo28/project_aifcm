@@ -231,7 +231,7 @@ export default function GalleryFormModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Kinetic Typography Bold"
-                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-3.5 py-2.5 text-sm outline-none focus:border-[#111111] focus:bg-white"
+                className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
               />
             </label>
 
@@ -241,7 +241,7 @@ export default function GalleryFormModal({
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 placeholder="Motion Graphics / Motion 3D / Blender"
-                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-3.5 py-2.5 text-sm outline-none focus:border-[#111111] focus:bg-white"
+                className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
               />
             </label>
           </div>
@@ -255,7 +255,7 @@ export default function GalleryFormModal({
                 value={styleTag}
                 onChange={(e) => setStyleTag(e.target.value)}
                 placeholder="Contoh: Reels 9:16"
-                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-3.5 py-2.5 text-sm outline-none focus:border-[#111111] focus:bg-white"
+                className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
               />
             </label>
 
@@ -266,7 +266,7 @@ export default function GalleryFormModal({
                 onChange={(e) =>
                   setMediaType(e.target.value as "image" | "video")
                 }
-                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-3.5 py-2.5 text-sm outline-none focus:border-[#111111] focus:bg-white"
+                className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
               >
                 <option value="image">Image</option>
                 <option value="video">Video</option>
@@ -280,7 +280,7 @@ export default function GalleryFormModal({
                 min={1}
                 value={position}
                 onChange={(e) => setPosition(e.target.value)}
-                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-3.5 py-2.5 text-sm outline-none focus:border-[#111111] focus:bg-white"
+                className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
               />
             </label>
           </div>
@@ -310,7 +310,7 @@ export default function GalleryFormModal({
               value={previewUrl}
               onChange={(e) => setPreviewUrl(e.target.value)}
               placeholder="https://..."
-              className="mt-3 w-full rounded-xl border border-[#111111]/20 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#111111]"
+              className="mt-3 w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
             />
           </div>
 
@@ -323,7 +323,7 @@ export default function GalleryFormModal({
               onChange={(e) => setPromptText(e.target.value)}
               rows={5}
               placeholder="Tulis prompt lengkap di sini..."
-              className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-3.5 py-2.5 font-mono text-xs text-[#111111] outline-none focus:border-[#111111] focus:bg-white"
+              className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2.5 font-mono text-xs text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
             />
           </label>
 
@@ -336,7 +336,7 @@ export default function GalleryFormModal({
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
               placeholder="Tips rasio aspek, model AI, atau pengaturan tambahan..."
-              className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-3.5 py-2.5 text-sm outline-none focus:border-[#111111] focus:bg-white"
+              className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
             />
           </label>
 
