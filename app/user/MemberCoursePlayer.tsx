@@ -98,6 +98,11 @@ export default function MemberCoursePlayer({
   const [catalogError, setCatalogError] = useState(false);
   const [catalogProducts, setCatalogProducts] = useState<PublicProductItem[]>([]);
   const [myOrders, setMyOrders] = useState<UserOrderItem[]>([]);
+  const [gallerySub, setGallerySub] = useState<{
+    active: boolean;
+    expires_at: string | null;
+    days_left: number;
+  } | null>(null);
   const [checkingOutId, setCheckingOutId] = useState<number | null>(null);
   const [confirmProduct, setConfirmProduct] = useState<PublicProductItem | null>(null);
   const [syncingOrderCode, setSyncingOrderCode] = useState<string | null>(null);
@@ -121,7 +126,7 @@ export default function MemberCoursePlayer({
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
         "http://localhost:4000";
 
-      const [coursesRes, productsRes, ordersRes] = await Promise.allSettled([
+      const [coursesRes, productsRes, ordersRes, galleryRes] = await Promise.allSettled([
         fetch(`${apiBaseUrl}/api/v1/user/my-courses`, {
           credentials: "include",
           cache: "no-store",
@@ -130,6 +135,10 @@ export default function MemberCoursePlayer({
           cache: "no-store",
         }),
         fetch(`${apiBaseUrl}/api/v1/orders/my`, {
+          credentials: "include",
+          cache: "no-store",
+        }),
+        fetch(`${apiBaseUrl}/api/v1/public/gallery?page=1&limit=1`, {
           credentials: "include",
           cache: "no-store",
         }),
@@ -169,6 +178,18 @@ export default function MemberCoursePlayer({
           data?: UserOrderItem[];
         };
         setMyOrders(json.data ?? []);
+      }
+
+      if (galleryRes.status === "fulfilled" && galleryRes.value.ok) {
+        const json = (await galleryRes.value.json()) as {
+          ok: boolean;
+          subscription?: {
+            active: boolean;
+            expires_at: string | null;
+            days_left: number;
+          };
+        };
+        setGallerySub(json.subscription ?? null);
       }
     } catch (error) {
       console.error(error);
@@ -802,8 +823,11 @@ export default function MemberCoursePlayer({
                 prod.access_scope !== "gallery_pass" &&
                 !courses.some((owned) => owned.id === prod.course_id)
             );
+            const hasActiveGalleryPass = Boolean(
+              gallerySub?.active && gallerySub.days_left > 0
+            );
             const availablePasses =
-              courses.length === 0
+              courses.length === 0 && !hasActiveGalleryPass
                 ? catalogProducts.filter(
                     (prod) => prod.access_scope === "gallery_pass"
                   )
@@ -902,7 +926,23 @@ export default function MemberCoursePlayer({
                 ) : null}
 
                 {/* Section 2: Langganan Khusus Galeri Prompt (Gallery Pass) */}
-                {availablePasses.length > 0 ? (
+                {courses.length === 0 && hasActiveGalleryPass ? (
+                  <div className="border-t border-white/10 pt-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D7FF00]/35 bg-[#D7FF00]/10 px-5 py-4">
+                      <div>
+                        <p className="text-xs font-extrabold text-[#D7FF00]">
+                          ✓ Gallery Pass Aktif • Sisa {gallerySub?.days_left} hari
+                        </p>
+                        <p className="mt-0.5 text-xs text-white/70">
+                          Seluruh koleksi Prompt &amp; Style Library sudah terbuka penuh untuk akunmu.
+                        </p>
+                      </div>
+                      <span className="rounded-full border border-[#D7FF00]/40 bg-[#D7FF00]/15 px-3 py-1 text-[11px] font-bold text-[#D7FF00]">
+                        Sudah Aktif
+                      </span>
+                    </div>
+                  </div>
+                ) : availablePasses.length > 0 ? (
                   <div className="space-y-3 border-t border-white/10 pt-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
