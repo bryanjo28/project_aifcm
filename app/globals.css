@@ -573,6 +573,11 @@ body {
 .dashboard-shell table tbody tr:hover {
   background-color: rgba(255, 255, 255, 0.03) !important;
 }
+.dashboard-shell input.bg-transparent {
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
 .dashboard-shell input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
 .dashboard-shell select,
 .dashboard-shell textarea,

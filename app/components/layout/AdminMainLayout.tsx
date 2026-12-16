@@ -145,7 +145,7 @@ export default function AdminMainLayout({
             {!hideTopToolbar ? (
               <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 {onSearchChange ? (
-                  <label className="flex w-full max-w-md items-center gap-2.5 rounded-xl border border-white/12 bg-[#16161D] px-4 py-2.5 focus-within:border-[#D7FF00]">
+                  <label className="flex w-full max-w-md items-center gap-2.5 rounded-xl border border-white/12 bg-[#16161D] px-4 py-1 focus-within:border-[#D7FF00]">
                     <Search size={16} className="shrink-0 text-[#71717A]" />
                     <input
                       type="text"
