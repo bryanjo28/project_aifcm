@@ -1082,67 +1082,63 @@ export default function AdminProductDetailPage() {
               </div>
             </div>
 
-            <div className="px-5 py-5 md:px-8 md:py-6">
-              <div className="border-b border-[#111111]/10 pb-3">
-                <div className="inline-flex items-center gap-2 border-b-2 border-[#FF5C28] pb-3 text-base font-extrabold text-[#111111]">
-                  <span>1.</span>
+            <div className="px-5 py-4 md:px-6 md:py-4">
+              <div className="border-b border-white/10 pb-2">
+                <div className="inline-flex items-center gap-2 border-b-2 border-[#D7FF00] pb-2 text-sm font-extrabold text-white">
+                  <span className="text-[#D7FF00]">1.</span>
                   <span>Content & Kurikulum</span>
                 </div>
               </div>
 
-              <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-                <div className="space-y-6">
+              <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+                <div className="space-y-4">
                   <section>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h2 className="text-xl font-extrabold text-[#111111]">Lesson Editor</h2>
-                        <p className="mt-1 text-xs text-[#6B6B63]">
+                        <h2 className="text-lg font-extrabold text-white">Lesson Editor</h2>
+                        <p className="text-xs text-white/50">
                           Pilih lesson di panel kanan, upload video / PDF / file skill ke Backblaze, lalu klik Save Lesson.
                         </p>
                       </div>
                       {selectedLesson ? (
-                        <span className="rounded-full border border-[#FFD4C6] bg-[#FFF0EB] px-3 py-1 text-xs font-bold text-[#FF5C28]">
-                          Module #{selectedLesson.chapter.persistedId ?? "draft"}
+                        <span className="rounded-full border border-[#D7FF00]/30 bg-[#D7FF00]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#D7FF00]">
+                          Module #{selectedLesson.chapter.persistedId ?? "draft"} • Lesson #{selectedLesson.page.persistedId ?? "draft"}
                         </span>
                       ) : null}
                     </div>
 
                     {!selectedLesson ? (
-                      <div className="mt-4 rounded-2xl border border-dashed border-[#111111]/20 bg-[#F7F6F2] px-5 py-10 text-center text-sm font-medium text-[#6B6B63]">
+                      <div className="mt-3 rounded-xl border border-dashed border-white/15 bg-[#141418] px-4 py-8 text-center text-sm font-medium text-white/55">
                         {FALLBACK_EMPTY_LESSON_MESSAGE}
                       </div>
                     ) : (
-                      <div className="mt-4 space-y-5 rounded-2xl border border-[#111111]/15 bg-[#F7F6F2] p-5">
-                        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-start">
-                          <label className="grid gap-1.5">
-                            <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#52524C]">
+                      <div className="mt-3 space-y-3.5 rounded-2xl border border-white/10 bg-[#141418] p-4">
+                        {/* Title + Linked Module compact row */}
+                        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_200px] lg:items-end">
+                          <label className="grid gap-1">
+                            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/55">
                               Lesson Title
                             </span>
                             <input
                               value={selectedLesson.page.title}
                               onChange={(event) => handleLessonTitleChange(event.target.value)}
-                              className="w-full rounded-xl border border-[#111111]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#111111] outline-none transition focus:border-[#111111]"
+                              className="w-full rounded-xl border border-white/15 bg-[#0E0E12] px-3.5 py-2 text-sm font-semibold text-white placeholder:text-white/35 outline-none transition focus:border-[#D7FF00]"
                               placeholder="Masukkan judul lesson"
                             />
                           </label>
 
-                          <div className="rounded-xl border border-[#111111]/12 bg-white p-3.5">
-                            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#85857D]">
+                          <div className="rounded-xl border border-white/10 bg-[#0E0E12] px-3 py-2">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/45">
                               Linked Module
                             </p>
-                            <p className="mt-1 text-sm font-bold text-[#111111]">
+                            <p className="mt-0.5 truncate text-xs font-bold text-white">
                               {selectedLesson.chapter.title}
-                            </p>
-                            <p className="mt-1 text-xs text-[#6B6B63]">
-                              moduleId: {selectedLesson.page.modulePersistedId ?? "draft"}
-                            </p>
-                            <p className="mt-0.5 text-xs text-[#6B6B63]">
-                              lessonId: {selectedLesson.page.persistedId ?? "draft"}
                             </p>
                           </div>
                         </div>
 
-                        <div className="grid gap-3 md:grid-cols-3">
+                        {/* Compact Content Type Pills */}
+                        <div className="grid gap-2 md:grid-cols-3">
                           {LESSON_CONTENT_TYPE_OPTIONS.map((option) => {
                             const active = selectedLesson.page.contentType === option.value;
                             return (
@@ -1150,117 +1146,129 @@ export default function AdminProductDetailPage() {
                                 key={option.value}
                                 type="button"
                                 onClick={() => handleLessonTypeChange(option.value)}
-                                className={`rounded-2xl border p-4 text-left transition ${
+                                className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
                                   active
-                                    ? "border-[#111111] bg-[#111111] text-white shadow-[3px_3px_0px_#FF5C28]"
-                                    : "border-[#111111]/15 bg-white text-[#111111] hover:border-[#111111]"
+                                    ? "border-[#D7FF00] bg-[#D7FF00]/10 text-white"
+                                    : "border-white/10 bg-[#0E0E12] text-white/75 hover:border-white/25 hover:text-white"
                                 }`}
                               >
-                                <div className="flex items-center gap-2.5">
-                                  <span
-                                    className={`flex h-7 w-7 items-center justify-center rounded-lg ${
-                                      active
-                                        ? "bg-[#FF5C28] text-white"
-                                        : "bg-[#F2F0E8] text-[#111111]"
-                                    }`}
-                                  >
-                                    {option.value === "video" ? (
-                                      <Video size={15} />
-                                    ) : option.value === "file" ? (
-                                      <FolderArchive size={15} />
-                                    ) : (
-                                      <FileText size={15} />
-                                    )}
-                                  </span>
-                                  <span className="text-sm font-extrabold">{option.label}</span>
-                                </div>
-                                <p
-                                  className={`mt-2 text-xs ${
-                                    active ? "text-white/75" : "text-[#6B6B63]"
+                                <span
+                                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                                    active
+                                      ? "bg-[#D7FF00] text-[#101010]"
+                                      : "bg-white/10 text-white/75"
                                   }`}
                                 >
-                                  {option.helper}
-                                </p>
+                                  {option.value === "video" ? (
+                                    <Video size={14} />
+                                  ) : option.value === "file" ? (
+                                    <FolderArchive size={14} />
+                                  ) : (
+                                    <FileText size={14} />
+                                  )}
+                                </span>
+                                <div className="min-w-0">
+                                  <span className="block text-xs font-extrabold leading-tight">
+                                    {option.label}
+                                  </span>
+                                  <span className="block truncate text-[11px] text-white/50">
+                                    {option.value === "video"
+                                      ? "File .mp4"
+                                      : option.value === "pdf"
+                                        ? "Dokumen .pdf"
+                                        : ".zip, .md, .json, dll"}
+                                  </span>
+                                </div>
                               </button>
                             );
                           })}
                         </div>
 
-                        <div className="rounded-2xl border border-[#111111]/15 bg-white p-4">
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                              <p className="text-sm font-extrabold text-[#111111]">
+                        {/* Compact Asset Upload Bar */}
+                        <div className="rounded-xl border border-white/10 bg-[#0E0E12] p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <p className="text-xs font-extrabold text-white">
                                 {getLessonTypeLabel(selectedLesson.page.contentType)} Asset
                               </p>
-                              <p className="mt-0.5 text-xs text-[#6B6B63]">
-                                {getFileHelper(selectedLesson.page.contentType)}
-                              </p>
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] ${
+                                  uploadingLessonId === selectedLesson.page.id
+                                    ? "bg-[#9B5CFF]/20 text-[#E7D9FF]"
+                                    : selectedLesson.page.fileName
+                                      ? "bg-[#D7FF00]/15 text-[#D7FF00]"
+                                      : "bg-white/10 text-white/55"
+                                }`}
+                              >
+                                {uploadingLessonId === selectedLesson.page.id
+                                  ? "Uploading..."
+                                  : selectedLesson.page.fileName
+                                    ? "File siap"
+                                    : "Belum ada file"}
+                              </span>
                             </div>
-                            <span className="rounded-full border border-[#111111]/15 bg-[#F7F6F2] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#52524C]">
-                              {uploadingLessonId === selectedLesson.page.id
-                                ? "Uploading..."
-                                : selectedLesson.page.fileName
-                                  ? "File siap"
-                                  : "Belum ada file"}
-                            </span>
+
+                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white transition hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]">
+                              <span>
+                                {selectedLesson.page.fileName ? "Ganti File" : "Choose File"}
+                              </span>
+                              <input
+                                key={`${selectedLesson.page.id}-${selectedLesson.page.contentType}`}
+                                type="file"
+                                accept={getFileAccept(selectedLesson.page.contentType)}
+                                className="sr-only"
+                                disabled={uploadingLessonId === selectedLesson.page.id}
+                                onChange={(event) =>
+                                  handleLessonFileChange(event.target.files?.[0] ?? null)
+                                }
+                              />
+                            </label>
                           </div>
 
-                          <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#111111]/20 bg-[#F7F6F2] px-5 py-7 text-center transition hover:border-[#FF5C28] hover:bg-[#FFF0EB]/40">
-                            <span className="rounded-full bg-[#111111] px-4 py-1.5 text-xs font-bold text-white">
-                              Choose File
-                            </span>
-                            <span className="mt-2 text-xs font-medium text-[#6B6B63]">
-                              Accept:{" "}
-                              {selectedLesson.page.contentType === "pdf"
-                                ? ".pdf"
-                                : selectedLesson.page.contentType === "file"
-                                  ? ".zip, .md, .json, .blend, dll"
-                                  : ".mp4"}
-                            </span>
-                            <input
-                              key={`${selectedLesson.page.id}-${selectedLesson.page.contentType}`}
-                              type="file"
-                              accept={getFileAccept(selectedLesson.page.contentType)}
-                              className="sr-only"
-                              disabled={uploadingLessonId === selectedLesson.page.id}
-                              onChange={(event) =>
-                                handleLessonFileChange(event.target.files?.[0] ?? null)
-                              }
-                            />
-                          </label>
-
-                          <div className="mt-3 space-y-1.5 rounded-xl border border-[#111111]/10 bg-[#F7F6F2] px-4 py-3 text-xs text-[#52524C]">
-                            <p>
-                              <span className="font-bold text-[#111111]">Nama file:</span>{" "}
+                          <div className="mt-2 space-y-1 rounded-lg border border-white/5 bg-white/[0.03] px-3 py-2 text-[11px] text-white/60">
+                            <p className="truncate">
+                              <span className="font-semibold text-white/85">File:</span>{" "}
                               {selectedLesson.page.fileName ?? "Belum ada file dipilih."}
                             </p>
-                            <p className="break-all">
-                              <span className="font-bold text-[#111111]">Content URL:</span>{" "}
-                              {selectedLesson.page.contentUrl ?? "Belum ada content_url tersedia."}
-                            </p>
+                            {selectedLesson.page.contentUrl ? (
+                              <p className="truncate">
+                                <span className="font-semibold text-white/85">CDN:</span>{" "}
+                                <a
+                                  href={selectedLesson.page.contentUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-[#D7FF00]/85 hover:underline"
+                                >
+                                  {selectedLesson.page.contentUrl}
+                                </a>
+                              </p>
+                            ) : null}
                           </div>
                         </div>
 
-                        <label className="grid gap-1.5">
-                          <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#52524C]">
-                            Lesson Content / Description
+                        {/* Compact Description */}
+                        <label className="grid gap-1">
+                          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/55">
+                            Lesson Description
                           </span>
                           <textarea
                             value={selectedLesson.page.textContent}
                             onChange={(event) => handleLessonTextChange(event.target.value)}
-                            className="min-h-[180px] w-full rounded-2xl border border-[#111111]/20 bg-white px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111]"
+                            rows={3}
+                            className="min-h-[84px] w-full rounded-xl border border-white/15 bg-[#0E0E12] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-[#D7FF00]"
                             placeholder="Tulis deskripsi, catatan, atau instruksi lesson di sini..."
                           />
                         </label>
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#111111]/15 bg-white px-4 py-3.5">
-                          <p className="text-xs font-medium text-[#52524C]">
+                        {/* Compact Save Footer */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+                          <p className="text-xs font-medium text-white/55">
                             {savingLessonId === selectedLesson.page.id
                               ? "Sedang menyimpan lesson ke backend..."
                               : selectedLesson.page.isDraft
-                                ? "Lesson ini masih draft. Klik Save Lesson untuk simpan ke database."
+                                ? "Draft lokal — klik Save Lesson untuk simpan ke database."
                                 : selectedLesson.page.isReadyToSync
-                                  ? "Lesson ini sudah tersinkron dengan backend."
+                                  ? "Tersinkron dengan backend."
                                   : "Lesson belum diubah."}
                           </p>
                           <button
@@ -1270,7 +1278,7 @@ export default function AdminProductDetailPage() {
                               savingLessonId === selectedLesson.page.id ||
                               uploadingLessonId === selectedLesson.page.id
                             }
-                            className="rounded-full border-2 border-[#111111] bg-[#FF5C28] px-5 py-2.5 text-sm font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:-translate-y-0.5 hover:bg-[#E24A19] disabled:cursor-wait disabled:opacity-60"
+                            className="rounded-full bg-[#D7FF00] px-5 py-2 text-xs font-extrabold text-[#101010] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
                           >
                             {savingLessonId === selectedLesson.page.id
                               ? "Saving..."
@@ -1282,12 +1290,12 @@ export default function AdminProductDetailPage() {
                   </section>
                 </div>
 
-                <aside className="rounded-2xl border border-[#111111]/15 bg-[#F7F6F2] p-4">
+                <aside className="rounded-2xl border border-white/10 bg-[#141418] p-3.5">
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={handleAddChapter}
-                      className="rounded-full border border-[#111111] bg-[#111111] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#FF5C28] hover:border-[#FF5C28]"
+                      className="rounded-full bg-[#D7FF00] px-3.5 py-1.5 text-xs font-extrabold text-[#101010] transition hover:brightness-110"
                     >
                       + Add Chapter
                     </button>
@@ -1300,15 +1308,15 @@ export default function AdminProductDetailPage() {
                         }
                         handleAddPage(chapters[chapters.length - 1].id);
                       }}
-                      className="rounded-full border border-[#111111]/20 bg-white px-4 py-2 text-xs font-bold text-[#111111] transition hover:border-[#111111]"
+                      className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-white transition hover:border-white/35 hover:bg-white/10"
                     >
                       + Add Page
                     </button>
                   </div>
 
-                  <div className="mt-4 max-h-[820px] space-y-4 overflow-y-auto pr-1">
+                  <div className="mt-3 max-h-[680px] space-y-3 overflow-y-auto pr-1">
                     {!chapters.length ? (
-                      <div className="rounded-2xl border border-dashed border-[#111111]/20 bg-white px-4 py-6 text-center text-xs text-[#6B6B63]">
+                      <div className="rounded-xl border border-dashed border-white/15 bg-[#0E0E12] px-3 py-5 text-center text-xs text-white/50">
                         {FALLBACK_EMPTY_CHAPTER_MESSAGE}
                       </div>
                     ) : null}
@@ -1316,11 +1324,11 @@ export default function AdminProductDetailPage() {
                     {chapters.map((chapter) => (
                       <div
                         key={chapter.id}
-                        className="rounded-2xl border border-[#111111]/15 bg-white p-4"
+                        className="rounded-xl border border-white/10 bg-[#0E0E12] p-3"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex min-w-0 flex-1 items-start gap-2">
-                            <GripVertical size={16} className="mt-1 shrink-0 text-[#85857D]" />
+                        <div className="flex items-start justify-between gap-1.5">
+                          <div className="flex min-w-0 flex-1 items-start gap-1.5">
+                            <GripVertical size={14} className="mt-1.5 shrink-0 text-white/35" />
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <input
@@ -1342,20 +1350,20 @@ export default function AdminProductDetailPage() {
                                   }}
                                   autoFocus={autoFocusChapterId === chapter.id}
                                   disabled={savingChapterId === chapter.id}
-                                  className="w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-base font-extrabold text-[#111111] outline-none transition focus:border-[#111111]/30 focus:bg-[#F7F6F2] disabled:opacity-60"
+                                  className="w-full rounded-lg border border-transparent bg-transparent px-1.5 py-0.5 text-sm font-extrabold text-white outline-none transition focus:border-[#D7FF00]/50 focus:bg-white/5 disabled:opacity-60"
                                   placeholder="Masukkan judul chapter"
                                 />
                                 {chapter.isDraft ? (
-                                  <span className="rounded-full border border-[#FDE047] bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-bold uppercase text-[#A16207]">
+                                  <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-300">
                                     Draft
                                   </span>
                                 ) : chapter.isReadyToSync && !chapter.persistedId ? (
-                                  <span className="rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-2 py-0.5 text-[10px] font-bold uppercase text-[#15803D]">
+                                  <span className="rounded-full bg-[#D7FF00]/15 px-2 py-0.5 text-[10px] font-bold uppercase text-[#D7FF00]">
                                     Ready
                                   </span>
                                 ) : null}
                               </div>
-                              <p className="mt-1 px-1 text-[11px] text-[#85857D]">
+                              <p className="mt-0.5 px-1.5 text-[10px] text-white/40">
                                 moduleId: {chapter.persistedId ?? "draft"}
                               </p>
                             </div>
@@ -1363,14 +1371,14 @@ export default function AdminProductDetailPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteChapter(chapter.id)}
-                            className="rounded-lg p-1.5 text-[#85857D] transition hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                            className="rounded-lg p-1 text-white/40 transition hover:bg-red-500/15 hover:text-red-400"
                             aria-label={`Delete ${chapter.title}`}
                           >
-                            <Trash2 size={15} />
+                            <Trash2 size={14} />
                           </button>
                         </div>
 
-                        <div className="mt-3 space-y-2">
+                        <div className="mt-2.5 space-y-1.5">
                           {chapter.pages.map((page) => {
                             const isSelected = page.id === selectedLessonId;
                             return (
@@ -1378,21 +1386,21 @@ export default function AdminProductDetailPage() {
                                 key={page.id}
                                 type="button"
                                 onClick={() => setSelectedLessonId(page.id)}
-                                className={`block w-full rounded-xl border px-3 py-3 text-left transition ${
+                                className={`block w-full rounded-lg border px-2.5 py-2 text-left transition ${
                                   isSelected
-                                    ? "border-[#111111] bg-[#FFF0EB]"
-                                    : "border-[#111111]/12 bg-[#F7F6F2] hover:border-[#111111]/40"
+                                    ? "border-[#D7FF00]/60 bg-[#D7FF00]/10"
+                                    : "border-white/10 bg-white/[0.03] hover:border-white/25"
                                 }`}
                               >
                                 <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0 flex-1 space-y-1">
-                                    <p className="truncate text-sm font-bold text-[#111111]">
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate text-xs font-bold text-white">
                                       {page.title}
                                     </p>
-                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#6B6B63]">
+                                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-white/50">
                                       <span>{getLessonTypeLabel(page.contentType)}</span>
                                       {page.isDraft ? (
-                                        <span className="rounded-full border border-[#FDE047] bg-[#FEF9C3] px-1.5 py-0.5 text-[10px] font-bold text-[#A16207]">
+                                        <span className="rounded-full bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">
                                           Draft
                                         </span>
                                       ) : null}
@@ -1411,10 +1419,10 @@ export default function AdminProductDetailPage() {
                                         handleDeletePage(chapter.id, page.id);
                                       }
                                     }}
-                                    className="rounded-lg p-1 text-[#85857D] transition hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                                    className="rounded-md p-1 text-white/35 transition hover:bg-red-500/15 hover:text-red-400"
                                     aria-label={`Delete ${page.title}`}
                                   >
-                                    <Trash2 size={14} />
+                                    <Trash2 size={13} />
                                   </span>
                                 </div>
                               </button>
@@ -1422,20 +1430,18 @@ export default function AdminProductDetailPage() {
                           })}
                         </div>
 
-                        <div className="mt-3 flex flex-col gap-1 border-t border-[#111111]/8 pt-3">
+                        <div className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2">
                           <button
                             type="button"
                             onClick={() => handleAddPage(chapter.id)}
-                            className="inline-flex w-fit items-center gap-1.5 rounded-full px-1 py-0.5 text-xs font-bold text-[#FF5C28] transition hover:underline"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D7FF00] transition hover:underline"
                           >
-                            <Plus size={14} />
+                            <Plus size={13} />
                             Add Page
                           </button>
-                          <p className="text-[11px] text-[#85857D]">
-                            {savingChapterId === chapter.id
-                              ? "Menyimpan chapter..."
-                              : "Edit judul chapter lalu tekan Enter untuk simpan ke DB."}
-                          </p>
+                          <span className="text-[10px] text-white/35">
+                            {savingChapterId === chapter.id ? "Menyimpan..." : "Enter = simpan"}
+                          </span>
                         </div>
                       </div>
                     ))}
