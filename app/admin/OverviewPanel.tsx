@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
@@ -22,7 +22,7 @@ type OverviewStats = {
   galleryCategories: number;
   totalRevenue: number;
   paidOrders: number;
-  recentProducts: Product[];
+  recentProducts: Array<Pick<Product, "id" | "title" | "thumbnail_url" | "status" | "total_sales"> & { price: number }>;
 };
 
 type Props = {
@@ -36,6 +36,8 @@ export default function OverviewPanel({
 }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const activeRequest = useRef<AbortController | null>(null);
   const [stats, setStats] = useState<OverviewStats>({
     totalProducts: 0,
     activeProducts: 0,
@@ -48,104 +50,44 @@ export default function OverviewPanel({
   });
 
   const loadOverview = async () => {
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
     setLoading(true);
     try {
       const apiBaseUrl =
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
         "http://localhost:4000";
 
-      const [productsRes, usersRes, galleryRes, ordersRes] =
-        await Promise.allSettled([
-          fetch(`${apiBaseUrl}/api/v1/products?page=1&limit=5`, {
-            credentials: "include",
-            cache: "no-store",
-          }),
-          fetch(`${apiBaseUrl}/api/v1/user?page=1&limit=5`, {
-            credentials: "include",
-            cache: "no-store",
-          }),
-          fetch(`${apiBaseUrl}/api/v1/gallery?page=1&limit=5`, {
-            credentials: "include",
-            cache: "no-store",
-          }),
-          fetch(`${apiBaseUrl}/api/v1/orders`, {
-            credentials: "include",
-            cache: "no-store",
-          }),
-        ]);
-
-      let totalProducts = 0;
-      let activeProducts = 0;
-      let recentProducts: Product[] = [];
-
-      if (productsRes.status === "fulfilled" && productsRes.value.ok) {
-        const json = (await productsRes.value.json()) as {
-          data?: Product[];
-          pagination?: { total?: number };
-          meta?: { total?: number };
-        };
-        recentProducts = json.data ?? [];
-        totalProducts =
-          json.pagination?.total ?? json.meta?.total ?? recentProducts.length;
-        activeProducts = recentProducts.filter(
-          (item) => item.status === "active"
-        ).length;
-      }
-
-      let totalUsers = 0;
-      if (usersRes.status === "fulfilled" && usersRes.value.ok) {
-        const json = (await usersRes.value.json()) as {
-          data?: unknown[];
-          pagination?: { total?: number };
-          meta?: { total?: number };
-        };
-        totalUsers =
-          json.pagination?.total ?? json.meta?.total ?? (json.data?.length ?? 0);
-      }
-
-      let totalGallery = 0;
-      let galleryCategories = 0;
-      if (galleryRes.status === "fulfilled" && galleryRes.value.ok) {
-        const json = (await galleryRes.value.json()) as {
-          data?: unknown[];
-          categories?: string[];
-          meta?: { total?: number };
-        };
-        totalGallery = json.meta?.total ?? (json.data?.length ?? 0);
-        galleryCategories = json.categories?.length ?? 0;
-      }
-
-      let totalRevenue = 0;
-      let paidOrders = 0;
-      if (ordersRes.status === "fulfilled" && ordersRes.value.ok) {
-        const json = (await ordersRes.value.json()) as {
-          summary?: { total_revenue?: number; paid_orders?: number };
-        };
-        totalRevenue = json.summary?.total_revenue ?? 0;
-        paidOrders = json.summary?.paid_orders ?? 0;
-      }
-
-      setStats({
-        totalProducts,
-        activeProducts,
-        totalUsers,
-        totalGallery,
-        galleryCategories,
-        totalRevenue,
-        paidOrders,
-        recentProducts,
+      const response = await fetch(`${apiBaseUrl}/api/v1/admin/dashboard`, {
+        credentials: "include", cache: "no-store", signal: controller.signal,
       });
+      const result = (await response.json()) as { ok: boolean; data?: OverviewStats; message?: string };
+      if (!response.ok || !result.ok || !result.data) {
+        throw new Error(result.message ?? "Gagal memuat dashboard.");
+      }
+      if (controller.signal.aborted) return;
+      setStats(result.data);
+      setError(null);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setError(error instanceof Error ? error.message : "Gagal memuat dashboard.");
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   };
 
   useEffect(() => {
     void loadOverview();
+    return () => activeRequest.current?.abort();
   }, []);
 
   return (
     <div className="space-y-6">
+      {error ? <div role="alert" className="rounded-xl border border-red-400 p-4 text-sm">
+        {error} Data belum diperbarui.
+        <button type="button" className="ml-3 underline" onClick={() => void loadOverview()}>Coba lagi</button>
+      </div> : null}
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <article className="relative overflow-hidden rounded-2xl bg-[#19241F] p-5 text-white shadow-[0_12px_28px_rgba(25,36,31,0.16)]">
@@ -159,10 +101,10 @@ export default function OverviewPanel({
             </span>
           </div>
           <p className="relative mt-4 text-3xl font-extrabold tracking-tight">
-            {loading ? "—" : `Rp ${stats.totalRevenue.toLocaleString("id-ID")}`}
+            {loading ? "—" : error ? "Tidak tersedia" : `Rp ${stats.totalRevenue.toLocaleString("id-ID")}`}
           </p>
           <p className="relative mt-2 text-xs text-white/70">
-            {loading ? "Memuat..." : `${stats.paidOrders} transaksi lunas`}
+            {loading ? "Memuat..." : error ? "Gagal memuat data" : `${stats.paidOrders} transaksi lunas`}
           </p>
         </article>
 
@@ -176,10 +118,10 @@ export default function OverviewPanel({
             </span>
           </div>
           <p className="mt-4 text-3xl font-extrabold tracking-tight text-[#19241F]">
-            {loading ? "—" : stats.totalProducts}
+            {loading ? "—" : error ? "Tidak tersedia" : stats.totalProducts}
           </p>
           <p className="mt-2 text-xs text-[#6E7872]">
-            {loading ? "Memuat..." : `${stats.activeProducts} berstatus active`}
+            {loading ? "Memuat..." : error ? "Gagal memuat data" : `${stats.activeProducts} berstatus active`}
           </p>
         </article>
 
@@ -193,7 +135,7 @@ export default function OverviewPanel({
             </span>
           </div>
           <p className="mt-4 text-3xl font-extrabold tracking-tight text-[#19241F]">
-            {loading ? "—" : stats.totalGallery}
+            {loading ? "—" : error ? "Tidak tersedia" : stats.totalGallery}
           </p>
           <p className="mt-2 text-xs text-[#6E7872]">
             {loading
@@ -212,7 +154,7 @@ export default function OverviewPanel({
             </span>
           </div>
           <p className="mt-4 text-3xl font-extrabold tracking-tight text-[#19241F]">
-            {loading ? "—" : stats.totalUsers}
+            {loading ? "—" : error ? "Tidak tersedia" : stats.totalUsers}
           </p>
           <p className="mt-2 text-xs text-[#6E7872]">
             Akun terdaftar (admin & member)

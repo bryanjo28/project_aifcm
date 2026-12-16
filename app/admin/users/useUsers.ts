@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Pagination, UserItem, UsersResponse } from "./types";
 
 type UseUsersOptions = {
   enabled: boolean;
   page: number;
   limit?: number;
+  search?: string;
 };
 
 const getApiBaseUrl = () =>
@@ -34,7 +35,7 @@ const safeNumber = (value: unknown, fallback: number) => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
-export const useUsers = ({ enabled, page, limit = 10 }: UseUsersOptions) => {
+export const useUsers = ({ enabled, page, limit = 10, search = "" }: UseUsersOptions) => {
   const [items, setItems] = useState<UserItem[]>([]);
   const [pagination, setPagination] = useState<Pagination>({
     page,
@@ -43,10 +44,14 @@ export const useUsers = ({ enabled, page, limit = 10 }: UseUsersOptions) => {
     totalPages: 0,
   });
   const [loading, setLoading] = useState(false);
+  const activeRequest = useRef<AbortController | null>(null);
 
   const fetchUsers = useCallback(async () => {
     if (!enabled) return;
 
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
     setLoading(true);
     try {
       const requestInit: RequestInit = {
@@ -54,18 +59,21 @@ export const useUsers = ({ enabled, page, limit = 10 }: UseUsersOptions) => {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
+        signal: controller.signal,
       };
       const apiBase = getApiBaseUrl();
-      // const usersPath = `/api/v1/users?page=${page}&limit=${limit}`;
-      const userPath = `/api/v1/user?page=${page}&limit=${limit}`;
+      const params = new URLSearchParams({ page: String(page), limit: String(limit), search });
+      const userPath = `/api/v1/user?${params}`;
 
-      let res = await fetch(`${apiBase}${userPath}`, requestInit);
+      const res = await fetch(`${apiBase}${userPath}`, requestInit);
 
       const json = (await res.json()) as UsersResponse;
+      if (controller.signal.aborted) return;
+      if (!res.ok || !json.ok) throw new Error(json.message ?? "Gagal memuat user.");
       const data = (json.data ?? {}) as Record<string, unknown>;
 
       const normalizedUsers = normalizeUsers(data.items ?? data.users ?? json.data);
-      const rawPagination = (data.pagination ?? {}) as Record<string, unknown>;
+      const rawPagination = (json.pagination ?? data.pagination ?? {}) as Record<string, unknown>;
 
       const nextPage = safeNumber(rawPagination.page, page);
       const nextLimit = safeNumber(rawPagination.limit, limit);
@@ -82,6 +90,7 @@ export const useUsers = ({ enabled, page, limit = 10 }: UseUsersOptions) => {
         totalPages: nextTotalPages,
       });
     } catch (err) {
+      if (controller.signal.aborted) return;
       console.error(err);
       setItems([]);
       setPagination({
@@ -91,9 +100,9 @@ export const useUsers = ({ enabled, page, limit = 10 }: UseUsersOptions) => {
         totalPages: 0,
       });
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-  }, [enabled, page, limit]);
+  }, [enabled, page, limit, search]);
 
   useEffect(() => {
     if (!enabled) {
@@ -103,6 +112,7 @@ export const useUsers = ({ enabled, page, limit = 10 }: UseUsersOptions) => {
     }
 
     void fetchUsers();
+    return () => activeRequest.current?.abort();
   }, [enabled, fetchUsers]);
 
   return {

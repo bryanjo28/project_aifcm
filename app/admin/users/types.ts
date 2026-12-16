@@ -18,5 +18,6 @@ export interface Pagination {
 export interface UsersResponse {
   ok?: boolean;
   data?: unknown;
+  pagination?: Pagination;
   message?: string;
 }

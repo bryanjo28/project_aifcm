@@ -8,6 +8,7 @@ import type { Category, Product } from "./types";
 type CreateProductPayload = {
   title: string;
   slug: string;
+  thumbnail_url: string | null;
   short_description?: string;
   price: number;
   status?: "draft" | "active" | "inactive";
@@ -46,6 +47,7 @@ export default function ProductFormModal({
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
+  const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [shortDescription, setShortDescription] = useState("");
   const [price, setPrice] = useState<string>("0");
   const [status, setStatus] = useState<ProductStatus>("draft");
@@ -64,6 +66,7 @@ export default function ProductFormModal({
     if (product) {
       setTitle(product.title ?? "");
       setSlug(product.slug ?? "");
+      setThumbnailUrl(product.thumbnail_url ?? "");
       setShortDescription(product.short_description ?? "");
       setPrice(String(product.price ?? "0"));
       setStatus(product.status ?? "draft");
@@ -73,6 +76,7 @@ export default function ProductFormModal({
 
     setTitle("");
     setSlug("");
+    setThumbnailUrl("");
     setShortDescription("");
     setPrice("0");
     setStatus("draft");
@@ -108,6 +112,7 @@ export default function ProductFormModal({
   }, [open]);
 
   const resetForm = () => {
+    setThumbnailUrl("");
     setTitle("");
     setSlug("");
     setShortDescription("");
@@ -199,6 +204,7 @@ export default function ProductFormModal({
     const payload: CreateProductPayload = {
       title: title.trim(),
       slug: finalSlug,
+      thumbnail_url: thumbnailUrl.trim() || null,
       short_description: shortDescription.trim()
         ? shortDescription.trim()
         : undefined,
@@ -346,6 +352,31 @@ export default function ProductFormModal({
                 className="w-full resize-none rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
               />
             </label>
+
+            <div className="grid gap-2">
+              <label className="grid gap-1.5">
+                <span className="text-xs font-bold text-[#52524C]">Thumbnail URL</span>
+                <input
+                  type="url"
+                  value={thumbnailUrl}
+                  onChange={(event) => setThumbnailUrl(event.target.value)}
+                  placeholder="https://example.com/thumbnail.jpg"
+                  aria-describedby="thumbnail-help"
+                  className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
+                />
+              </label>
+              <p id="thumbnail-help" className="text-xs text-[#6B6B63]">
+                Masukkan URL gambar publik. Kosongkan untuk menghapus thumbnail.
+              </p>
+              {/^https?:\/\//i.test(thumbnailUrl.trim()) ? (
+                <img
+                  key={thumbnailUrl.trim()}
+                  src={thumbnailUrl.trim()}
+                  alt="Preview thumbnail produk"
+                  className="aspect-video w-full rounded-xl border border-[#111111]/20 object-contain"
+                />
+              ) : null}
+            </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <label className="grid gap-1.5">

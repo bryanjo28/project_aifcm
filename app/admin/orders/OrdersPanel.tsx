@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Clock, RefreshCw, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
@@ -30,6 +30,11 @@ type OrdersSummary = {
 
 export default function OrdersPanel() {
   const [orders, setOrders] = useState<AdminOrderItem[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const activeRequest = useRef<AbortController | null>(null);
   const [summary, setSummary] = useState<OrdersSummary>({
     total_orders: 0,
     paid_orders: 0,
@@ -40,37 +45,51 @@ export default function OrdersPanel() {
   const [syncingCode, setSyncingCode] = useState<string | null>(null);
 
   const loadOrders = useCallback(async () => {
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
     setLoading(true);
     try {
       const apiBaseUrl =
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
         "http://localhost:4000";
 
-      const res = await fetch(`${apiBaseUrl}/api/v1/orders`, {
+      const res = await fetch(`${apiBaseUrl}/api/v1/orders?page=${page}&limit=25`, {
         credentials: "include",
         cache: "no-store",
+        signal: controller.signal,
       });
 
       const json = (await res.json()) as {
         ok: boolean;
         data?: AdminOrderItem[];
         summary?: OrdersSummary;
+        pagination?: { total: number; totalPages: number };
       };
 
+      if (controller.signal.aborted) return;
       if (res.ok && json.ok) {
         setOrders(json.data ?? []);
         if (json.summary) setSummary(json.summary);
+        setTotalPages(json.pagination?.totalPages ?? 0);
+        setTotal(json.pagination?.total ?? 0);
+        setError(null);
+      } else {
+        throw new Error("Gagal memuat daftar order.");
       }
     } catch (error) {
+      if (controller.signal.aborted) return;
       console.error(error);
+      setError("Gagal memuat daftar order. Coba refresh kembali.");
       toast.error("Gagal memuat daftar order.");
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-  }, []);
+  }, [page]);
 
   useEffect(() => {
     void loadOrders();
+    return () => activeRequest.current?.abort();
   }, [loadOrders]);
 
   const handleMarkPaid = async (orderCode: string) => {
@@ -165,7 +184,7 @@ export default function OrdersPanel() {
         </button>
       </div>
 
-      {loading ? (
+      {error ? <p role="alert" className="rounded-xl border border-red-400 p-4 text-sm">{error}</p> : loading ? (
         <div className="space-y-2.5">
           {[1, 2, 3].map((n) => (
             <div key={n} className="h-14 animate-pulse rounded-xl bg-[#F6F7F5]" />
@@ -251,6 +270,13 @@ export default function OrdersPanel() {
           </table>
         </div>
       )}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <span>{total} transaksi · Halaman {page} dari {Math.max(1, totalPages)}</span>
+        <div className="flex gap-2">
+          <button type="button" disabled={loading || page <= 1} onClick={() => setPage((current) => current - 1)} className="rounded-xl border px-3 py-2 disabled:opacity-40">Sebelumnya</button>
+          <button type="button" disabled={loading || !!error || page >= totalPages} onClick={() => setPage((current) => current + 1)} className="rounded-xl border px-3 py-2 disabled:opacity-40">Berikutnya</button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -27,6 +27,7 @@ type ProductDetailResponse = {
 type Course = {
   id: number;
   title: string;
+  modules?: unknown[];
   slug?: string | null;
   description?: string | null;
   status?: string | null;
@@ -38,18 +39,6 @@ type Course = {
 type CourseDetailResponse = {
   ok: boolean;
   data?: Course;
-  message?: string;
-};
-
-type CourseModulesResponse = {
-  ok: boolean;
-  data?: unknown;
-  message?: string;
-};
-
-type CourseLessonsResponse = {
-  ok: boolean;
-  data?: unknown;
   message?: string;
 };
 
@@ -433,60 +422,16 @@ export default function AdminProductDetailPage() {
 
         setCourse(courseResult.data);
 
-        const modulesResponse = await fetch(
-          `${apiBaseUrl}/api/v1/courses/${productCourseId}/modules`,
-          {
-            method: "GET",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            cache: "no-store",
-          },
-        );
-
-        const modulesResult = (await modulesResponse.json()) as CourseModulesResponse;
-        if (!modulesResponse.ok) {
-          throw new Error(modulesResult.message ?? "Gagal memuat daftar chapter.");
-        }
-
-        const normalizedModules = extractModules(modulesResult.data).map(normalizeChapter);
-        const chaptersWithLessons = await Promise.all(
-          normalizedModules.map(async (chapter) => {
-            if (!chapter.persistedId) {
-              return chapter;
-            }
-
-            try {
-              const lessonsResponse = await fetch(
-                `${apiBaseUrl}/api/v1/courses/${productCourseId}/modules/${chapter.persistedId}/lessons`,
-                {
-                  method: "GET",
-                  credentials: "include",
-                  headers: { "Content-Type": "application/json" },
-                  cache: "no-store",
-                },
-              );
-
-              const lessonsResult = (await lessonsResponse.json()) as CourseLessonsResponse;
-              if (!lessonsResponse.ok) {
-                throw new Error(lessonsResult.message ?? `Gagal memuat lesson untuk ${chapter.title}.`);
-              }
-
-              return {
-                ...chapter,
-                pages: extractLessons(lessonsResult.data).map((lesson, lessonIndex) =>
-                  normalizePage(lesson, chapter.id, chapter.persistedId ?? null, lessonIndex),
-                ),
-              };
-            } catch (error) {
-              toast.error(
-                error instanceof Error
-                  ? error.message
-                  : `Gagal memuat lesson untuk ${chapter.title}.`,
-              );
-              return chapter;
-            }
-          }),
-        );
+        const chaptersWithLessons = extractModules(courseResult.data.modules).map((value, index) => {
+          const chapter = normalizeChapter(value, index);
+          const record = getRecord(value);
+          return {
+            ...chapter,
+            pages: extractLessons(record?.lessons).map((lesson, lessonIndex) =>
+              normalizePage(lesson, chapter.id, chapter.persistedId ?? null, lessonIndex),
+            ),
+          };
+        });
 
         const draftKey = getDraftStorageKey(productResult.data.id);
         const storedDraftRaw = typeof window !== "undefined" ? window.localStorage.getItem(draftKey) : null;

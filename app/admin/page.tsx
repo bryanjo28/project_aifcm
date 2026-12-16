@@ -40,6 +40,11 @@ function AdminPageContent() {
   const [productPage, setProductPage] = useState(1);
   const [userPage, setUserPage] = useState(1);
   const [searchText, setSearchText] = useState("");
+  const [userSearch, setUserSearch] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => { setUserSearch(searchText.trim()); setUserPage(1); }, 300);
+    return () => clearTimeout(timer);
+  }, [searchText]);
   const [openCreate, setOpenCreate] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [openGalleryModal, setOpenGalleryModal] = useState(false);
@@ -135,6 +140,7 @@ function AdminPageContent() {
     page: userPage,
     limit: 10,
     enabled: shouldFetchUsers,
+    search: userSearch,
   });
 
   const filteredProducts = useMemo(() => {
@@ -146,14 +152,7 @@ function AdminPageContent() {
     );
   }, [products, searchText]);
 
-  const filteredUsers = useMemo(() => {
-    const q = searchText.trim().toLowerCase();
-    if (!q) return users;
-    return users.filter(
-      (u) =>
-        u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
-    );
-  }, [users, searchText]);
+  const filteredUsers = users;
 
   const handleDeleteProduct = useCallback(
     async (product: Product) => {

@@ -567,6 +567,22 @@ body {
   background-color: rgba(255, 255, 255, 0.03) !important;
 }
 
+/* Keep editable fields readable even when dark theme utility overrides apply. */
+.dashboard-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+.dashboard-shell textarea,
+.dashboard-shell select {
+  color-scheme: light;
+  color: #111111 !important;
+  background-color: #f7f6f2 !important;
+  caret-color: #111111;
+}
+
+.dashboard-shell input::placeholder,
+.dashboard-shell textarea::placeholder {
+  color: #65655f !important;
+  opacity: 1;
+}
+
 @media (min-width: 1024px) {
   .dashboard-shell > .dashboard-frame { grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); transition: grid-template-columns .28s cubic-bezier(.2,.7,.2,1); }
   .dashboard-shell > .dashboard-frame:has(> .dashboard-sidebar[data-collapsed="true"]) { grid-template-columns: 84px minmax(0, 1fr); }
