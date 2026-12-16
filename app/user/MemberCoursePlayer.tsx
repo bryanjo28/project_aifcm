@@ -99,6 +99,7 @@ export default function MemberCoursePlayer({
   const [catalogProducts, setCatalogProducts] = useState<PublicProductItem[]>([]);
   const [myOrders, setMyOrders] = useState<UserOrderItem[]>([]);
   const [checkingOutId, setCheckingOutId] = useState<number | null>(null);
+  const [confirmProduct, setConfirmProduct] = useState<PublicProductItem | null>(null);
   const [syncingOrderCode, setSyncingOrderCode] = useState<string | null>(null);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [courseDetail, setCourseDetail] = useState<PublicCourseDetail | null>(
@@ -832,7 +833,7 @@ export default function MemberCoursePlayer({
                     <button
                       type="button"
                       disabled={checkingOutId !== null}
-                      onClick={() => void handleCheckout(prod)}
+                      onClick={() => setConfirmProduct(prod)}
                       className="dashboard-primary-action disabled:cursor-wait disabled:opacity-60"
                     >
                       <CreditCard size={14} />
@@ -914,6 +915,78 @@ export default function MemberCoursePlayer({
             ))}
           </div>
         </section>
+      ) : null}
+
+      {/* Modal Konfirmasi Pembayaran */}
+      {confirmProduct ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#14141A] p-6 text-white shadow-2xl">
+            <span className="inline-flex rounded-full bg-[#D7FF00]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#D7FF00]">
+              Konfirmasi Pembayaran
+            </span>
+            <h3 className="mt-3 text-xl font-extrabold text-white">
+              {confirmProduct.title}
+            </h3>
+            <p className="mt-1 text-xs text-white/60">
+              Periksa detail pesanan sebelum melanjutkan ke halaman QRIS.
+            </p>
+
+            <div className="mt-4 space-y-2.5 rounded-2xl border border-white/10 bg-[#0E0E13] p-4 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-white/55">Tipe Akses</span>
+                <span className="font-bold text-[#E7D9FF]">
+                  {confirmProduct.access_scope === "gallery_pass"
+                    ? `Gallery Pass (${confirmProduct.duration_days ?? 30} Hari)`
+                    : "Kelas Video + Galeri Selamanya"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-white/55">Metode Bayar</span>
+                <span className="font-bold text-white">QRIS Otomatis</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-white/55">Invoice Email</span>
+                <span className="font-semibold text-white/80">Otomatis setelah lunas</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+                <span className="font-bold text-white/75">Total Bayar</span>
+                <span className="text-base font-black text-[#D7FF00]">
+                  Rp{Number(confirmProduct.price).toLocaleString("id-ID")}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={checkingOutId !== null}
+                onClick={() => setConfirmProduct(null)}
+                className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white/80 transition hover:bg-white/10 disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={checkingOutId !== null}
+                onClick={() => {
+                  const target = confirmProduct;
+                  setConfirmProduct(null);
+                  void handleCheckout(target);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#D7FF00] px-5 py-2 text-xs font-extrabold text-[#101010] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+              >
+                <CreditCard size={14} />
+                {checkingOutId === confirmProduct.id
+                  ? "Memproses..."
+                  : "Lanjut Bayar QRIS →"}
+              </button>
+            </div>
+          </div>
+        </div>
       ) : null}
     </div>
   );
