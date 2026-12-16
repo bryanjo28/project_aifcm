@@ -997,7 +997,7 @@ export default function AdminProductDetailPage() {
         />
 
         <section className="min-w-0 p-4 sm:p-5 lg:p-6">
-          <div className="rounded-3xl border border-[#111111]/15 bg-white text-[#111111]">
+          <div className="mx-auto max-w-[1160px] rounded-3xl border border-white/10 bg-[#111115] text-white">
             <div className="border-b border-[#111111]/12 px-5 py-5 md:px-8 md:py-6">
               <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                 <div className="space-y-3">
