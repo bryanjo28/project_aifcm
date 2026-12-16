@@ -145,8 +145,11 @@ export default function AdminMainLayout({
             {!hideTopToolbar ? (
               <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 {onSearchChange ? (
-                  <label className="flex w-full max-w-md items-center gap-2.5 rounded-xl border border-white/12 bg-[#16161D] px-4 py-1 focus-within:border-[#D7FF00]">
-                    <Search size={16} className="shrink-0 text-[#71717A]" />
+                  <div className="relative w-full max-w-md">
+                    <Search
+                      size={16}
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71717A]"
+                    />
                     <input
                       type="text"
                       data-dashboard-search
@@ -154,9 +157,9 @@ export default function AdminMainLayout({
                       value={searchValue ?? ""}
                       onChange={(e) => onSearchChange(e.target.value)}
                       placeholder={searchPlaceholder}
-                      className="w-full bg-[#16161D] text-sm text-[#F5F5F5] outline-none placeholder:text-[#A1A1AA] [color-scheme:dark]"
+                      className="w-full rounded-xl border border-white/12 bg-[#0E0E13] py-2.5 pl-10 pr-4 text-sm text-[#F5F5F5] outline-none transition placeholder:text-[#71717A] focus:border-[#D7FF00]"
                     />
-                  </label>
+                  </div>
                 ) : (
                   <div />
                 )}
