@@ -575,15 +575,30 @@ body {
 }
 .dashboard-shell input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
 .dashboard-shell select,
-.dashboard-shell textarea {
+.dashboard-shell textarea,
+[role="dialog"] input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
+[role="dialog"] select,
+[role="dialog"] textarea {
   background-color: #0e0e13 !important;
   color: #f5f5f5 !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
 .dashboard-shell input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent):focus,
 .dashboard-shell select:focus,
-.dashboard-shell textarea:focus {
+.dashboard-shell textarea:focus,
+[role="dialog"] input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent):focus,
+[role="dialog"] select:focus,
+[role="dialog"] textarea:focus {
   border-color: #d7ff00 !important;
+}
+.dashboard-shell input[type="checkbox"],
+[role="dialog"] input[type="checkbox"] {
+  accent-color: #d7ff00;
+}
+.dashboard-shell select option,
+[role="dialog"] select option {
+  background-color: #16161d;
+  color: #f5f5f5;
 }
 .dashboard-shell .bg-\[\#FF5C28\],
 .dashboard-shell .bg-\[\#FF6935\] {
