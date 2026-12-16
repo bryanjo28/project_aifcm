@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
 import type { Category, Product } from "./types";
@@ -56,6 +57,7 @@ export default function ProductFormModal({
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [creatingCategory, setCreatingCategory] = useState(false);
+  const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
   const isEditMode = Boolean(product);
 
   const generatedSlug = useMemo(() => slugify(title), [title]);
@@ -170,6 +172,46 @@ export default function ProductFormModal({
       toast.error("Terjadi error saat membuat kategori.");
     } finally {
       setCreatingCategory(false);
+    }
+  };
+
+  const handleUploadThumbnail = async (file: File) => {
+    setUploadingThumbnail(true);
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch(`${apiBaseUrl}/api/v1/gallery/upload`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "x-csrf-token": getCsrfToken(),
+        },
+        body: formData,
+      });
+
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        data?: { preview_url?: string };
+      };
+
+      if (!res.ok || !json.ok || !json.data?.preview_url) {
+        toast.error(json?.message ?? "Gagal upload thumbnail.");
+        return;
+      }
+
+      setThumbnailUrl(json.data.preview_url);
+      toast.success("Thumbnail berhasil di-upload ke CDN!");
+    } catch (error) {
+      console.error(error);
+      toast.error("Terjadi error saat upload thumbnail.");
+    } finally {
+      setUploadingThumbnail(false);
     }
   };
 
@@ -354,19 +396,34 @@ export default function ProductFormModal({
             </label>
 
             <div className="grid gap-2">
-              <label className="grid gap-1.5">
-                <span className="text-xs font-bold text-[#52524C]">Thumbnail URL</span>
-                <input
-                  type="url"
-                  value={thumbnailUrl}
-                  onChange={(event) => setThumbnailUrl(event.target.value)}
-                  placeholder="https://example.com/thumbnail.jpg"
-                  aria-describedby="thumbnail-help"
-                  className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
-                />
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#52524C]">Thumbnail Produk</span>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#D7FF00]/40 bg-[#D7FF00]/12 px-3 py-1.5 text-xs font-extrabold text-[#D7FF00] transition hover:bg-[#D7FF00]/20">
+                  <Upload size={13} />
+                  <span>{uploadingThumbnail ? "Mengupload..." : "Upload Gambar"}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    disabled={uploadingThumbnail}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void handleUploadThumbnail(file);
+                      event.target.value = "";
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+              <input
+                type="url"
+                value={thumbnailUrl}
+                onChange={(event) => setThumbnailUrl(event.target.value)}
+                placeholder="Atau tempel URL gambar publik (otomatis terisi setelah upload)"
+                aria-describedby="thumbnail-help"
+                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#85857D] focus:border-[#111111] focus:bg-white"
+              />
               <p id="thumbnail-help" className="text-xs text-[#6B6B63]">
-                Masukkan URL gambar publik. Kosongkan untuk menghapus thumbnail.
+                Klik &quot;Upload Gambar&quot; (PNG/JPG/WebP) agar otomatis tersimpan ke CDN Backblaze, atau tempel URL manual.
               </p>
               {/^https?:\/\//i.test(thumbnailUrl.trim()) ? (
                 <img
