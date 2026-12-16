@@ -662,7 +662,7 @@ export default function MemberCoursePlayer({
       {view === "catalog" && loadingCourses ? (
         <p role="status" className="text-sm text-[#6B6B63]">Memuat katalog kelas...</p>
       ) : null}
-      {view === "catalog" ? null : loadingCourses ? (
+      {view !== "courses" ? null : loadingCourses ? (
         <p className="text-sm font-medium text-[#6B6B63]">
           Memuat daftar kelas...
         </p>
