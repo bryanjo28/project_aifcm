@@ -796,65 +796,215 @@ export default function MemberCoursePlayer({
             ) ? (
             <p className="rounded-2xl border border-dashed border-[#111111]/20 bg-white p-6 text-sm text-[#6B6B63]">{courses.length ? "Semua kelas & Galeri Prompt yang tersedia sudah kamu miliki." : "Belum ada kelas yang dijual. Silakan cek kembali nanti."}</p>
           ) : null}
-          <div className="dashboard-card-grid grid gap-4">
-            {catalogProducts
-              .filter((prod) =>
-                prod.access_scope === "gallery_pass"
-                  ? courses.length === 0
-                  : !courses.some((owned) => owned.id === prod.course_id)
-              )
-              .map((prod) => {
-                const isGalleryPass = prod.access_scope === "gallery_pass";
-                return (
-                <article
-                  key={prod.id}
-                  className="catalog-card"
-                >
-                  <div className="catalog-card-cover">
-                    {prod.thumbnail_url ? <img src={prod.thumbnail_url} alt="" loading="lazy" /> : <Box size={48} strokeWidth={1.25} aria-hidden="true" />}
-                  </div>
-                  <div className="catalog-card-body">
-                  <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.13em] text-[#8B977E]">
-                    {isGalleryPass
-                      ? `Gallery Pass • ${prod.duration_days ?? 30} Hari • Semua Prompt`
-                      : "Kelas online • Akses Selamanya"}
-                  </p>
-                  <h3 className="text-base font-extrabold text-[#111111]">
-                    {prod.title}
-                  </h3>
-                  {prod.short_description ? (
-                    <p className="mt-1.5 line-clamp-2 text-xs text-[#6B6B63]">
-                      {prod.short_description}
-                    </p>
-                  ) : null}
-                  <p className="mt-4 text-2xl font-black text-[#111111]">
-                    Rp {Number(prod.price).toLocaleString("id-ID")}
-                    {isGalleryPass && prod.duration_days ? (
-                      <span className="ml-1.5 text-xs font-semibold text-[#A1A1AA]">
-                        / {prod.duration_days} hari
+          {(() => {
+            const availableCourses = catalogProducts.filter(
+              (prod) =>
+                prod.access_scope !== "gallery_pass" &&
+                !courses.some((owned) => owned.id === prod.course_id)
+            );
+            const availablePasses =
+              courses.length === 0
+                ? catalogProducts.filter(
+                    (prod) => prod.access_scope === "gallery_pass"
+                  )
+                : [];
+
+            return (
+              <div className="space-y-8">
+                {/* Section 1: Kelas Video & Skill Pack */}
+                {availableCourses.length > 0 ? (
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#D7FF00]">
+                          01 • Kelas Video &amp; Skill Pack
+                        </p>
+                        <h3 className="text-base font-extrabold text-white">
+                          Akses Materi Lengkap Selamanya
+                        </h3>
+                      </div>
+                      <span className="rounded-full border border-[#D7FF00]/30 bg-[#D7FF00]/10 px-3 py-1 text-[11px] font-bold text-[#D7FF00]">
+                        Termasuk Galeri Prompt Gratis
                       </span>
-                    ) : null}
-                  </p>
-                  <div className="mt-auto pt-4">
-                    <button
-                      type="button"
-                      disabled={checkingOutId !== null}
-                      onClick={() => setConfirmProduct(prod)}
-                      className="dashboard-primary-action disabled:cursor-wait disabled:opacity-60"
-                    >
-                      <CreditCard size={14} />
-                      {checkingOutId === prod.id
-                        ? "Membuat Pembayaran..."
-                        : isGalleryPass
-                          ? "Aktifkan Gallery Pass"
-                          : "Beli Kelas"}
-                    </button>
+                    </div>
+
+                    <div className="dashboard-card-grid grid gap-4">
+                      {availableCourses.map((prod) => (
+                        <article
+                          key={prod.id}
+                          className="catalog-card overflow-hidden"
+                        >
+                          <div className="flex h-48 w-full items-center justify-center overflow-hidden bg-[#0B0B0F] p-3">
+                            {prod.thumbnail_url ? (
+                              <img
+                                src={prod.thumbnail_url}
+                                alt={prod.title}
+                                loading="lazy"
+                                className="h-full w-full object-contain"
+                              />
+                            ) : (
+                              <Box
+                                size={48}
+                                strokeWidth={1.25}
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                          <div className="catalog-card-body">
+                            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-[#D7FF00]">
+                              Kelas Online • Akses Selamanya
+                            </p>
+                            <h4 className="text-base font-extrabold text-white">
+                              {prod.title}
+                            </h4>
+                            {prod.short_description ? (
+                              <p className="mt-1 line-clamp-2 text-xs text-white/60">
+                                {prod.short_description}
+                              </p>
+                            ) : null}
+
+                            <ul className="mt-3 space-y-1.5 border-t border-white/10 pt-3 text-[11px] text-white/75">
+                              <li className="flex items-start gap-2">
+                                <span className="font-bold text-[#D7FF00]">✓</span>
+                                <span>Video materi step-by-step &amp; panduan PDF</span>
+                              </li>
+                              <li className="flex items-start gap-2">
+                                <span className="font-bold text-[#D7FF00]">✓</span>
+                                <span>Bonus akses penuh Galeri Prompt selamanya</span>
+                              </li>
+                              <li className="flex items-start gap-2">
+                                <span className="font-bold text-[#D7FF00]">✓</span>
+                                <span>Sekali bayar, akses aktif instan via QRIS</span>
+                              </li>
+                            </ul>
+
+                            <p className="mt-4 text-2xl font-black text-white">
+                              Rp {Number(prod.price).toLocaleString("id-ID")}
+                            </p>
+                            <div className="mt-auto pt-4">
+                              <button
+                                type="button"
+                                disabled={checkingOutId !== null}
+                                onClick={() => setConfirmProduct(prod)}
+                                className="dashboard-primary-action disabled:cursor-wait disabled:opacity-60"
+                              >
+                                <CreditCard size={14} />
+                                {checkingOutId === prod.id
+                                  ? "Membuat Pembayaran..."
+                                  : "Beli Kelas"}
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
                   </div>
+                ) : null}
+
+                {/* Section 2: Langganan Khusus Galeri Prompt (Gallery Pass) */}
+                {availablePasses.length > 0 ? (
+                  <div className="space-y-3 border-t border-white/10 pt-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#E7D9FF]">
+                          02 • Khusus Prompt &amp; Style Library
+                        </p>
+                        <h3 className="text-base font-extrabold text-white">
+                          Langganan Galeri Prompt (Tanpa Kelas Video)
+                        </h3>
+                      </div>
+                      <span className="rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-3 py-1 text-[11px] font-bold text-[#E7D9FF]">
+                        Cocok untuk langsung pakai prompt
+                      </span>
+                    </div>
+
+                    <div className="grid gap-4">
+                      {availablePasses.map((prod) => (
+                        <article
+                          key={prod.id}
+                          className="grid gap-5 rounded-3xl border border-[#9B5CFF]/35 bg-gradient-to-br from-[#181424] via-[#13131A] to-[#111418] p-5 md:grid-cols-[200px_minmax(0,1fr)_220px] md:items-center"
+                        >
+                          <div className="flex h-40 w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#0B0B0F] p-2.5">
+                            {prod.thumbnail_url ? (
+                              <img
+                                src={prod.thumbnail_url}
+                                alt={prod.title}
+                                loading="lazy"
+                                className="h-full w-full object-contain"
+                              />
+                            ) : (
+                              <Box
+                                size={44}
+                                strokeWidth={1.25}
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+
+                          <div className="min-w-0">
+                            <span className="inline-flex rounded-full bg-[#9B5CFF]/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#E7D9FF]">
+                              Gallery Pass • {prod.duration_days ?? 30} Hari
+                            </span>
+                            <h4 className="mt-2 text-lg font-extrabold text-white">
+                              {prod.title}
+                            </h4>
+                            {prod.short_description ? (
+                              <p className="mt-1 text-xs leading-relaxed text-white/65">
+                                {prod.short_description}
+                              </p>
+                            ) : null}
+                            <ul className="mt-3 grid gap-1.5 text-[11px] text-white/80 sm:grid-cols-2">
+                              <li className="flex items-start gap-1.5">
+                                <span className="font-bold text-[#D7FF00]">✓</span>
+                                <span>Buka 100% koleksi prompt siap salin</span>
+                              </li>
+                              <li className="flex items-start gap-1.5">
+                                <span className="font-bold text-[#D7FF00]">✓</span>
+                                <span>Update gaya &amp; prompt baru tiap minggu</span>
+                              </li>
+                              <li className="flex items-start gap-1.5">
+                                <span className="font-bold text-[#D7FF00]">✓</span>
+                                <span>Aktif {prod.duration_days ?? 30} hari (bisa diperpanjang)</span>
+                              </li>
+                              <li className="flex items-start gap-1.5">
+                                <span className="font-bold text-[#D7FF00]">✓</span>
+                                <span>Invoice resmi otomatis masuk email</span>
+                              </li>
+                            </ul>
+                          </div>
+
+                          <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-4 md:items-end md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                            <div className="md:text-right">
+                              <p className="text-[11px] font-semibold text-white/50">
+                                Biaya Langganan
+                              </p>
+                              <p className="text-2xl font-black text-white">
+                                Rp {Number(prod.price).toLocaleString("id-ID")}
+                              </p>
+                              <p className="text-[11px] font-semibold text-[#E7D9FF]">
+                                / {prod.duration_days ?? 30} hari
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={checkingOutId !== null}
+                              onClick={() => setConfirmProduct(prod)}
+                              className="dashboard-primary-action w-full disabled:cursor-wait disabled:opacity-60"
+                            >
+                              <CreditCard size={14} />
+                              {checkingOutId === prod.id
+                                ? "Membuat Pembayaran..."
+                                : "Aktifkan Gallery Pass"}
+                            </button>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
                   </div>
-                </article>
-                );
-              })}
-          </div>
+                ) : null}
+              </div>
+            );
+          })()}
         </section>
       ) : null}
 
