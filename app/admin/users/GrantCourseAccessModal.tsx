@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { KeyRound } from "lucide-react";
+import { KeyRound, ShieldOff, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
 import type { UserItem } from "./types";
@@ -23,7 +23,12 @@ export default function GrantCourseAccessModal({ open, user, onClose }: Props) {
   const [courses, setCourses] = useState<CourseOption[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(false);
   const [selectedCourseId, setSelectedCourseId] = useState<number | "">("");
+  const [galleryDays, setGalleryDays] = useState("30");
   const [submitting, setSubmitting] = useState(false);
+
+  const apiBaseUrl =
+    process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+    "http://localhost:4000";
 
   useEffect(() => {
     if (!open) return;
@@ -31,10 +36,6 @@ export default function GrantCourseAccessModal({ open, user, onClose }: Props) {
     const loadCourses = async () => {
       setLoadingCourses(true);
       try {
-        const apiBaseUrl =
-          process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
-          "http://localhost:4000";
-
         const res = await fetch(`${apiBaseUrl}/api/v1/courses?page=1&limit=100`, {
           credentials: "include",
           cache: "no-store",
@@ -50,11 +51,7 @@ export default function GrantCourseAccessModal({ open, user, onClose }: Props) {
           : (json.data?.items ?? []);
 
         setCourses(list);
-        if (list.length > 0) {
-          setSelectedCourseId(list[0].id);
-        } else {
-          setSelectedCourseId("");
-        }
+        setSelectedCourseId(list.length > 0 ? list[0].id : "");
       } catch (error) {
         console.error(error);
         toast.error("Gagal memuat daftar course.");
@@ -65,18 +62,14 @@ export default function GrantCourseAccessModal({ open, user, onClose }: Props) {
     };
 
     void loadCourses();
-  }, [open]);
+  }, [apiBaseUrl, open]);
 
-  const handleGrant = async (e: React.FormEvent) => {
+  const handleGrantCourse = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !selectedCourseId || submitting) return;
 
     setSubmitting(true);
     try {
-      const apiBaseUrl =
-        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
-        "http://localhost:4000";
-
       const res = await fetch(
         `${apiBaseUrl}/api/v1/courses/${selectedCourseId}/access`,
         {
@@ -86,9 +79,7 @@ export default function GrantCourseAccessModal({ open, user, onClose }: Props) {
             "Content-Type": "application/json",
             "x-csrf-token": getCsrfToken(),
           },
-          body: JSON.stringify({
-            user_id: Number(user.id),
-          }),
+          body: JSON.stringify({ user_id: Number(user.id) }),
         }
       );
 
@@ -110,6 +101,102 @@ export default function GrantCourseAccessModal({ open, user, onClose }: Props) {
     }
   };
 
+  const handleRevokeCourse = async () => {
+    if (!user || !selectedCourseId || submitting) return;
+
+    setSubmitting(true);
+    try {
+      const res = await fetch(
+        `${apiBaseUrl}/api/v1/courses/${selectedCourseId}/access/${user.id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+          headers: {
+            "x-csrf-token": getCsrfToken(),
+          },
+        }
+      );
+
+      const json = (await res.json()) as { ok: boolean; message?: string };
+      if (!res.ok || !json.ok) {
+        toast.error(json?.message ?? "Gagal mencabut akses course.");
+        return;
+      }
+
+      toast.success(json.message ?? "Akses course berhasil dicabut.");
+      onClose();
+    } catch (error) {
+      console.error(error);
+      toast.error("Terjadi error saat mencabut akses course.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGrantGalleryPass = async () => {
+    if (!user || submitting) return;
+    const days = Math.max(1, Number(galleryDays) || 30);
+
+    setSubmitting(true);
+    try {
+      const res = await fetch(`${apiBaseUrl}/api/v1/courses/subscriptions/gallery`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": getCsrfToken(),
+        },
+        body: JSON.stringify({ user_id: Number(user.id), days }),
+      });
+
+      const json = (await res.json()) as { ok: boolean; message?: string };
+      if (!res.ok || !json.ok) {
+        toast.error(json?.message ?? "Gagal memberikan Gallery Pass.");
+        return;
+      }
+
+      toast.success(json.message ?? `Gallery Pass (+${days} hari) aktif!`);
+      onClose();
+    } catch (error) {
+      console.error(error);
+      toast.error("Terjadi error saat memberikan Gallery Pass.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRevokeGalleryPass = async () => {
+    if (!user || submitting) return;
+
+    setSubmitting(true);
+    try {
+      const res = await fetch(
+        `${apiBaseUrl}/api/v1/courses/subscriptions/gallery/${user.id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+          headers: {
+            "x-csrf-token": getCsrfToken(),
+          },
+        }
+      );
+
+      const json = (await res.json()) as { ok: boolean; message?: string };
+      if (!res.ok || !json.ok) {
+        toast.error(json?.message ?? "Gagal mencabut Gallery Pass.");
+        return;
+      }
+
+      toast.success(json.message ?? "Gallery Pass berhasil dicabut.");
+      onClose();
+    } catch (error) {
+      console.error(error);
+      toast.error("Terjadi error saat mencabut Gallery Pass.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   if (!open || !user) return null;
 
   return (
@@ -121,21 +208,21 @@ export default function GrantCourseAccessModal({ open, user, onClose }: Props) {
       <button
         type="button"
         aria-label="Close modal"
-        className="absolute inset-0 bg-[#111111]/55 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-black/70 backdrop-blur-xs"
         onClick={() => !submitting && onClose()}
       />
 
-      <div className="relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-w-md rounded-3xl border-2 border-[#111111] bg-white text-[#111111] shadow-[6px_6px_0px_#111111]">
-        <div className="flex items-start justify-between border-b border-[#111111]/12 p-5">
+      <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-white/15 bg-[#16161D] text-[#F5F5F5] shadow-[0_24px_70px_rgba(0,0,0,0.75)]">
+        <div className="flex items-start justify-between border-b border-white/10 p-5">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#FF5C28]">
-              COURSE ACCESS
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#D7FF00]">
+              KELOLA AKSES MEMBER
             </p>
-            <h3 className="mt-1 text-lg font-extrabold text-[#111111]">
-              Beri Akses Course
+            <h3 className="mt-1 text-lg font-extrabold text-[#F5F5F5]">
+              Course &amp; Gallery Pass
             </h3>
-            <p className="mt-1 text-xs text-[#6B6B63]">
-              Member: <span className="font-bold text-[#111111]">{user.name}</span>{" "}
+            <p className="mt-1 text-xs text-[#A1A1AA]">
+              Member: <span className="font-bold text-[#F5F5F5]">{user.name}</span>{" "}
               ({user.email})
             </p>
           </div>
@@ -144,64 +231,98 @@ export default function GrantCourseAccessModal({ open, user, onClose }: Props) {
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-full border border-[#111111]/15 px-3 py-1 text-xs font-bold text-[#111111] hover:border-[#111111]"
+            className="rounded-full border border-white/15 px-3 py-1 text-xs font-bold text-[#D4D4D8] hover:border-[#D7FF00] hover:text-[#D7FF00]"
           >
-            Close
+            Tutup
           </button>
         </div>
 
-        <form onSubmit={handleGrant} className="space-y-4 p-5">
+        {/* Section 1: Course Access (Grant / Revoke) */}
+        <form onSubmit={handleGrantCourse} className="space-y-4 border-b border-white/10 p-5">
           <label className="grid gap-1.5">
-            <span className="text-xs font-bold text-[#52524C]">
-              Pilih Course yang Dibuka
+            <span className="text-xs font-bold text-[#D4D4D8]">
+              1. Akses Kelas Video (Selamanya + Galeri Prompt)
             </span>
             {loadingCourses ? (
-              <p className="text-xs text-[#6B6B63]">Memuat daftar course...</p>
+              <p className="text-xs text-[#A1A1AA]">Memuat daftar course...</p>
             ) : courses.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[#111111]/20 bg-[#F7F6F2] p-3 text-xs text-[#6B6B63]">
-                Belum ada course tersedia. Hubungkan produk ke course dulu di tab Products.
-              </p>
+              <p className="text-xs text-[#A1A1AA]">Belum ada course.</p>
             ) : (
               <select
                 value={selectedCourseId}
-                onChange={(e) =>
-                  setSelectedCourseId(e.target.value ? Number(e.target.value) : "")
-                }
-                className="w-full rounded-xl border border-[#111111]/20 bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-semibold text-[#111111] outline-none focus:border-[#111111] focus:bg-white"
+                onChange={(e) => setSelectedCourseId(Number(e.target.value))}
+                className="w-full rounded-xl border border-white/12 bg-[#0E0E13] px-3.5 py-2.5 text-sm text-[#F5F5F5] outline-none focus:border-[#D7FF00]"
               >
                 {courses.map((course) => (
                   <option key={course.id} value={course.id}>
-                    #{course.id} — {course.title}
-                    {course.is_published ? "" : " (Draft)"}
+                    {course.title} {course.is_published ? "" : "(Draft)"}
                   </option>
                 ))}
               </select>
             )}
           </label>
 
-          <p className="rounded-xl bg-[#F7F6F2] p-3 text-xs text-[#52524C]">
-            Begitu diberikan, member langsung bisa membuka seluruh video, PDF, file skill, dan prompt yang terkait dengan course ini di halaman <span className="font-bold text-[#111111]">/user</span>.
-          </p>
-
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="rounded-full border border-[#111111]/20 px-4 py-2 text-xs font-bold text-[#111111] hover:border-[#111111]"
-            >
-              Cancel
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="submit"
               disabled={submitting || !selectedCourseId}
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#111111] bg-[#FF5C28] px-5 py-2 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111111] transition hover:bg-[#E24A19] disabled:opacity-50"
+              className="dashboard-primary-action flex-1 disabled:opacity-50"
             >
               <KeyRound size={14} />
-              {submitting ? "Memproses..." : "Beri Akses Sekarang"}
+              Beri Akses
+            </button>
+            <button
+              type="button"
+              disabled={submitting || !selectedCourseId}
+              onClick={() => void handleRevokeCourse()}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-3 text-xs font-extrabold text-red-300 transition hover:bg-red-500/25 disabled:opacity-50"
+            >
+              <ShieldOff size={14} />
+              Cabut Akses
             </button>
           </div>
         </form>
+
+        {/* Section 2: Gallery Pass Subscription (Grant / Revoke) */}
+        <div className="space-y-4 p-5">
+          <label className="grid gap-1.5">
+            <span className="text-xs font-bold text-[#D4D4D8]">
+              2. Gallery Pass (Khusus Prompt Gallery Berjangka)
+            </span>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min={1}
+                max={3650}
+                value={galleryDays}
+                onChange={(e) => setGalleryDays(e.target.value)}
+                className="w-28 rounded-xl border border-white/12 bg-[#0E0E13] px-3.5 py-2.5 text-sm font-bold text-[#F5F5F5] outline-none focus:border-[#D7FF00]"
+              />
+              <span className="text-xs text-[#A1A1AA]">hari (ditambahkan dari sisa aktif)</span>
+            </div>
+          </label>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void handleGrantGalleryPass()}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#9B5CFF]/50 bg-[#9B5CFF]/20 px-4 py-3 text-xs font-extrabold text-[#E7D9FF] transition hover:bg-[#9B5CFF]/35 disabled:opacity-50"
+            >
+              <Sparkles size={14} className="text-[#D7FF00]" />
+              Beri Gallery Pass
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void handleRevokeGalleryPass()}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-3 text-xs font-extrabold text-red-300 transition hover:bg-red-500/25 disabled:opacity-50"
+            >
+              <ShieldOff size={14} />
+              Cabut Pass
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

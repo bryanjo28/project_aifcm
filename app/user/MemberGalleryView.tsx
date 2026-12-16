@@ -19,9 +19,17 @@ type PublicGalleryItem = {
   has_access: boolean;
 };
 
+type GallerySubscriptionInfo = {
+  active: boolean;
+  expires_at: string | null;
+  days_left: number;
+};
+
 export default function MemberGalleryView() {
   const [items, setItems] = useState<PublicGalleryItem[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
+  const [subscription, setSubscription] =
+    useState<GallerySubscriptionInfo | null>(null);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -50,11 +58,13 @@ export default function MemberGalleryView() {
         ok: boolean;
         data?: PublicGalleryItem[];
         categories?: string[];
+        subscription?: GallerySubscriptionInfo;
       };
 
       if (res.ok && json.ok) {
         setItems(json.data ?? []);
         setCategories(json.categories ?? []);
+        setSubscription(json.subscription ?? null);
       }
     } catch (error) {
       console.error(error);
@@ -83,6 +93,17 @@ export default function MemberGalleryView() {
 
   return (
     <div className="space-y-5">
+      {subscription?.active && subscription.days_left > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D7FF00]/40 bg-[#D7FF00]/10 px-4 py-3 text-xs text-[#F5F5F5]">
+          <span className="font-extrabold text-[#D7FF00]">
+            ⚡ Gallery Pass Aktif • Sisa {subscription.days_left} hari
+          </span>
+          <span className="text-[#A1A1AA]">
+            Seluruh koleksi Prompt Gallery terbuka penuh untuk akunmu.
+          </span>
+        </div>
+      ) : null}
+
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <button

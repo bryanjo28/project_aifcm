@@ -30,6 +30,8 @@ type PublicProductItem = {
   slug: string;
   short_description: string | null;
   thumbnail_url: string | null;
+  access_scope?: "course" | "gallery_pass" | "bundle";
+  duration_days?: number | null;
   course_id: number | null;
   price: number;
   currency: string;
@@ -780,15 +782,23 @@ export default function MemberCoursePlayer({
               <p>Katalog kelas belum bisa dimuat.</p>
               <button type="button" onClick={() => void loadMemberData()} className="mt-3 font-bold underline">Coba lagi</button>
             </div>
-          ) : !catalogProducts.some((product) => !courses.some((owned) => owned.id === product.course_id)) ? (
-            <p className="rounded-2xl border border-dashed border-[#111111]/20 bg-white p-6 text-sm text-[#6B6B63]">{courses.length ? "Semua kelas yang tersedia sudah kamu miliki." : "Belum ada kelas yang dijual. Silakan cek kembali nanti."}</p>
+          ) : !catalogProducts.some((product) =>
+              product.access_scope === "gallery_pass"
+                ? courses.length === 0
+                : !courses.some((owned) => owned.id === product.course_id)
+            ) ? (
+            <p className="rounded-2xl border border-dashed border-[#111111]/20 bg-white p-6 text-sm text-[#6B6B63]">{courses.length ? "Semua kelas & Galeri Prompt yang tersedia sudah kamu miliki." : "Belum ada kelas yang dijual. Silakan cek kembali nanti."}</p>
           ) : null}
           <div className="dashboard-card-grid grid gap-4">
             {catalogProducts
-              .filter(
-                (prod) => !courses.some((owned) => owned.id === prod.course_id)
+              .filter((prod) =>
+                prod.access_scope === "gallery_pass"
+                  ? courses.length === 0
+                  : !courses.some((owned) => owned.id === prod.course_id)
               )
-              .map((prod) => (
+              .map((prod) => {
+                const isGalleryPass = prod.access_scope === "gallery_pass";
+                return (
                 <article
                   key={prod.id}
                   className="catalog-card"
@@ -797,7 +807,11 @@ export default function MemberCoursePlayer({
                     {prod.thumbnail_url ? <img src={prod.thumbnail_url} alt="" loading="lazy" /> : <Box size={48} strokeWidth={1.25} aria-hidden="true" />}
                   </div>
                   <div className="catalog-card-body">
-                  <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.13em] text-[#8B977E]">Kelas online</p>
+                  <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.13em] text-[#8B977E]">
+                    {isGalleryPass
+                      ? `Gallery Pass • ${prod.duration_days ?? 30} Hari • Semua Prompt`
+                      : "Kelas online • Akses Selamanya"}
+                  </p>
                   <h3 className="text-base font-extrabold text-[#111111]">
                     {prod.title}
                   </h3>
@@ -808,6 +822,11 @@ export default function MemberCoursePlayer({
                   ) : null}
                   <p className="mt-4 text-2xl font-black text-[#111111]">
                     Rp {Number(prod.price).toLocaleString("id-ID")}
+                    {isGalleryPass && prod.duration_days ? (
+                      <span className="ml-1.5 text-xs font-semibold text-[#A1A1AA]">
+                        / {prod.duration_days} hari
+                      </span>
+                    ) : null}
                   </p>
                   <div className="mt-auto pt-4">
                     <button
@@ -819,12 +838,15 @@ export default function MemberCoursePlayer({
                       <CreditCard size={14} />
                       {checkingOutId === prod.id
                         ? "Membuat Pembayaran..."
-                        : "Beli Kelas"}
+                        : isGalleryPass
+                          ? "Aktifkan Gallery Pass"
+                          : "Beli Kelas"}
                     </button>
                   </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
           </div>
         </section>
       ) : null}
