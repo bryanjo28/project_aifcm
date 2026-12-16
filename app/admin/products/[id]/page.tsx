@@ -981,10 +981,13 @@ export default function AdminProductDetailPage() {
     return null;
   }
 
+  const isGalleryPass = product.access_scope === "gallery_pass";
   const pageTitle = course?.title || product.title;
-  const subtitle = !product.course_id
-    ? "Produk ini belum terhubung ke course. Klik tombol Hubungkan Course agar modul & upload Backblaze aktif."
-    : `Course #${product.course_id} aktif — susun chapter, upload video/PDF/file skill ke Backblaze, lalu simpan per lesson.`;
+  const subtitle = isGalleryPass
+    ? `Produk langganan Gallery Pass (${product.duration_days ?? 30} hari) — otomatis membuka seluruh Prompt & Style Library tanpa perlu dihubungkan ke course.`
+    : !product.course_id
+      ? "Produk ini belum terhubung ke course. Klik tombol Hubungkan Course agar modul & upload Backblaze aktif."
+      : `Course #${product.course_id} aktif — susun chapter, upload video/PDF/file skill ke Backblaze, lalu simpan per lesson.`;
 
   return (
     <main className="dashboard-shell min-h-dvh bg-[#101010] text-[#F5F5F5]">
@@ -1015,7 +1018,11 @@ export default function AdminProductDetailPage() {
                       <h1 className="max-w-4xl text-2xl font-extrabold tracking-tight text-[#111111] lg:text-3xl">
                         {pageTitle}
                       </h1>
-                      {product.course_id ? (
+                      {isGalleryPass ? (
+                        <span className="rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-3 py-1 text-xs font-bold text-[#E7D9FF]">
+                          Gallery Pass • {product.duration_days ?? 30} Hari
+                        </span>
+                      ) : product.course_id ? (
                         <span className="rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-3 py-1 text-xs font-bold text-[#15803D]">
                           Course #{product.course_id}
                         </span>
@@ -1030,7 +1037,7 @@ export default function AdminProductDetailPage() {
                 </div>
 
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                  {!product.course_id ? (
+                  {!isGalleryPass && !product.course_id ? (
                     <button
                       type="button"
                       onClick={() => void handleCreateAndLinkCourse()}
@@ -1071,17 +1078,52 @@ export default function AdminProductDetailPage() {
                     <Share2 size={14} />
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={handleShowDraftSummary}
-                    className="rounded-full border border-[#111111] bg-[#111111] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#FF5C28] hover:border-[#FF5C28]"
-                  >
-                    Check Draft Status
-                  </button>
+                  {!isGalleryPass ? (
+                    <button
+                      type="button"
+                      onClick={handleShowDraftSummary}
+                      className="rounded-full border border-[#111111] bg-[#111111] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#FF5C28] hover:border-[#FF5C28]"
+                    >
+                      Check Draft Status
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </div>
 
+            {isGalleryPass ? (
+              <div className="px-5 py-6 md:px-6">
+                <div className="rounded-2xl border border-[#9B5CFF]/30 bg-[#141418] p-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D7FF00]">
+                    Akses Khusus Prompt & Style Library
+                  </p>
+                  <h2 className="mt-1 text-lg font-extrabold text-white">
+                    Produk ini tidak memerlukan modul Course
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm text-white/65">
+                    Begitu user menyelesaikan pembayaran QRIS untuk paket ini, sistem otomatis membuka 100% item di{" "}
+                    <strong className="text-white">Galeri Prompt</strong> selama{" "}
+                    <strong className="text-[#D7FF00]">{product.duration_days ?? 30} hari</strong>.
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => router.push("/admin?tab=gallery")}
+                      className="rounded-full bg-[#D7FF00] px-5 py-2.5 text-xs font-extrabold text-[#101010] transition hover:brightness-110"
+                    >
+                      Kelola Galeri Prompt &rarr;
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => router.push("/admin?tab=products")}
+                      className="rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/10"
+                    >
+                      Kembali ke Daftar Produk
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
             <div className="px-5 py-4 md:px-6 md:py-4">
               <div className="border-b border-white/10 pb-2">
                 <div className="inline-flex items-center gap-2 border-b-2 border-[#D7FF00] pb-2 text-sm font-extrabold text-white">
@@ -1449,6 +1491,7 @@ export default function AdminProductDetailPage() {
                 </aside>
               </div>
             </div>
+            )}
           </div>
         </section>
       </section>
