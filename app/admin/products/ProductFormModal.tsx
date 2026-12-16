@@ -410,10 +410,59 @@ export default function ProductFormModal({
 
             <div className="grid gap-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#52524C]">Thumbnail Produk</span>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#D7FF00]/40 bg-[#D7FF00]/12 px-3 py-1.5 text-xs font-extrabold text-[#D7FF00] transition hover:bg-[#D7FF00]/20">
-                  <Upload size={13} />
-                  <span>{uploadingThumbnail ? "Mengupload..." : "Upload Gambar"}</span>
+                <span className="text-xs font-bold text-[#A1A1AA]">Thumbnail Produk</span>
+                {/^https?:\/\//i.test(thumbnailUrl.trim()) ? (
+                  <button
+                    type="button"
+                    onClick={() => setThumbnailUrl("")}
+                    className="text-xs font-bold text-red-400 hover:underline"
+                  >
+                    Hapus
+                  </button>
+                ) : null}
+              </div>
+
+              {/^https?:\/\//i.test(thumbnailUrl.trim()) ? (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-[#0E0E13] p-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <img
+                      key={thumbnailUrl.trim()}
+                      src={thumbnailUrl.trim()}
+                      alt="Preview thumbnail produk"
+                      className="h-16 w-16 shrink-0 rounded-xl border border-white/15 bg-[#141418] object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white">Thumbnail aktif</p>
+                      <p className="mt-0.5 truncate text-[11px] text-[#A1A1AA]">
+                        Tersimpan di CDN Backblaze
+                      </p>
+                    </div>
+                  </div>
+                  <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D7FF00]/40 bg-[#D7FF00]/12 px-3 py-1.5 text-xs font-extrabold text-[#D7FF00] transition hover:bg-[#D7FF00]/20">
+                    <Upload size={13} />
+                    <span>{uploadingThumbnail ? "Mengupload..." : "Ganti Gambar"}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      disabled={uploadingThumbnail}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) void handleUploadThumbnail(file);
+                        event.target.value = "";
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              ) : (
+                <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/20 bg-[#0E0E13] px-4 py-5 text-center transition hover:border-[#D7FF00]/60 hover:bg-[#D7FF00]/5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D7FF00]/15 px-3 py-1 text-xs font-extrabold text-[#D7FF00]">
+                    <Upload size={13} />
+                    {uploadingThumbnail ? "Mengupload ke CDN..." : "Upload Gambar"}
+                  </span>
+                  <span className="text-[11px] text-[#A1A1AA]">
+                    Format PNG, JPG, atau WebP (otomatis tersimpan ke CDN Backblaze)
+                  </span>
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
@@ -426,28 +475,7 @@ export default function ProductFormModal({
                     className="hidden"
                   />
                 </label>
-              </div>
-              <div className="flex items-center gap-3">
-                {/^https?:\/\//i.test(thumbnailUrl.trim()) ? (
-                  <img
-                    key={thumbnailUrl.trim()}
-                    src={thumbnailUrl.trim()}
-                    alt="Preview thumbnail produk"
-                    className="h-14 w-24 shrink-0 rounded-xl border border-white/15 bg-[#0E0E13] object-cover"
-                  />
-                ) : null}
-                <input
-                  type="url"
-                  value={thumbnailUrl}
-                  onChange={(event) => setThumbnailUrl(event.target.value)}
-                  placeholder="Atau tempel URL gambar publik (otomatis terisi setelah upload)"
-                  aria-describedby="thumbnail-help"
-                  className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-4 py-2.5 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
-                />
-              </div>
-              <p id="thumbnail-help" className="text-xs text-[#A1A1AA]">
-                Klik &quot;Upload Gambar&quot; (PNG/JPG/WebP) agar otomatis tersimpan ke CDN Backblaze, atau tempel URL manual.
-              </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
