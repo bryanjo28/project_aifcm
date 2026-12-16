@@ -151,7 +151,13 @@ export default function MemberCoursePlayer({
           ok: boolean;
           data?: PublicProductItem[];
         };
-        setCatalogProducts((json.data ?? []).filter((product) => product.course_id !== null));
+        setCatalogProducts(
+          (json.data ?? []).filter(
+            (product) =>
+              product.course_id !== null ||
+              product.access_scope === "gallery_pass"
+          )
+        );
       } else {
         setCatalogProducts([]);
         setCatalogError(true);
