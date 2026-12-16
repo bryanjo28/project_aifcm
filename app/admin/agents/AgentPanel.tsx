@@ -8,6 +8,7 @@ const button="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl 
 const date=(value:string|null)=>value?new Date(value).toLocaleString("id-ID"):"Belum digunakan";
 export default function AgentPanel(){
   const [config,setConfig]=useState<AgentConfig|null>(null);const [items,setItems]=useState<Connection[]>([]);
+  const [showRevoked,setShowRevoked]=useState(false);
   const [page,setPage]=useState(1);const [total,setTotal]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
   const [connect,setConnect]=useState(false);const [client,setClient]=useState("Claude");const [copyStatus,setCopyStatus]=useState("");
   const urlRef=useRef<HTMLInputElement>(null);
@@ -15,10 +16,13 @@ export default function AgentPanel(){
     setLoading(true);setError("");
     try{
       const result=await agentApi<{data:AgentConfig}>("/config",{signal});setConfig(result.data);
-      if(result.data.enabled){const list=await agentApi<{data:Connection[];pagination:{total:number}}>(`/connections?page=${page}&limit=10`,{signal});setItems(list.data);setTotal(list.pagination.total);}
+      if(result.data.enabled){const list=await agentApi<{data:Connection[];pagination:{total:number}}>(`/connections?page=${page}&limit=10&status=${showRevoked?"all":"active"}`,{signal});setTotal(list.pagination.total);
+        const lastPage=Math.max(1,Math.ceil(list.pagination.total/10));
+        if(page>lastPage){setItems([]);setPage(lastPage);return;}
+        setItems(list.data);}
     }catch(e){if(!signal?.aborted)setError(e instanceof Error?e.message:"Gagal memuat koneksi.");}
     finally{if(!signal?.aborted)setLoading(false);}
-  },[page]);
+  },[page,showRevoked]);
   useEffect(()=>{const controller=new AbortController();void load(controller.signal);return()=>controller.abort();},[load]);
   async function copy(){try{await navigator.clipboard.writeText(config!.mcpUrl!);setCopyStatus("URL disalin.");}catch{urlRef.current?.focus();urlRef.current?.select();setCopyStatus("Pilih dan salin URL secara manual.");}}
   return <div className="space-y-6 text-[#F5F5F5]">
@@ -47,8 +51,12 @@ export default function AgentPanel(){
     </section>
     <section aria-labelledby="agent-connections-title" className="space-y-4"><div className="flex items-center justify-between gap-3"><h2 id="agent-connections-title" className="font-bold">Koneksi saya</h2>
       <button type="button" className={button} disabled={loading} onClick={()=>void load()}><RefreshCw size={16}/> Muat ulang</button></div>
+      {config?.enabled&&<label className="inline-flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-white/5">
+        <input type="checkbox" checked={showRevoked} onChange={event=>{setItems([]);setPage(1);setShowRevoked(event.target.checked);}} className="h-5 w-5 accent-[#9B5CFF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"/>
+        Tampilkan akses dicabut
+      </label>}
       {error&&<p role="alert" className="rounded-xl border border-red-400/30 p-4 text-sm text-red-300">{error}</p>}
-      {loading?<p role="status" className="text-sm text-zinc-400">Memuat koneksi...</p>:config?.enabled&&items.length===0?<p className="rounded-xl border border-dashed border-white/15 p-8 text-center text-sm text-zinc-400">Belum ada koneksi. Pilih Connect AI Agent untuk mulai.</p>:null}
+      {loading?<p role="status" className="text-sm text-zinc-400">Memuat koneksi...</p>:config?.enabled&&items.length===0?<p className="rounded-xl border border-dashed border-white/15 p-8 text-center text-sm text-zinc-400">{showRevoked?"Belum ada koneksi. Pilih Connect AI Agent untuk mulai.":"Belum ada koneksi aktif. Pilih Connect AI Agent atau centang Tampilkan akses dicabut untuk melihat koneksi lama."}</p>:null}
       {items.map(item=><ConnectionCard key={item.id} connection={item} onChanged={()=>load()}/>)}
       {config?.enabled&&total>10&&<nav aria-label="Halaman koneksi" className="flex items-center justify-between"><button type="button" className={button} disabled={page===1||loading} onClick={()=>setPage(p=>p-1)}>Sebelumnya</button>
         <span className="text-sm text-zinc-400">{page} / {Math.ceil(total/10)}</span><button type="button" className={button} disabled={page*10>=total||loading} onClick={()=>setPage(p=>p+1)}>Berikutnya</button></nav>}

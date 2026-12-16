@@ -1,6 +1,6 @@
 "use client";
 import { useId } from "react";
-const labels:Record<string,string>={"dashboard:read":"Lihat dashboard","products:read":"Lihat produk","products:write":"Tambah / edit produk","products:publish":"Terbitkan / edit produk aktif",
+const labels:Record<string,string>={"products:delete":"Hapus produk permanen","courses:delete":"Hapus course, chapter, dan lesson permanen","gallery:delete":"Hapus gallery permanen","dashboard:read":"Lihat dashboard","products:read":"Lihat produk","products:write":"Tambah / edit produk","products:publish":"Terbitkan / edit produk aktif",
   "courses:read":"Lihat course dan materi","courses:write":"Tambah / edit course dan lesson","courses:publish":"Terbitkan / edit course terbit",
   "gallery:read":"Lihat gallery","gallery:write":"Tambah / edit gallery","gallery:publish":"Terbitkan / edit gallery terbit"};
 export default function ScopePicker({available,value,onChange,disabled=false}:{available:string[];value:string[];onChange:(value:string[])=>void;disabled?:boolean}) {
