@@ -654,9 +654,9 @@ export default function EditorialLanding() {
               </Link>
             </div>
 
-            {/* Category filter pills */}
+            {/* Category filter pills (capped to 3 highlights so landing stays compact) */}
             {galleryCategories.length > 0 ? (
-              <div className="mt-7 flex flex-wrap gap-2">
+              <div className="mt-7 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedCategory("")}
@@ -668,7 +668,7 @@ export default function EditorialLanding() {
                 >
                   Semua Gaya
                 </button>
-                {galleryCategories.map((cat) => (
+                {galleryCategories.slice(0, 3).map((cat) => (
                   <button
                     key={cat}
                     type="button"
@@ -682,6 +682,14 @@ export default function EditorialLanding() {
                     {cat}
                   </button>
                 ))}
+                {galleryCategories.length > 3 ? (
+                  <Link
+                    href={currentUser ? "/user" : "/register"}
+                    className="rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-[#A1A1AA] transition hover:border-[#D7FF00]/50 hover:text-[#D7FF00]"
+                  >
+                    +{galleryCategories.length - 3} kategori lainnya &rarr;
+                  </Link>
+                ) : null}
               </div>
             ) : null}
 
@@ -707,6 +715,7 @@ export default function EditorialLanding() {
                             loop
                             playsInline
                             controls
+                            preload="metadata"
                             className="h-full w-full object-cover"
                           />
                         ) : (
@@ -792,7 +801,7 @@ export default function EditorialLanding() {
                   );
                 })}
               </div>
-              {visibleGallery.length > 3 ? (
+              {galleryItems.length > 3 ? (
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#9B5CFF]/35 bg-[#151320] px-5 py-4">
                   <p className="text-sm font-bold text-[#F5F5F5]">
                     Tersedia lebih dari{" "}
