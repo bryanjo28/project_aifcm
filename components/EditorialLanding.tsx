@@ -25,7 +25,7 @@ import {
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
-import MotionVideoShowcase, { HeroVideoDeck } from "./MotionVideoShowcase";
+import { HeroVideoDeck } from "./MotionVideoShowcase";
 
 type TeaserGalleryItem = {
   id: number;
@@ -379,11 +379,11 @@ export default function EditorialLanding() {
                 <ArrowRight size={16} className="shrink-0" />
               </Link>
               <a
-                href="#contoh-video"
+                href="#materi"
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-bold text-[#F5F5F5] backdrop-blur-md transition hover:border-[#9B5CFF] hover:bg-[#9B5CFF]/15"
               >
                 <Play size={15} className="text-[#D7FF00]" />
-                Lihat 16 Contoh Video AI
+                Lihat Isi Kelas
               </a>
             </div>
 
@@ -479,9 +479,6 @@ export default function EditorialLanding() {
           ))}
         </div>
       </div>
-
-      {/* 5-Category AI Video Showcase Carousel */}
-      <MotionVideoShowcase />
 
       {/* NO FACE Ecosystem & What You Get Bento */}
       <section id="materi" className="scroll-mt-24 px-4 py-12 md:px-6 md:py-20">
