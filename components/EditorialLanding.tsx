@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Bot,
@@ -181,6 +181,31 @@ export default function EditorialLanding() {
     };
 
     void loadTeaserGallery();
+  }, []);
+
+  const heroFanRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const container = heroFanRef.current;
+    if (!container || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const isVisible = entries[0]?.isIntersecting ?? true;
+        const videos = container.querySelectorAll("video");
+        videos.forEach((video) => {
+          if (isVisible) {
+            void video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
   }, []);
 
   const visibleGallery = useMemo(() => {
@@ -423,7 +448,10 @@ export default function EditorialLanding() {
         </div>
 
         {/* 6-Card Tilted Fan Video Showcase Strip (Ultra-Lightweight < 450KB total) */}
-        <div className="mx-auto mt-12 max-w-6xl overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          ref={heroFanRef}
+          className="mx-auto mt-12 max-w-6xl overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           <div className="flex min-w-max items-center justify-center gap-3 px-4 py-4 sm:gap-4">
             {[
               { label: "Konten Misteri", src: "/videos/showcase/enfield-preview.mp4", tilt: "-rotate-3 translate-y-2" },
@@ -770,6 +798,72 @@ export default function EditorialLanding() {
               ) : null}
               </>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* Member Results / Testimoni Section */}
+      <section className="px-4 py-12 md:px-6 md:py-16">
+        <div className="mx-auto max-w-5xl">
+          <div className="text-center">
+            <span className="inline-flex rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-4 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#E7D9FF]">
+              Hasil Nyata Member
+            </span>
+            <h2 className="font-display mt-3 text-2xl font-extrabold tracking-tight text-[#F5F5F5] md:text-4xl">
+              Dari nol sampai tembus ratusan ribu views.
+            </h2>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {[
+              {
+                metric: "148K Views",
+                niche: "Konten Misteri 9:16",
+                quote:
+                  "Baru 4 hari pakai template arsip misteri & prompt dari Galeri, video ke-3 langsung tembus 148K views di Reels tanpa pernah tampil muka.",
+                author: "Raka P.",
+                role: "Kreator Faceless • Jakarta",
+              },
+              {
+                metric: "30 Menit / Video",
+                niche: "Animasi Stickman 2D",
+                quote:
+                  "Tadinya edit 1 video butuh seharian. Sekarang tinggal salin prompt + pakai file skill dari kelas, 30 menit kelar dari HP.",
+                author: "Dina A.",
+                role: "Part-time Creator • Bandung",
+              },
+              {
+                metric: "312K Views",
+                niche: "AI Motion & 3D",
+                quote:
+                  "Yang paling kepake itu Galeri Prompt-nya. Setiap bingung mau bikin gaya visual apa, tinggal pilih, salin, langsung render.",
+                author: "Fajar M.",
+                role: "Digital Freelancer • Surabaya",
+              },
+            ].map((item) => (
+              <article
+                key={item.author}
+                className="noface-glass flex flex-col justify-between rounded-[24px] p-6"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#D7FF00]/15 px-3 py-1 text-xs font-black text-[#D7FF00]">
+                      {item.metric}
+                    </span>
+                    <span className="text-[11px] font-bold text-[#E7D9FF]">
+                      {item.niche}
+                    </span>
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-[#D4D4D8]">
+                    &ldquo;{item.quote}&rdquo;
+                  </p>
+                </div>
+                <div className="mt-5 border-t border-white/10 pt-3">
+                  <p className="text-xs font-extrabold text-white">{item.author}</p>
+                  <p className="text-[11px] text-[#A1A1AA]">{item.role}</p>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
