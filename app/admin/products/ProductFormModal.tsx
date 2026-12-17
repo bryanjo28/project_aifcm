@@ -66,6 +66,7 @@ export default function ProductFormModal({
   const [newCategoryName, setNewCategoryName] = useState("");
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
+  const [hasOtherActiveGalleryPass, setHasOtherActiveGalleryPass] = useState(false);
   const isEditMode = Boolean(product);
 
   const generatedSlug = useMemo(() => slugify(title), [title]);
@@ -120,6 +121,27 @@ export default function ProductFormModal({
         if (!res.ok) throw new Error("Failed fetch categories");
         const json = (await res.json()) as CategoriesResponse;
         setCategories(json.data ?? []);
+
+        // Check if another active gallery_pass product already exists
+        const prodRes = await fetch(`${apiBaseUrl}/api/v1/products?limit=50`, {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (prodRes.ok) {
+          const prodJson = (await prodRes.json()) as {
+            ok?: boolean;
+            data?: { items?: Product[] };
+          };
+          const items = prodJson.data?.items ?? [];
+          const otherActive = items.some(
+            (p) =>
+              p.access_scope === "gallery_pass" &&
+              p.status === "active" &&
+              p.id !== product?.id
+          );
+          setHasOtherActiveGalleryPass(otherActive);
+        }
       } catch (error) {
         console.error(error);
         setCategories([]);
@@ -579,8 +601,13 @@ export default function ProductFormModal({
                   <option value="course">
                     Kelas Video (Course + Galeri Selamanya)
                   </option>
-                  <option value="gallery_pass">
-                    Gallery Pass (Khusus Galeri Prompt)
+                  <option
+                    value="gallery_pass"
+                    disabled={hasOtherActiveGalleryPass}
+                  >
+                    {hasOtherActiveGalleryPass
+                      ? "Gallery Pass (Sudah ada produk aktif)"
+                      : "Gallery Pass (Khusus Galeri Prompt)"}
                   </option>
                 </select>
               </label>

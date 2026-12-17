@@ -852,7 +852,7 @@ export default function MemberCoursePlayer({
                       </span>
                     </div>
 
-                    <div className="dashboard-card-grid grid gap-4">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                       {availableCourses.map((prod) => (
                         <article
                           key={prod.id}
@@ -921,6 +921,32 @@ export default function MemberCoursePlayer({
                           </div>
                         </article>
                       ))}
+                    </div>
+                  </div>
+                ) : courses.length === 0 ? (
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#D7FF00]">
+                          01 • Kelas Video &amp; Skill Pack
+                        </p>
+                        <h3 className="text-base font-extrabold text-white">
+                          Akses Materi Lengkap Selamanya
+                        </h3>
+                      </div>
+                      <span className="rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-3 py-1 text-[11px] font-bold text-[#E7D9FF]">
+                        Coming Soon
+                      </span>
+                    </div>
+
+                    <div className="rounded-2xl border border-dashed border-white/15 bg-[#14141A] p-6">
+                      <p className="text-sm font-extrabold text-white">
+                        Kelas Video &amp; Skill Pack Segera Hadir 🚀
+                      </p>
+                      <p className="mt-1 max-w-xl text-xs leading-relaxed text-white/60">
+                        Materi kelas video step-by-step sedang dalam tahap finalisasi. Sambil menunggu, kamu bisa langsung aktifkan{" "}
+                        <strong className="text-[#D7FF00]">Gallery Pass</strong> di bawah untuk akses penuh 100+ prompt &amp; gaya AI siap salin!
+                      </p>
                     </div>
                   </div>
                 ) : null}
