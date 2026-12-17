@@ -261,14 +261,14 @@ export default function EditorialLanding() {
           </Link>
 
           <nav className="hidden items-center gap-7 text-xs font-semibold text-[#A1A1AA] md:flex">
-            <a href="#contoh-video" className="transition hover:text-[#D7FF00]">
-              Contoh Video
-            </a>
             <a href="#materi" className="transition hover:text-[#D7FF00]">
               Isi Kelas
             </a>
             <a href="#galeri" className="transition hover:text-[#D7FF00]">
               Galeri Prompt
+            </a>
+            <a href="#testimoni" className="transition hover:text-[#D7FF00]">
+              Testimoni
             </a>
             <a href="#harga" className="transition hover:text-[#D7FF00]">
               Paket
@@ -317,9 +317,9 @@ export default function EditorialLanding() {
           <div className="mx-auto mt-2 max-w-4xl rounded-3xl border border-white/15 bg-[#14141B]/95 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.75)] backdrop-blur-xl md:hidden">
             <nav className="flex flex-col gap-1 text-sm font-bold text-[#F5F5F5]">
               {[
-                { href: "#contoh-video", label: "Contoh Video AI 9:16" },
                 { href: "#materi", label: "Isi Kelas & Ecosystem" },
                 { href: "#galeri", label: "Galeri Prompt" },
+                { href: "#testimoni", label: "Testimoni Member" },
                 { href: "#harga", label: "Paket & Harga" },
                 { href: "#faq", label: "FAQ" },
               ].map((item) => (
@@ -803,7 +803,7 @@ export default function EditorialLanding() {
       </section>
 
       {/* Member Results / Testimoni Section */}
-      <section className="px-4 py-12 md:px-6 md:py-16">
+      <section id="testimoni" className="scroll-mt-24 px-4 py-12 md:px-6 md:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="text-center">
             <span className="inline-flex rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-4 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#E7D9FF]">
@@ -1077,8 +1077,11 @@ export default function EditorialLanding() {
           </div>
 
           <div className="flex flex-wrap items-center gap-5 text-xs font-bold text-[#A1A1AA]">
-            <a href="#contoh-video" className="transition hover:text-[#D7FF00]">
-              Contoh Video
+            <a href="#materi" className="transition hover:text-[#D7FF00]">
+              Isi Kelas
+            </a>
+            <a href="#testimoni" className="transition hover:text-[#D7FF00]">
+              Testimoni
             </a>
             <a href="#galeri" className="transition hover:text-[#D7FF00]">
               Galeri Prompt
