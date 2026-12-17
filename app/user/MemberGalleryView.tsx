@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Download, Film, Image as ImageIcon, Lock, Search } from "lucide-react";
+import { Check, Copy, Download, Film, Image as ImageIcon, Lock, Search, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 
 type PublicGalleryItem = {
@@ -33,6 +33,7 @@ export default function MemberGalleryView() {
   const [subscription, setSubscription] =
     useState<GallerySubscriptionInfo | null>(null);
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [filterOpen, setFilterOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<number | null>(null);
@@ -106,48 +107,113 @@ export default function MemberGalleryView() {
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Compact Search Bar + Filter Trigger Button */}
+      <div className="space-y-2.5">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search
+              size={15}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/45"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari gaya atau tag..."
+              className="w-full rounded-full border border-white/15 !bg-[#14141A] py-2.5 pl-10 pr-4 text-xs !text-white outline-none placeholder:!text-white/40 focus:border-[#D7FF00]"
+            />
+          </div>
+
           <button
             type="button"
-            onClick={() => setSelectedCategory("")}
-            className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-              selectedCategory === ""
-                ? "border-[#D7FF00]/50 bg-[#D7FF00]/15 text-[#D7FF00]"
-                : "border-white/10 bg-[#141418] text-white/65 hover:border-white/25 hover:text-white"
+            onClick={() => setFilterOpen((prev) => !prev)}
+            aria-label="Filter kategori"
+            aria-expanded={filterOpen}
+            className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${
+              filterOpen || selectedCategory
+                ? "border-[#D7FF00]/60 bg-[#D7FF00]/15 text-[#D7FF00]"
+                : "border-white/15 bg-[#14141A] text-white/75 hover:border-white/30 hover:text-white"
             }`}
           >
-            Semua Gaya
+            <SlidersHorizontal size={15} />
+            {selectedCategory ? (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#D7FF00]" />
+            ) : null}
           </button>
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-                selectedCategory === cat
-                  ? "border-[#D7FF00]/50 bg-[#D7FF00]/15 text-[#D7FF00]"
-                  : "border-white/10 bg-[#141418] text-white/65 hover:border-white/25 hover:text-white"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
         </div>
 
-        <div className="relative w-full max-w-xs">
-          <Search
-            size={15}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45"
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari gaya atau tag..."
-            className="w-full rounded-xl border border-white/15 bg-[#141418] py-2 pl-9 pr-3.5 text-xs text-white outline-none placeholder:text-white/40 focus:border-[#D7FF00]"
-          />
-        </div>
+        {/* Active filter chip */}
+        {selectedCategory && !filterOpen ? (
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D7FF00]/40 bg-[#D7FF00]/10 px-3 py-1 text-[11px] font-bold text-[#D7FF00]">
+              {selectedCategory}
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("")}
+                aria-label="Hapus filter"
+                className="rounded-full p-0.5 hover:bg-[#D7FF00]/20"
+              >
+                <X size={11} />
+              </button>
+            </span>
+          </div>
+        ) : null}
+
+        {/* Collapsible Filter Panel */}
+        {filterOpen ? (
+          <div className="rounded-2xl border border-white/10 bg-[#14141A] p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/50">
+                Filter Kategori
+              </span>
+              {selectedCategory ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory("");
+                    setFilterOpen(false);
+                  }}
+                  className="text-[11px] font-bold text-[#D7FF00] hover:underline"
+                >
+                  Reset
+                </button>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("");
+                  setFilterOpen(false);
+                }}
+                className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                  selectedCategory === ""
+                    ? "border-[#D7FF00]/60 bg-[#D7FF00]/15 text-[#D7FF00]"
+                    : "border-white/10 bg-[#0E0E13] text-white/65 hover:border-white/25 hover:text-white"
+                }`}
+              >
+                Semua Gaya
+              </button>
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    setFilterOpen(false);
+                  }}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                    selectedCategory === cat
+                      ? "border-[#D7FF00]/60 bg-[#D7FF00]/15 text-[#D7FF00]"
+                      : "border-white/10 bg-[#0E0E13] text-white/65 hover:border-white/25 hover:text-white"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {loading ? (
@@ -205,19 +271,19 @@ export default function MemberGalleryView() {
                   </div>
                 </div>
 
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-base font-extrabold text-[#19241F]">
+                <div className="flex flex-1 flex-col p-4">
+                  <h3 className="text-sm font-extrabold text-[#19241F]">
                     {item.title}
                   </h3>
                   {item.style_tag ? (
-                    <p className="mt-0.5 text-xs font-medium text-[#727874]">
+                    <p className="mt-0.5 text-[11px] font-medium text-[#727874]">
                       {item.style_tag}
                     </p>
                   ) : null}
 
                   {item.has_access && item.prompt_text ? (
                     <>
-                      <pre className="mt-3 max-h-36 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] p-3 font-mono text-[11px] leading-relaxed text-[#263D2E]">
+                      <pre className="mt-2.5 max-h-28 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] p-2.5 font-mono text-[11px] leading-relaxed text-[#263D2E]">
                         {item.prompt_text}
                       </pre>
                       {item.notes ? (

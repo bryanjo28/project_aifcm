@@ -140,7 +140,7 @@ export default function UserPage() {
         </DashboardSidebar>
 
         {/* Main Content */}
-        <section className="dashboard-content flex min-w-0 flex-col px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:py-8">
+        <section className="dashboard-content flex min-w-0 flex-col px-4 pb-36 pt-6 sm:px-6 lg:px-10 lg:py-8">
           <div className="mx-auto w-full max-w-[1280px]">
             <header className="flex flex-col gap-3 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
