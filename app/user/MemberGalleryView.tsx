@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Film, Image as ImageIcon, Lock, Search } from "lucide-react";
+import { Check, Copy, Download, Film, Image as ImageIcon, Lock, Search } from "lucide-react";
 import { toast } from "sonner";
 
 type PublicGalleryItem = {
@@ -13,6 +13,8 @@ type PublicGalleryItem = {
   style_tag: string | null;
   media_type: "image" | "video";
   preview_url: string;
+  attachment_url?: string | null;
+  attachment_name?: string | null;
   prompt_text: string | null;
   notes: string | null;
   is_preview: boolean;
@@ -224,7 +226,21 @@ export default function MemberGalleryView() {
                           {item.notes}
                         </p>
                       ) : null}
-                      <div className="mt-auto pt-4">
+                      <div className="mt-auto space-y-2 pt-4">
+                        {item.attachment_url ? (
+                          <a
+                            href={item.attachment_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            download={item.attachment_name || undefined}
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#9B5CFF]/45 bg-[#9B5CFF]/15 px-4 py-2 text-xs font-bold text-[#E7D9FF] transition hover:bg-[#9B5CFF] hover:text-white"
+                          >
+                            <Download size={13} />
+                            <span className="truncate">
+                              Download {item.attachment_name || "File Lampiran"}
+                            </span>
+                          </a>
+                        ) : null}
                         <button
                           type="button"
                           onClick={() => void handleCopy(item.id, item.prompt_text!)}

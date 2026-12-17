@@ -10,6 +10,10 @@ export type GalleryItem = {
   b2_file_id: string | null;
   b2_file_name: string | null;
   b2_bucket_id: string | null;
+  attachment_url?: string | null;
+  attachment_name?: string | null;
+  attachment_b2_file_id?: string | null;
+  attachment_b2_file_name?: string | null;
   prompt_text: string;
   notes: string | null;
   position: number;

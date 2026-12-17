@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Upload } from "lucide-react";
+import { FileText, Paperclip, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
 import type { GalleryItem } from "./types";
@@ -22,6 +22,7 @@ export default function GalleryFormModal({
   const isEditMode = Boolean(item);
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadingAttachment, setUploadingAttachment] = useState(false);
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Motion Graphics");
@@ -31,6 +32,10 @@ export default function GalleryFormModal({
   const [b2FileId, setB2FileId] = useState<string | null>(null);
   const [b2FileName, setB2FileName] = useState<string | null>(null);
   const [b2BucketId, setB2BucketId] = useState<string | null>(null);
+  const [attachmentUrl, setAttachmentUrl] = useState<string | null>(null);
+  const [attachmentName, setAttachmentName] = useState<string | null>(null);
+  const [attachmentB2FileId, setAttachmentB2FileId] = useState<string | null>(null);
+  const [attachmentB2FileName, setAttachmentB2FileName] = useState<string | null>(null);
   const [promptText, setPromptText] = useState("");
   const [notes, setNotes] = useState("");
   const [position, setPosition] = useState("1");
@@ -49,6 +54,10 @@ export default function GalleryFormModal({
       setB2FileId(item.b2_file_id);
       setB2FileName(item.b2_file_name);
       setB2BucketId(item.b2_bucket_id);
+      setAttachmentUrl(item.attachment_url ?? null);
+      setAttachmentName(item.attachment_name ?? null);
+      setAttachmentB2FileId(item.attachment_b2_file_id ?? null);
+      setAttachmentB2FileName(item.attachment_b2_file_name ?? null);
       setPromptText(item.prompt_text);
       setNotes(item.notes ?? "");
       setPosition(String(item.position ?? 1));
@@ -65,6 +74,10 @@ export default function GalleryFormModal({
     setB2FileId(null);
     setB2FileName(null);
     setB2BucketId(null);
+    setAttachmentUrl(null);
+    setAttachmentName(null);
+    setAttachmentB2FileId(null);
+    setAttachmentB2FileName(null);
     setPromptText("");
     setNotes("");
     setPosition("1");
@@ -123,6 +136,107 @@ export default function GalleryFormModal({
     }
   };
 
+  const deleteB2AssetIfUnsaved = async (
+    fileId: string | null,
+    fileName: string | null,
+    originalFileId: string | null | undefined
+  ) => {
+    // Only delete immediately if it was uploaded in this session (not yet saved to DB);
+    // already-saved files are deleted cleanly by backend on Save/Update!
+    if (!fileId || !fileName || fileId === originalFileId) return;
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
+      await fetch(`${apiBaseUrl}/api/v1/gallery/asset`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": getCsrfToken(),
+        },
+        body: JSON.stringify({ file_id: fileId, file_name: fileName }),
+      });
+    } catch (err) {
+      console.error("Failed deleting unsaved B2 asset:", err);
+    }
+  };
+
+  const handleRemovePreview = async () => {
+    await deleteB2AssetIfUnsaved(b2FileId, b2FileName, item?.b2_file_id);
+    setPreviewUrl("");
+    setB2FileId(null);
+    setB2FileName(null);
+    setB2BucketId(null);
+  };
+
+  const handleUploadAttachment = async (file: File) => {
+    setUploadingAttachment(true);
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
+
+      const formData = new FormData();
+      formData.append("attachment", file);
+      formData.append("category", category.trim() || "general");
+
+      const res = await fetch(`${apiBaseUrl}/api/v1/gallery/upload-attachment`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "x-csrf-token": getCsrfToken(),
+        },
+        body: formData,
+      });
+
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        data?: {
+          attachment_url: string;
+          attachment_name: string;
+          file_id: string;
+          file_name: string;
+        };
+      };
+
+      if (!res.ok || !json.ok || !json.data) {
+        toast.error(json?.message ?? "Gagal upload lampiran ke Backblaze.");
+        return;
+      }
+
+      await deleteB2AssetIfUnsaved(
+        attachmentB2FileId,
+        attachmentB2FileName,
+        item?.attachment_b2_file_id
+      );
+
+      setAttachmentUrl(json.data.attachment_url);
+      setAttachmentName(json.data.attachment_name);
+      setAttachmentB2FileId(json.data.file_id);
+      setAttachmentB2FileName(json.data.file_name);
+      toast.success("Lampiran berhasil diupload ke Backblaze.");
+    } catch (error) {
+      console.error(error);
+      toast.error("Terjadi error saat upload lampiran.");
+    } finally {
+      setUploadingAttachment(false);
+    }
+  };
+
+  const handleRemoveAttachment = async () => {
+    await deleteB2AssetIfUnsaved(
+      attachmentB2FileId,
+      attachmentB2FileName,
+      item?.attachment_b2_file_id
+    );
+    setAttachmentUrl(null);
+    setAttachmentName(null);
+    setAttachmentB2FileId(null);
+    setAttachmentB2FileName(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting || uploading) return;
@@ -158,6 +272,10 @@ export default function GalleryFormModal({
           b2_file_id: b2FileId,
           b2_file_name: b2FileName,
           b2_bucket_id: b2BucketId,
+          attachment_url: attachmentUrl,
+          attachment_name: attachmentName,
+          attachment_b2_file_id: attachmentB2FileId,
+          attachment_b2_file_name: attachmentB2FileName,
           prompt_text: promptText.trim(),
           notes: notes.trim() || null,
           position: Math.max(1, Number(position) || 1),
@@ -274,14 +392,75 @@ export default function GalleryFormModal({
             </label>
           </div>
 
-          <div className="rounded-2xl border border-[#111111]/15 bg-[#F7F6F2] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#111111]">
-                Preview Media (Upload ke Backblaze atau tempel URL)
+          {/* Upload-only Preview Media Card */}
+          <div className="grid gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#A1A1AA]">
+                Preview Media (Gambar / Video)
               </span>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#111111] bg-[#111111] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#FF5C28] hover:border-[#FF5C28]">
-                <Upload size={13} />
-                {uploading ? "Uploading..." : "Upload Gambar/Video"}
+              {previewUrl ? (
+                <button
+                  type="button"
+                  onClick={() => void handleRemovePreview()}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-red-400 hover:underline"
+                >
+                  <Trash2 size={12} />
+                  Hapus
+                </button>
+              ) : null}
+            </div>
+
+            {previewUrl ? (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-[#0E0E13] p-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  {mediaType === "video" ? (
+                    <video
+                      src={previewUrl}
+                      muted
+                      playsInline
+                      className="h-16 w-24 shrink-0 rounded-xl border border-white/15 bg-[#141418] object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={previewUrl}
+                      alt="Preview media"
+                      className="h-16 w-24 shrink-0 rounded-xl border border-white/15 bg-[#141418] object-cover"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-white">
+                      Preview {mediaType === "video" ? "Video" : "Gambar"} aktif
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] text-[#A1A1AA]">
+                      {b2FileName ? "Tersimpan di CDN Backblaze" : "Media terpasang"}
+                    </p>
+                  </div>
+                </div>
+                <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D7FF00]/40 bg-[#D7FF00]/12 px-3 py-1.5 text-xs font-extrabold text-[#D7FF00] transition hover:bg-[#D7FF00]/20">
+                  <Upload size={13} />
+                  <span>{uploading ? "Mengupload..." : "Ganti Media"}</span>
+                  <input
+                    type="file"
+                    accept="image/*,video/mp4,video/webm,video/quicktime"
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void handleUploadMedia(f);
+                      e.currentTarget.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/20 bg-[#0E0E13] px-4 py-5 text-center transition hover:border-[#D7FF00]/60 hover:bg-[#D7FF00]/5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D7FF00]/15 px-3 py-1 text-xs font-extrabold text-[#D7FF00]">
+                  <Upload size={13} />
+                  {uploading ? "Mengupload ke CDN..." : "Upload Gambar / Video"}
+                </span>
+                <span className="text-[11px] text-[#A1A1AA]">
+                  PNG, JPG, WebP, atau MP4 (otomatis tersimpan ke Backblaze B2)
+                </span>
                 <input
                   type="file"
                   accept="image/*,video/mp4,video/webm,video/quicktime"
@@ -294,13 +473,87 @@ export default function GalleryFormModal({
                   }}
                 />
               </label>
+            )}
+          </div>
+
+          {/* Optional Attachment File Card (PDF, MD, TXT, JSON, ZIP, dll.) */}
+          <div className="grid gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#A1A1AA]">
+                Lampiran File (Opsional — PDF, .md, .txt, .json, .zip)
+              </span>
+              {attachmentUrl ? (
+                <button
+                  type="button"
+                  onClick={() => void handleRemoveAttachment()}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-red-400 hover:underline"
+                >
+                  <Trash2 size={12} />
+                  Hapus
+                </button>
+              ) : null}
             </div>
-            <input
-              value={previewUrl}
-              onChange={(e) => setPreviewUrl(e.target.value)}
-              placeholder="https://..."
-              className="mt-3 w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2 text-sm text-[#F5F5F5] outline-none placeholder:text-[#71717A] focus:border-[#D7FF00]"
-            />
+
+            {attachmentUrl ? (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#9B5CFF]/35 bg-[#0E0E13] p-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#9B5CFF]/20 text-[#E7D9FF]">
+                    <FileText size={16} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-white">
+                      {attachmentName || "Lampiran siap diunduh"}
+                    </p>
+                    <p className="text-[11px] text-[#A1A1AA]">
+                      Tersimpan di Backblaze (gallery/attachments)
+                    </p>
+                  </div>
+                </div>
+                <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white transition hover:border-[#D7FF00] hover:text-[#D7FF00]">
+                  <Paperclip size={12} />
+                  <span>{uploadingAttachment ? "Uploading..." : "Ganti File"}</span>
+                  <input
+                    type="file"
+                    accept=".pdf,.md,.txt,.json,.csv,.zip,.rar,.7z,.docx,.pptx,.xlsx"
+                    className="hidden"
+                    disabled={uploadingAttachment}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void handleUploadAttachment(f);
+                      e.currentTarget.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-white/15 bg-[#0E0E13] px-4 py-3 transition hover:border-[#9B5CFF]/60 hover:bg-[#9B5CFF]/5">
+                <div className="flex items-center gap-2.5">
+                  <Paperclip size={15} className="text-[#E7D9FF]" />
+                  <div>
+                    <p className="text-xs font-bold text-white">
+                      {uploadingAttachment ? "Mengupload lampiran..." : "Upload File Lampiran"}
+                    </p>
+                    <p className="text-[11px] text-[#A1A1AA]">
+                      PDF, Markdown (.md), TXT, JSON, ZIP (maks 50MB)
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-[#9B5CFF]/20 px-3 py-1 text-[11px] font-bold text-[#E7D9FF]">
+                  Pilih File
+                </span>
+                <input
+                  type="file"
+                  accept=".pdf,.md,.txt,.json,.csv,.zip,.rar,.7z,.docx,.pptx,.xlsx"
+                  className="hidden"
+                  disabled={uploadingAttachment}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void handleUploadAttachment(f);
+                    e.currentTarget.value = "";
+                  }}
+                />
+              </label>
+            )}
           </div>
 
           <label className="grid gap-1.5">
