@@ -447,23 +447,22 @@ export default function EditorialLanding() {
           </div>
         </div>
 
-        {/* 6-Card Tilted Fan Video Showcase Strip (Ultra-Lightweight < 450KB total) */}
+        {/* 5-Card Tilted Fan Video Showcase Strip (Symmetric, Bigger, < 360KB total) */}
         <div
           ref={heroFanRef}
           className="mx-auto mt-12 max-w-6xl overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          <div className="flex min-w-max items-center justify-center gap-3 px-4 py-4 sm:gap-4">
+          <div className="flex min-w-max items-center justify-center gap-3.5 px-4 py-6 sm:gap-5">
             {[
-              { label: "Konten Misteri", src: "/videos/showcase/enfield-preview.mp4", tilt: "-rotate-3 translate-y-2" },
-              { label: "Motion 3D", src: "/videos/showcase/bukit-3d.mp4", tilt: "rotate-2 -translate-y-1" },
-              { label: "Stickman 2D", src: "/videos/showcase/pulang.mp4", tilt: "-rotate-2 translate-y-2" },
-              { label: "3D Camera", src: "/videos/showcase/tanjakan-3d.mp4", tilt: "rotate-2 -translate-y-2" },
-              { label: "AI Motion", src: "/videos/showcase/heyjasz-motion.mp4", tilt: "-rotate-2 translate-y-1" },
-              { label: "Animasi Cerita", src: "/videos/showcase/an-rumah-sakit.mp4", tilt: "rotate-3 translate-y-2" },
+              { label: "Konten Misteri", src: "/videos/showcase/enfield-preview.mp4", tilt: "-rotate-3 translate-y-3" },
+              { label: "Motion 3D", src: "/videos/showcase/bukit-3d.mp4", tilt: "-rotate-1 translate-y-1" },
+              { label: "Stickman 2D", src: "/videos/showcase/pulang.mp4", tilt: "rotate-0 -translate-y-2 border-[#D7FF00]/45 shadow-[0_18px_45px_rgba(215,255,0,0.14)]" },
+              { label: "AI Motion", src: "/videos/showcase/heyjasz-motion.mp4", tilt: "rotate-1 translate-y-1" },
+              { label: "Animasi Cerita", src: "/videos/showcase/an-rumah-sakit.mp4", tilt: "rotate-3 translate-y-3" },
             ].map((card) => (
               <div
                 key={card.label}
-                className={`group relative h-[220px] w-[132px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-[0_14px_35px_rgba(0,0,0,0.65)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:-translate-y-2 hover:border-[#D7FF00]/70 sm:h-[250px] sm:w-[152px] ${card.tilt}`}
+                className={`group relative h-[260px] w-[152px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-[0_16px_40px_rgba(0,0,0,0.7)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:-translate-y-3 hover:border-[#D7FF00]/75 sm:h-[310px] sm:w-[186px] ${card.tilt}`}
               >
                 <video
                   src={card.src}
@@ -474,7 +473,7 @@ export default function EditorialLanding() {
                   preload="metadata"
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute left-2 top-2 rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 text-[10px] font-extrabold text-[#D7FF00] backdrop-blur-md">
+                <span className="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/75 px-2.5 py-0.5 text-[10px] font-extrabold text-[#D7FF00] backdrop-blur-md">
                   {card.label}
                 </span>
               </div>
@@ -482,6 +481,33 @@ export default function EditorialLanding() {
           </div>
         </div>
       </section>
+
+      {/* AI Tools Symbol Strip */}
+      <div className="mx-auto max-w-5xl px-4 pb-8 pt-2 md:px-6">
+        <p className="text-center text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/40">
+          ✦ Didukung Ekosistem AI Workflow Modern ✦
+        </p>
+        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          {[
+            { name: "Claude", symbol: "✳" },
+            { name: "ChatGPT", symbol: "◎" },
+            { name: "Gemini", symbol: "✦" },
+            { name: "Kling AI", symbol: "◈" },
+            { name: "ElevenLabs", symbol: "∥" },
+            { name: "Blender 3D", symbol: "◉" },
+          ].map((tool) => (
+            <span
+              key={tool.name}
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#14141B]/90 px-4 py-2 text-xs font-bold text-[#E4E4E7] transition hover:-translate-y-0.5 hover:border-[#D7FF00]/50 hover:text-[#D7FF00]"
+            >
+              <span className="text-sm leading-none text-[#9B5CFF]" aria-hidden="true">
+                {tool.symbol}
+              </span>
+              {tool.name}
+            </span>
+          ))}
+        </div>
+      </div>
 
       {/* Full-Width Edge-to-Edge Futuristic Neon Marquee Ribbon */}
       <div className="relative w-full overflow-hidden border-y border-white/10 bg-[#14141B]/95 py-3.5 backdrop-blur-md">
@@ -803,10 +829,17 @@ export default function EditorialLanding() {
       </section>
 
       {/* Member Results / Testimoni Section */}
-      <section id="testimoni" className="scroll-mt-24 px-4 py-12 md:px-6 md:py-16">
+      <section id="testimoni" className="relative scroll-mt-24 overflow-hidden px-4 py-14 md:px-6 md:py-20">
+        {/* Subtle Ambient AI Glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[360px] w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(155,92,255,0.14)_0%,rgba(215,255,0,0.06)_45%,transparent_72%)] blur-3xl"
+        />
+
         <div className="mx-auto max-w-5xl">
           <div className="text-center">
-            <span className="inline-flex rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-4 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#E7D9FF]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-4 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#E7D9FF]">
+              <span className="text-[#D7FF00]">✦</span>
               Hasil Nyata Member
             </span>
             <h2 className="font-display mt-3 text-2xl font-extrabold tracking-tight text-[#F5F5F5] md:text-4xl">
@@ -814,37 +847,56 @@ export default function EditorialLanding() {
             </h2>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
             {[
               {
+                initials: "RP",
+                avatarGrad: "from-[#9B5CFF] to-[#D7FF00]",
                 metric: "148K Views",
                 niche: "Konten Misteri 9:16",
                 quote:
                   "Baru 4 hari pakai template arsip misteri & prompt dari Galeri, video ke-3 langsung tembus 148K views di Reels tanpa pernah tampil muka.",
                 author: "Raka P.",
                 role: "Kreator Faceless • Jakarta",
+                featured: false,
               },
               {
+                initials: "DA",
+                avatarGrad: "from-[#D7FF00] to-[#22C55E]",
                 metric: "30 Menit / Video",
                 niche: "Animasi Stickman 2D",
                 quote:
                   "Tadinya edit 1 video butuh seharian. Sekarang tinggal salin prompt + pakai file skill dari kelas, 30 menit kelar dari HP.",
                 author: "Dina A.",
                 role: "Part-time Creator • Bandung",
+                featured: true,
               },
               {
+                initials: "FM",
+                avatarGrad: "from-[#9B5CFF] to-[#38BDF8]",
                 metric: "312K Views",
                 niche: "AI Motion & 3D",
                 quote:
                   "Yang paling kepake itu Galeri Prompt-nya. Setiap bingung mau bikin gaya visual apa, tinggal pilih, salin, langsung render.",
                 author: "Fajar M.",
                 role: "Digital Freelancer • Surabaya",
+                featured: false,
               },
             ].map((item) => (
               <article
                 key={item.author}
-                className="noface-glass flex flex-col justify-between rounded-[24px] p-6"
+                className={`noface-glass relative flex flex-col justify-between overflow-hidden rounded-[26px] p-6 transition duration-300 hover:-translate-y-1.5 ${
+                  item.featured
+                    ? "border-[#D7FF00]/45 shadow-[0_18px_50px_rgba(215,255,0,0.08)]"
+                    : "hover:border-[#9B5CFF]/50"
+                }`}
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-4 top-2 font-serif text-6xl font-black leading-none text-white/[0.04]"
+                >
+                  &ldquo;
+                </span>
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-[#D7FF00]/15 px-3 py-1 text-xs font-black text-[#D7FF00]">
@@ -854,13 +906,23 @@ export default function EditorialLanding() {
                       {item.niche}
                     </span>
                   </div>
-                  <p className="mt-4 text-sm leading-relaxed text-[#D4D4D8]">
+                  <div className="mt-3 flex items-center gap-0.5 text-xs text-[#D7FF00]" aria-label="5 bintang">
+                    ★★★★★
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-[#D4D4D8]">
                     &ldquo;{item.quote}&rdquo;
                   </p>
                 </div>
-                <div className="mt-5 border-t border-white/10 pt-3">
-                  <p className="text-xs font-extrabold text-white">{item.author}</p>
-                  <p className="text-[11px] text-[#A1A1AA]">{item.role}</p>
+                <div className="mt-5 flex items-center gap-3 border-t border-white/10 pt-3.5">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${item.avatarGrad} text-xs font-black text-[#101010]`}
+                  >
+                    {item.initials}
+                  </span>
+                  <div>
+                    <p className="text-xs font-extrabold text-white">{item.author}</p>
+                    <p className="text-[11px] text-[#A1A1AA]">{item.role}</p>
+                  </div>
                 </div>
               </article>
             ))}
