@@ -364,21 +364,21 @@ export default function EditorialLanding() {
         {/* Floating Real AI Logos in Hero Top (Desktop) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-20 mx-auto hidden h-[360px] max-w-6xl lg:block"
+          className="pointer-events-none absolute inset-x-0 top-24 mx-auto hidden h-[360px] max-w-6xl xl:block"
         >
-          <div className="absolute -left-2 top-2 flex h-12 w-12 -rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/90 p-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
+          <div className="absolute -left-14 top-4 flex h-12 w-12 -rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/95 p-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.65)] backdrop-blur-md">
             <img src="/brand/ai-logos/claude.webp" alt="Claude" className="h-full w-full object-contain" />
           </div>
-          <div className="absolute left-[38%] -top-2 flex h-11 w-11 rotate-6 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/90 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
-            <img src="/brand/ai-logos/chatgpt.webp" alt="ChatGPT" className="h-full w-full object-contain brightness-0 invert" />
+          <div className="absolute left-[43%] -top-4 flex h-11 w-11 rotate-6 items-center justify-center rounded-2xl border border-white/20 bg-white p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
+            <img src="/brand/ai-logos/chatgpt.webp" alt="ChatGPT" className="h-full w-full object-contain" />
           </div>
-          <div className="absolute left-[50%] top-12 flex h-12 w-12 -rotate-6 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/90 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
+          <div className="absolute left-[54%] top-12 flex h-12 w-12 -rotate-6 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/95 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.65)] backdrop-blur-md">
             <img src="/brand/ai-logos/blender.webp" alt="Blender" className="h-full w-full object-contain" />
           </div>
-          <div className="absolute -right-2 top-6 flex h-11 w-11 rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/90 p-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
-            <img src="/brand/ai-logos/elevenlabs.webp" alt="ElevenLabs" className="h-full w-full object-contain brightness-0 invert" />
+          <div className="absolute -right-10 top-6 flex h-11 w-11 rotate-12 items-center justify-center rounded-2xl border border-white/20 bg-white p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
+            <img src="/brand/ai-logos/elevenlabs.webp" alt="ElevenLabs" className="h-full w-full object-contain" />
           </div>
-          <div className="absolute right-[4%] top-64 flex h-11 w-11 -rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/90 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
+          <div className="absolute -right-12 top-60 flex h-12 w-12 -rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/95 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.65)] backdrop-blur-md">
             <img src="/brand/ai-logos/roblox-studio.webp" alt="Roblox Studio" className="h-full w-full object-contain" />
           </div>
         </div>
