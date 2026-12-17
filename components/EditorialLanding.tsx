@@ -361,6 +361,28 @@ export default function EditorialLanding() {
         <div className="pointer-events-none absolute -left-32 top-10 h-[380px] w-[380px] rounded-full bg-[#9B5CFF]/22 blur-[120px]" />
         <div className="pointer-events-none absolute -right-24 top-24 h-[340px] w-[340px] rounded-full bg-[#D7FF00]/14 blur-[120px]" />
 
+        {/* Floating Real AI Logos in Hero Top (Desktop) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-20 mx-auto hidden h-[360px] max-w-6xl lg:block"
+        >
+          <div className="absolute -left-2 top-2 flex h-12 w-12 -rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/90 p-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
+            <img src="/brand/ai-logos/claude.webp" alt="Claude" className="h-full w-full object-contain" />
+          </div>
+          <div className="absolute left-[38%] -top-2 flex h-11 w-11 rotate-6 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/90 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
+            <img src="/brand/ai-logos/chatgpt.webp" alt="ChatGPT" className="h-full w-full object-contain brightness-0 invert" />
+          </div>
+          <div className="absolute left-[50%] top-12 flex h-12 w-12 -rotate-6 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/90 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
+            <img src="/brand/ai-logos/blender.webp" alt="Blender" className="h-full w-full object-contain" />
+          </div>
+          <div className="absolute -right-2 top-6 flex h-11 w-11 rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/90 p-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
+            <img src="/brand/ai-logos/elevenlabs.webp" alt="ElevenLabs" className="h-full w-full object-contain brightness-0 invert" />
+          </div>
+          <div className="absolute right-[4%] top-64 flex h-11 w-11 -rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/90 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
+            <img src="/brand/ai-logos/roblox-studio.webp" alt="Roblox Studio" className="h-full w-full object-contain" />
+          </div>
+        </div>
+
         <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <div className="text-center lg:text-left">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/12 px-4 py-1.5 text-xs font-bold text-[#E7D9FF] backdrop-blur-md">
@@ -370,14 +392,10 @@ export default function EditorialLanding() {
               NO FACE LAB • AI × Tools × Automation
             </div>
 
-            <h1 className="font-display mt-6 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[#F5F5F5] sm:text-5xl md:text-[58px]">
+            <h1 className="font-display mt-6 text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[#F5F5F5] sm:text-5xl md:text-[58px]">
               Your Skills.{" "}
-              <span className="group relative inline-block cursor-pointer text-[#D7FF00]">
+              <span className="inline-block text-[#D7FF00] transition duration-300 hover:drop-shadow-[0_0_24px_rgba(215,255,0,0.45)]">
                 Your Digital
-                <span className="pointer-events-none absolute -left-6 -top-11 hidden rotate-[-5deg] scale-75 items-center gap-1.5 whitespace-nowrap rounded-2xl border border-[#D7FF00]/40 bg-[#14141B] px-3.5 py-2 text-xs font-bold tracking-normal text-[#D7FF00] opacity-0 shadow-[0_14px_30px_rgba(0,0,0,0.6)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:rotate-[-2deg] group-hover:scale-100 group-hover:opacity-100 sm:inline-flex">
-                  <Film size={13} />
-                  Stickman • Anime • 3D
-                </span>
               </span>{" "}
               <span className="inline-block rounded-2xl border border-[#9B5CFF]/45 bg-[#9B5CFF]/20 px-3.5 py-0.5 text-[#E7D9FF]">
                 Faceless Empire.
@@ -481,33 +499,6 @@ export default function EditorialLanding() {
           </div>
         </div>
       </section>
-
-      {/* AI Tools Symbol Strip */}
-      <div className="mx-auto max-w-5xl px-4 pb-8 pt-2 md:px-6">
-        <p className="text-center text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/40">
-          ✦ Didukung Ekosistem AI Workflow Modern ✦
-        </p>
-        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-          {[
-            { name: "Claude", symbol: "✳" },
-            { name: "ChatGPT", symbol: "◎" },
-            { name: "Gemini", symbol: "✦" },
-            { name: "Kling AI", symbol: "◈" },
-            { name: "ElevenLabs", symbol: "∥" },
-            { name: "Blender 3D", symbol: "◉" },
-          ].map((tool) => (
-            <span
-              key={tool.name}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#14141B]/90 px-4 py-2 text-xs font-bold text-[#E4E4E7] transition hover:-translate-y-0.5 hover:border-[#D7FF00]/50 hover:text-[#D7FF00]"
-            >
-              <span className="text-sm leading-none text-[#9B5CFF]" aria-hidden="true">
-                {tool.symbol}
-              </span>
-              {tool.name}
-            </span>
-          ))}
-        </div>
-      </div>
 
       {/* Full-Width Edge-to-Edge Futuristic Neon Marquee Ribbon */}
       <div className="relative w-full overflow-hidden border-y border-white/10 bg-[#14141B]/95 py-3.5 backdrop-blur-md">
