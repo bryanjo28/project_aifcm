@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Film, Image as ImageIcon, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, Film, Image as ImageIcon, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
 import type { GalleryItem } from "./types";
@@ -16,8 +16,16 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [page, setPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const ITEMS_PER_PAGE = 6;
+  const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, selectedCategory]);
 
   const fetchGallery = useCallback(async () => {
     setLoading(true);
@@ -26,7 +34,10 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
         "http://localhost:4000";
 
-      const params = new URLSearchParams({ page: "1", limit: "48" });
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(ITEMS_PER_PAGE),
+      });
       if (selectedCategory) params.set("category", selectedCategory);
       if (search.trim()) params.set("search", search.trim());
 
@@ -39,11 +50,13 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
         ok: boolean;
         data?: GalleryItem[];
         categories?: string[];
+        meta?: { page: number; limit: number; total: number };
       };
 
       if (res.ok && json.ok) {
         setItems(json.data ?? []);
         setCategories(json.categories ?? []);
+        setTotalItems(json.meta?.total ?? (json.data?.length ?? 0));
       }
     } catch (error) {
       console.error(error);
@@ -51,7 +64,7 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [search, selectedCategory]);
+  }, [page, search, selectedCategory]);
 
   useEffect(() => {
     void fetchGallery();
@@ -157,6 +170,7 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
           </p>
         </div>
       ) : (
+        <>
         <div className="dashboard-card-grid grid gap-4">
           {items.map((item) => {
             const isCopied = copiedId === item.id;
@@ -267,6 +281,82 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
             );
           })}
         </div>
+
+        {totalPages > 1 ? (
+          <nav
+            aria-label="Navigasi halaman galeri admin"
+            className="mt-6 flex flex-wrap items-center justify-center gap-1.5"
+          >
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => {
+                setPage((p) => Math.max(1, p - 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              aria-label="Halaman sebelumnya"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-[#14141A] text-white/75 transition hover:border-[#D7FF00] hover:text-[#D7FF00] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronLeft size={15} />
+            </button>
+
+            {Array.from({ length: totalPages }, (_, idx) => idx + 1)
+              .filter(
+                (p) =>
+                  p === 1 ||
+                  p === totalPages ||
+                  Math.abs(p - page) <= 1
+              )
+              .reduce<Array<number | "...">>((acc, p, idx, arr) => {
+                if (idx > 0 && p - (arr[idx - 1] as number) > 1) {
+                  acc.push("...");
+                }
+                acc.push(p);
+                return acc;
+              }, [])
+              .map((entry, idx) =>
+                entry === "..." ? (
+                  <span
+                    key={`ellipsis-${idx}`}
+                    className="px-2 text-xs font-bold text-white/40"
+                  >
+                    ...
+                  </span>
+                ) : (
+                  <button
+                    key={entry}
+                    type="button"
+                    onClick={() => {
+                      setPage(entry);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    aria-current={page === entry ? "page" : undefined}
+                    className={`flex h-9 min-w-[36px] items-center justify-center rounded-xl border px-2.5 text-xs font-extrabold transition ${
+                      page === entry
+                        ? "border-[#D7FF00] bg-[#D7FF00] text-[#101010]"
+                        : "border-white/15 bg-[#14141A] text-white/75 hover:border-white/35 hover:text-white"
+                    }`}
+                  >
+                    {entry}
+                  </button>
+                )
+              )}
+
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => {
+                setPage((p) => Math.min(totalPages, p + 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              aria-label="Halaman berikutnya"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-[#14141A] text-white/75 transition hover:border-[#D7FF00] hover:text-[#D7FF00] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronRight size={15} />
+            </button>
+          </nav>
+        ) : null}
+        </>
       )}
     </div>
   );
