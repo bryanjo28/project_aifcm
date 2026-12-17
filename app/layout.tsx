@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import AppToaster from "@/components/AppToaster";
 import "./globals.css";
 
@@ -102,6 +103,7 @@ export default function RootLayout({
         />
         {children}
         <AppToaster />
+        <Analytics />
       </body>
     </html>
   );

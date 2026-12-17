@@ -1139,6 +1139,20 @@ export default function EditorialLanding() {
             <a href="#harga" className="transition hover:text-[#D7FF00]">
               Paket
             </a>
+            <Link href="/terms" className="transition hover:text-[#D7FF00]">
+              Syarat &amp; Ketentuan
+            </Link>
+            <a
+              href={
+                process.env.NEXT_PUBLIC_SUPPORT_URL ||
+                "https://wa.me/6281234567890?text=Halo%20Admin%20NO%20FACE%20LAB%2C%20saya%20mau%20tanya"
+              }
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-[#D7FF00]"
+            >
+              Hubungi Admin
+            </a>
             <Link href="/login" className="transition hover:text-[#D7FF00]">
               Masuk Member
             </Link>

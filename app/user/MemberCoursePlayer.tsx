@@ -1085,6 +1085,22 @@ export default function MemberCoursePlayer({
           </div>
         ) : (
         <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#14141A] px-4 py-3 text-xs">
+            <span className="text-white/70">
+              Kendala pembayaran QRIS atau akses belum terbuka?
+            </span>
+            <a
+              href={
+                process.env.NEXT_PUBLIC_SUPPORT_URL ||
+                "https://wa.me/6281234567890?text=Halo%20Admin%20NO%20FACE%20LAB%2C%20saya%20butuh%20bantuan%20terkait%20transaksi"
+              }
+              target="_blank"
+              rel="noreferrer"
+              className="font-extrabold text-[#D7FF00] hover:underline"
+            >
+              Hubungi Admin &rarr;
+            </a>
+          </div>
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold uppercase tracking-[0.1em] text-[#5C6B61]">
               Riwayat Transaksi Saya
@@ -1190,6 +1206,14 @@ export default function MemberCoursePlayer({
                 </span>
               </div>
             </div>
+
+            <p className="mt-3 text-[11px] leading-relaxed text-white/45">
+              Dengan melanjutkan, kamu menyetujui{" "}
+              <a href="/terms" target="_blank" rel="noreferrer" className="text-white/75 underline hover:text-[#D7FF00]">
+                Syarat &amp; Ketentuan
+              </a>{" "}
+              bahwa produk digital dengan akses instan bersifat final (non-refundable).
+            </p>
 
             <div className="mt-5 flex items-center justify-end gap-2.5">
               <button
