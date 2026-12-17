@@ -26,7 +26,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import MotionVideoShowcase, { HeroVideoDeck } from "./MotionVideoShowcase";
-import PromptPlaygroundSection from "./PromptPlaygroundSection";
 
 type TeaserGalleryItem = {
   id: number;
@@ -388,6 +387,18 @@ export default function EditorialLanding() {
               </a>
             </div>
 
+            {/* Trust Pills */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+              {["Beli sekali", "Pakai berkali-kali", "Bisa dari HP"].map((pill) => (
+                <span
+                  key={pill}
+                  className="rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-bold text-[#E4E4E7]"
+                >
+                  {pill}
+                </span>
+              ))}
+            </div>
+
             {/* Quick Proof Stats */}
             <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-[#A1A1AA] lg:justify-start">
               <span className="inline-flex items-center gap-1.5">
@@ -408,6 +419,38 @@ export default function EditorialLanding() {
           {/* Right Column: Interactive 9:16 Fanned Video Deck */}
           <div className="flex flex-col items-center">
             <HeroVideoDeck />
+          </div>
+        </div>
+
+        {/* 6-Card Tilted Fan Video Showcase Strip (Ultra-Lightweight < 450KB total) */}
+        <div className="mx-auto mt-12 max-w-6xl overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-w-max items-center justify-center gap-3 px-4 py-4 sm:gap-4">
+            {[
+              { label: "Konten Misteri", src: "/videos/showcase/enfield-preview.mp4", tilt: "-rotate-3 translate-y-2" },
+              { label: "Motion 3D", src: "/videos/showcase/bukit-3d.mp4", tilt: "rotate-2 -translate-y-1" },
+              { label: "Stickman 2D", src: "/videos/showcase/pulang.mp4", tilt: "-rotate-2 translate-y-2" },
+              { label: "3D Camera", src: "/videos/showcase/tanjakan-3d.mp4", tilt: "rotate-2 -translate-y-2" },
+              { label: "AI Motion", src: "/videos/showcase/heyjasz-motion.mp4", tilt: "-rotate-2 translate-y-1" },
+              { label: "Animasi Cerita", src: "/videos/showcase/an-rumah-sakit.mp4", tilt: "rotate-3 translate-y-2" },
+            ].map((card) => (
+              <div
+                key={card.label}
+                className={`group relative h-[220px] w-[132px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-[0_14px_35px_rgba(0,0,0,0.65)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:-translate-y-2 hover:border-[#D7FF00]/70 sm:h-[250px] sm:w-[152px] ${card.tilt}`}
+              >
+                <video
+                  src={card.src}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  className="h-full w-full object-cover"
+                />
+                <span className="absolute left-2 top-2 rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 text-[10px] font-extrabold text-[#D7FF00] backdrop-blur-md">
+                  {card.label}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -439,9 +482,6 @@ export default function EditorialLanding() {
 
       {/* 5-Category AI Video Showcase Carousel */}
       <MotionVideoShowcase />
-
-      {/* Interactive AI Prompt Playground */}
-      <PromptPlaygroundSection />
 
       {/* NO FACE Ecosystem & What You Get Bento */}
       <section id="materi" className="scroll-mt-24 px-4 py-12 md:px-6 md:py-20">

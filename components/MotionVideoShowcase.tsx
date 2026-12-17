@@ -28,7 +28,7 @@ export const SHOWCASE_REELS: ShowcaseReel[] = [
     title: "The Enfield Poltergeist",
     category: "Konten Misteri",
     views: "927K",
-    src: "/videos/showcase/enfield-poltergeist.mp4",
+    src: "/videos/showcase/enfield-preview.mp4",
     caption: "Storytelling misteri 9:16 dengan pacing dramatis & visual AI.",
     isHero: true,
   },
@@ -37,7 +37,7 @@ export const SHOWCASE_REELS: ShowcaseReel[] = [
     title: "Arsip Misteri: Segitiga Bermuda",
     category: "Konten Misteri",
     views: "540K",
-    src: "/videos/showcase/segitiga-bermuda.mp4",
+    src: "/videos/showcase/bermuda-preview.mp4",
     caption: "Format narasi arsip misteri 9:16 yang langsung menahan retensi.",
   },
   {
@@ -45,7 +45,7 @@ export const SHOWCASE_REELS: ShowcaseReel[] = [
     title: "Kisah Nyata The Conjuring",
     category: "Konten Misteri",
     views: "412K",
-    src: "/videos/showcase/the-conjuring.mp4",
+    src: "/videos/showcase/conjuring-preview.mp4",
     caption: "Visual sinematik + transisi atmosfer horor faceless.",
   },
   {
@@ -53,7 +53,7 @@ export const SHOWCASE_REELS: ShowcaseReel[] = [
     title: "Kasus Anneliese Michel (60s)",
     category: "Konten Misteri",
     views: "365K",
-    src: "/videos/showcase/anneliese-michel.mp4",
+    src: "/videos/showcase/anneliese-preview.mp4",
     caption: "Pacing 60 detik padat, lighting moody & motion kamera halus.",
   },
 
