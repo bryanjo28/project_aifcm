@@ -415,7 +415,8 @@ body {
   background: radial-gradient(ellipse at 100% 0, rgba(155, 92, 255, 0.18) 0, transparent 62%), #16161d;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
-.dashboard-content { padding-bottom: 36px; }
+.dashboard-content { padding-bottom: 120px; }
+@media (min-width: 1024px) { .dashboard-content { padding-bottom: 36px; } }
 .dashboard-view { animation: dashboard-view-in .3s ease-out both; }
 @keyframes dashboard-view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 .course-empty-state { position: relative; padding: 36px 20px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; background: radial-gradient(ellipse at top, rgba(155, 92, 255, 0.16) 0, #16161d 65%); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5); }
