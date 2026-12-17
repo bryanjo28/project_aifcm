@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Bot,
@@ -104,8 +104,6 @@ const FAQ_ITEMS = [
 
 export default function EditorialLanding() {
   const [galleryItems, setGalleryItems] = useState<TeaserGalleryItem[]>([]);
-  const [galleryCategories, setGalleryCategories] = useState<string[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState("");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [scrolled, setScrolled] = useState(false);
   const [showFloatingCta, setShowFloatingCta] = useState(false);
@@ -168,12 +166,10 @@ export default function EditorialLanding() {
         const json = (await res.json()) as {
           ok: boolean;
           data?: TeaserGalleryItem[];
-          categories?: string[];
         };
 
         if (res.ok && json.ok && json.data) {
           setGalleryItems(json.data);
-          setGalleryCategories(json.categories ?? []);
         }
       } catch {
         // Keep landing resilient even if backend is offline
@@ -208,12 +204,7 @@ export default function EditorialLanding() {
     return () => observer.disconnect();
   }, []);
 
-  const visibleGallery = useMemo(() => {
-    const filtered = selectedCategory
-      ? galleryItems.filter((item) => item.category === selectedCategory)
-      : galleryItems;
-    return filtered.slice(0, 6);
-  }, [galleryItems, selectedCategory]);
+  const visibleGallery = galleryItems.slice(0, 3);
 
   const handleCopyPrompt = async (id: number, prompt: string) => {
     try {
@@ -625,73 +616,34 @@ export default function EditorialLanding() {
       </section>
 
       {/* Futuristic Dark Glass Panel — Koleksi Gaya & Prompt */}
-      <section id="galeri" className="scroll-mt-24 px-4 py-12 md:px-6 md:py-16">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] border border-white/10 bg-gradient-to-br from-[#191526] via-[#13131A] to-[#111514] px-5 py-12 shadow-[0_24px_60px_rgba(0,0,0,0.65)] md:rounded-[44px] md:px-10 md:py-16">
+      <section id="galeri" className="scroll-mt-24 px-4 py-8 md:px-6 md:py-10">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#191526] via-[#13131A] to-[#111514] px-5 py-8 shadow-[0_24px_60px_rgba(0,0,0,0.65)] md:rounded-[36px] md:px-8 md:py-10">
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#9B5CFF]/20 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#D7FF00]/12 blur-3xl" />
 
           <div className="relative">
-            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D7FF00]/35 bg-[#D7FF00]/10 px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#D7FF00]">
                   <Sparkles size={13} />
                   Koleksi Gaya &amp; Prompt
                 </span>
-                <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#F5F5F5] md:text-5xl">
-                  Pilih gaya, salin prompt, langsung jadi.
+                <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#F5F5F5] md:text-4xl">
+                  Pilih gaya. Salin prompt.
                 </h2>
-                <p className="mt-2 max-w-xl text-sm text-[#A1A1AA]">
-                  Coba salin beberapa prompt gratis di bawah ini. Seluruh koleksi lengkap &amp; update gaya baru terbuka di Member Area.
+                <p className="mt-1.5 max-w-xl text-sm text-[#A1A1AA]">
+                  Coba prompt gratis. Koleksi lengkap ada di Member Area.
                 </p>
               </div>
 
               <Link
                 href={currentUser ? "/user" : "/register"}
-                className="btn-neon-lime inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-5 py-3 text-xs font-extrabold text-[#101010]"
+                className="btn-neon-lime inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-4 py-2.5 text-xs font-extrabold text-[#101010]"
               >
-                <span>Buka Semua di Member Area</span>
+                <span>Lihat Semua Prompt</span>
                 <ArrowRight size={14} className="shrink-0" />
               </Link>
             </div>
-
-            {/* Category filter pills (capped to 3 highlights so landing stays compact) */}
-            {galleryCategories.length > 0 ? (
-              <div className="mt-7 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory("")}
-                  className={`rounded-full border px-4 py-2 text-xs font-bold transition ${
-                    selectedCategory === ""
-                      ? "border-[#D7FF00] bg-[#D7FF00] text-[#101010] shadow-[0_0_16px_rgba(215,255,0,0.3)]"
-                      : "border-white/12 bg-white/5 text-[#A1A1AA] hover:border-[#9B5CFF]/60 hover:text-white"
-                  }`}
-                >
-                  Semua Gaya
-                </button>
-                {galleryCategories.slice(0, 3).map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`rounded-full border px-4 py-2 text-xs font-bold transition ${
-                      selectedCategory === cat
-                        ? "border-[#9B5CFF] bg-[#9B5CFF] text-white shadow-[0_0_16px_rgba(155,92,255,0.45)]"
-                        : "border-white/12 bg-white/5 text-[#A1A1AA] hover:border-[#9B5CFF]/60 hover:text-white"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-                {galleryCategories.length > 3 ? (
-                  <Link
-                    href={currentUser ? "/user" : "/register"}
-                    className="rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-[#A1A1AA] transition hover:border-[#D7FF00]/50 hover:text-[#D7FF00]"
-                  >
-                    +{galleryCategories.length - 3} kategori lainnya &rarr;
-                  </Link>
-                ) : null}
-              </div>
-            ) : null}
 
             {visibleGallery.length === 0 ? (
               <div className="mt-8 rounded-3xl border border-dashed border-white/15 bg-white/5 p-10 text-center text-sm font-semibold text-[#A1A1AA]">
@@ -699,7 +651,7 @@ export default function EditorialLanding() {
               </div>
             ) : (
               <>
-              <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {visibleGallery.slice(0, 3).map((item) => {
                   const isCopied = copiedGalleryId === item.id;
                   return (
@@ -737,7 +689,7 @@ export default function EditorialLanding() {
                         ) : null}
                       </div>
 
-                      <div className="flex flex-1 flex-col p-5">
+                      <div className="flex flex-1 flex-col p-4">
                         <h3 className="font-display text-base font-extrabold text-[#F5F5F5]">
                           {item.title}
                         </h3>
@@ -802,19 +754,13 @@ export default function EditorialLanding() {
                 })}
               </div>
               {galleryItems.length > 3 ? (
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#9B5CFF]/35 bg-[#151320] px-5 py-4">
-                  <p className="text-sm font-bold text-[#F5F5F5]">
-                    Tersedia lebih dari{" "}
-                    <span className="text-[#D7FF00]">
-                      100+ gaya &amp; prompt
-                    </span>{" "}
-                    lainnya di Member Area — update gaya baru setiap minggu.
-                  </p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 text-xs text-[#A1A1AA]">
+                  <span><strong className="text-[#D7FF00]">100+ gaya &amp; prompt</strong> tersedia di Member Area.</span>
                   <Link
                     href={currentUser ? "/user" : "/register"}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#D7FF00] px-4 py-2 text-xs font-extrabold text-[#101010] transition hover:brightness-110"
+                    className="inline-flex items-center gap-1 font-bold text-[#F5F5F5] underline decoration-[#D7FF00]/60 underline-offset-4 transition hover:text-[#D7FF00]"
                   >
-                    <span>Lihat Semua Gaya</span>
+                    <span>Lihat semua</span>
                     <ArrowRight size={13} />
                   </Link>
                 </div>
