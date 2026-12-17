@@ -931,7 +931,7 @@ export default function EditorialLanding() {
                 PALING LENGKAP
               </span>
               <span className="inline-flex w-fit rounded-full border border-[#9B5CFF]/50 bg-[#9B5CFF]/20 px-3 py-1 text-xs font-extrabold text-[#E7D9FF]">
-                NO FACE Lab Plus
+                NO FACE Lab PRO
               </span>
               <div className="mt-4 flex items-baseline gap-2">
                 <span className="font-display text-4xl font-extrabold text-[#D7FF00]">
