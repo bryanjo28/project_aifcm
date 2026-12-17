@@ -648,8 +648,9 @@ export default function EditorialLanding() {
                 Koleksi gaya &amp; prompt akan segera tampil di sini.
               </div>
             ) : (
+              <>
               <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {visibleGallery.map((item) => {
+                {visibleGallery.slice(0, 3).map((item) => {
                   const isCopied = copiedGalleryId === item.id;
                   return (
                     <article
@@ -749,6 +750,25 @@ export default function EditorialLanding() {
                   );
                 })}
               </div>
+              {visibleGallery.length > 3 ? (
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#9B5CFF]/35 bg-[#151320] px-5 py-4">
+                  <p className="text-sm font-bold text-[#F5F5F5]">
+                    Tersedia lebih dari{" "}
+                    <span className="text-[#D7FF00]">
+                      {visibleGallery.length}+ gaya &amp; prompt
+                    </span>{" "}
+                    lainnya di Member Area — update gaya baru setiap minggu.
+                  </p>
+                  <Link
+                    href={currentUser ? "/user" : "/register"}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#D7FF00] px-4 py-2 text-xs font-extrabold text-[#101010] transition hover:brightness-110"
+                  >
+                    <span>Lihat Semua Gaya</span>
+                    <ArrowRight size={13} />
+                  </Link>
+                </div>
+              ) : null}
+              </>
             )}
           </div>
         </div>
@@ -767,29 +787,29 @@ export default function EditorialLanding() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {/* Basic */}
+            {/* Gallery Pass — Rp20.000 / 30 hari */}
             <article className="noface-glass flex flex-col rounded-[32px] p-8">
               <span className="inline-flex w-fit rounded-full border border-[#E7D9FF]/30 bg-[#E7D9FF]/10 px-3 py-1 text-xs font-extrabold text-[#E7D9FF]">
-                NO FACE Lab Basic
+                NO FACE Club Gallery Pass
               </span>
               <div className="mt-4 flex items-baseline gap-2">
                 <span className="font-display text-4xl font-extrabold text-[#F5F5F5]">
-                  Rp159.000
+                  Rp20.000
                 </span>
                 <span className="text-xs font-semibold text-[#A1A1AA]">
-                  sekali bayar
+                  / 30 hari
                 </span>
               </div>
               <p className="mt-2 text-sm text-[#A1A1AA]">
-                Cocok buat kamu yang mau langsung mulai bikin video faceless AI pertamamu dengan rapi.
+                Cocok buat kamu yang cuma butuh akses penuh ke seluruh koleksi Prompt &amp; Style Library siap salin tanpa kelas video.
               </p>
 
               <ul className="mt-6 space-y-3 text-sm text-[#D4D4D8]">
                 {[
-                  "Kelas video praktik step-by-step",
-                  "Dashboard member + Galeri Gaya & Prompt",
-                  "File skill & template siap download",
-                  "Update materi & gaya baru gratis",
+                  "Buka 100% koleksi Galeri Gaya & Prompt siap salin",
+                  "Update gaya & prompt AI baru setiap minggu",
+                  "Aktif penuh 30 hari & bisa diperpanjang kapan saja",
+                  "Akses instan otomatis setelah bayar QRIS",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#9B5CFF]/25 text-[#E7D9FF]">
@@ -805,7 +825,7 @@ export default function EditorialLanding() {
                   href={currentUser ? "/user" : "/register"}
                   className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/8 px-6 py-3.5 text-sm font-extrabold text-[#F5F5F5] transition hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
                 >
-                  <span>Ambil Basic • Rp159.000</span>
+                  <span>Ambil Gallery Pass • Rp20.000</span>
                   <ArrowRight size={15} className="shrink-0" />
                 </Link>
               </div>
