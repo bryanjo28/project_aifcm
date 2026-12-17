@@ -6,6 +6,8 @@ export interface Product {
   short_description: string | null;
   description: string | null;
   thumbnail_url: string | null;
+  thumbnail_b2_file_id?: string | null;
+  thumbnail_b2_file_name?: string | null;
   type: "course" | "ebook" | "template";
   access_scope?: "course" | "gallery_pass";
   duration_days?: number | null;

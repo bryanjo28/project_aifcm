@@ -10,6 +10,8 @@ type CreateProductPayload = {
   title: string;
   slug: string;
   thumbnail_url: string | null;
+  thumbnail_b2_file_id?: string | null;
+  thumbnail_b2_file_name?: string | null;
   short_description?: string;
   price: number;
   status?: "draft" | "active" | "inactive";
@@ -51,6 +53,8 @@ export default function ProductFormModal({
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
+  const [thumbnailB2FileId, setThumbnailB2FileId] = useState<string | null>(null);
+  const [thumbnailB2FileName, setThumbnailB2FileName] = useState<string | null>(null);
   const [shortDescription, setShortDescription] = useState("");
   const [price, setPrice] = useState<string>("0");
   const [status, setStatus] = useState<ProductStatus>("draft");
@@ -73,6 +77,8 @@ export default function ProductFormModal({
       setTitle(product.title ?? "");
       setSlug(product.slug ?? "");
       setThumbnailUrl(product.thumbnail_url ?? "");
+      setThumbnailB2FileId(product.thumbnail_b2_file_id ?? null);
+      setThumbnailB2FileName(product.thumbnail_b2_file_name ?? null);
       setShortDescription(product.short_description ?? "");
       setPrice(String(product.price ?? "0"));
       setStatus(product.status ?? "draft");
@@ -85,6 +91,8 @@ export default function ProductFormModal({
     setTitle("");
     setSlug("");
     setThumbnailUrl("");
+    setThumbnailB2FileId(null);
+    setThumbnailB2FileName(null);
     setShortDescription("");
     setPrice("0");
     setStatus("draft");
@@ -205,7 +213,7 @@ export default function ProductFormModal({
       const json = (await res.json()) as {
         ok: boolean;
         message?: string;
-        data?: { preview_url?: string };
+        data?: { preview_url?: string; file_id?: string; file_name?: string };
       };
 
       if (!res.ok || !json.ok || !json.data?.preview_url) {
@@ -213,7 +221,28 @@ export default function ProductFormModal({
         return;
       }
 
+      if (
+        thumbnailB2FileId &&
+        thumbnailB2FileName &&
+        thumbnailB2FileId !== product?.thumbnail_b2_file_id
+      ) {
+        void fetch(`${apiBaseUrl}/api/v1/gallery/asset`, {
+          method: "DELETE",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "x-csrf-token": getCsrfToken(),
+          },
+          body: JSON.stringify({
+            file_id: thumbnailB2FileId,
+            file_name: thumbnailB2FileName,
+          }),
+        }).catch(() => {});
+      }
+
       setThumbnailUrl(json.data.preview_url);
+      setThumbnailB2FileId(json.data.file_id ?? null);
+      setThumbnailB2FileName(json.data.file_name ?? null);
       toast.success("Thumbnail berhasil di-upload ke CDN!");
     } catch (error) {
       console.error(error);
@@ -255,6 +284,8 @@ export default function ProductFormModal({
       title: title.trim(),
       slug: finalSlug,
       thumbnail_url: thumbnailUrl.trim() || null,
+      thumbnail_b2_file_id: thumbnailUrl.trim() ? thumbnailB2FileId : null,
+      thumbnail_b2_file_name: thumbnailUrl.trim() ? thumbnailB2FileName : null,
       short_description: shortDescription.trim()
         ? shortDescription.trim()
         : undefined,
@@ -414,7 +445,32 @@ export default function ProductFormModal({
                 {/^https?:\/\//i.test(thumbnailUrl.trim()) ? (
                   <button
                     type="button"
-                    onClick={() => setThumbnailUrl("")}
+                    onClick={() => {
+                      if (
+                        thumbnailB2FileId &&
+                        thumbnailB2FileName &&
+                        thumbnailB2FileId !== product?.thumbnail_b2_file_id
+                      ) {
+                        const apiBaseUrl =
+                          process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+                          "http://localhost:4000";
+                        void fetch(`${apiBaseUrl}/api/v1/gallery/asset`, {
+                          method: "DELETE",
+                          credentials: "include",
+                          headers: {
+                            "Content-Type": "application/json",
+                            "x-csrf-token": getCsrfToken(),
+                          },
+                          body: JSON.stringify({
+                            file_id: thumbnailB2FileId,
+                            file_name: thumbnailB2FileName,
+                          }),
+                        }).catch(() => {});
+                      }
+                      setThumbnailUrl("");
+                      setThumbnailB2FileId(null);
+                      setThumbnailB2FileName(null);
+                    }}
                     className="text-xs font-bold text-red-400 hover:underline"
                   >
                     Hapus

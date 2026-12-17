@@ -755,7 +755,7 @@ export default function EditorialLanding() {
                   <p className="text-sm font-bold text-[#F5F5F5]">
                     Tersedia lebih dari{" "}
                     <span className="text-[#D7FF00]">
-                      {visibleGallery.length}+ gaya &amp; prompt
+                      100+ gaya &amp; prompt
                     </span>{" "}
                     lainnya di Member Area — update gaya baru setiap minggu.
                   </p>
@@ -841,7 +841,7 @@ export default function EditorialLanding() {
               </span>
               <div className="mt-4 flex items-baseline gap-2">
                 <span className="font-display text-4xl font-extrabold text-[#D7FF00]">
-                  Rp199.000
+                  Rp159.000
                 </span>
                 <span className="text-xs font-semibold text-[#A1A1AA]">
                   sekali bayar
@@ -872,7 +872,7 @@ export default function EditorialLanding() {
                   href={currentUser ? "/user" : "/register"}
                   className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-6 py-3.5 text-sm font-extrabold text-[#101010]"
                 >
-                  <span>Ambil Plus • Rp199.000</span>
+                  <span>Ambil Plus • Rp159.000</span>
                   <ArrowRight size={15} className="shrink-0" />
                 </Link>
               </div>
