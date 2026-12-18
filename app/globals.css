@@ -57,11 +57,10 @@ body {
 .noface-glass {
   background: linear-gradient(
     180deg,
-    rgba(25, 25, 33, 0.86) 0%,
-    rgba(16, 16, 21, 0.92) 100%
+    rgba(25, 25, 33, 0.96) 0%,
+    rgba(16, 16, 21, 0.98) 100%
   );
   border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(18px);
 }
 
 .btn-neon-lime {

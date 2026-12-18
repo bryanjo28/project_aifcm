@@ -333,16 +333,16 @@ export default function EditorialLanding() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-24 mx-auto hidden h-[360px] max-w-6xl xl:block"
         >
-          <div className="absolute -left-14 top-4 flex h-12 w-12 -rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/95 p-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.65)] backdrop-blur-md">
+          <div className="absolute -left-14 top-4 flex h-12 w-12 -rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E] p-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
             <img src="/brand/ai-logos/claude.webp" alt="Claude" className="h-full w-full object-contain" />
           </div>
           <div className="absolute left-[45%] -top-4 flex h-11 w-11 rotate-6 items-center justify-center rounded-2xl border border-white/20 bg-white p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
             <img src="/brand/ai-logos/chatgpt.webp" alt="ChatGPT" className="h-full w-full object-contain" />
           </div>
-          <div className="absolute -right-10 top-6 flex h-12 w-12 rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/95 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.65)] backdrop-blur-md">
+          <div className="absolute -right-10 top-6 flex h-12 w-12 rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E] p-2 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
             <img src="/brand/ai-logos/blender.webp" alt="Blender" className="h-full w-full object-contain" />
           </div>
-          <div className="absolute -right-12 top-60 flex h-12 w-12 -rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E]/95 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.65)] backdrop-blur-md">
+          <div className="absolute -right-12 top-60 flex h-12 w-12 -rotate-12 items-center justify-center rounded-2xl border border-white/15 bg-[#15151E] p-2 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
             <img src="/brand/ai-logos/roblox-studio.webp" alt="Roblox Studio" className="h-full w-full object-contain" />
           </div>
         </div>
@@ -429,46 +429,40 @@ export default function EditorialLanding() {
           </div>
         </div>
 
-        {/* Clean 5-Format Quick Overview Bar (replaces heavy 5-video strip) */}
-        <div className="mx-auto mt-10 max-w-6xl">
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+        {/* Ultra-Lightweight 5-Card Tilted Video Strip (SmartVideo + WebP Posters, ~330KB total) */}
+        <div className="mx-auto mt-12 max-w-6xl overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-w-max items-center justify-center gap-3.5 px-4 py-6 sm:gap-5">
             {[
-              { tag: "01", label: "Konten Misteri", note: "Arsip & storytelling 9:16" },
-              { tag: "02", label: "Motion 3D", note: "Blender + AI workflow" },
-              { tag: "03", label: "Stickman 2D", note: "Format viral edukasi" },
-              { tag: "04", label: "AI Motion", note: "Auto-edit & skill pack" },
-              { tag: "05", label: "Animasi Cerita", note: "Anime AI sinematik" },
-            ].map((item) => (
-              <a
-                key={item.label}
-                href="#contoh-video"
-                className="group flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#14141B]/90 px-4 py-3 transition hover:border-[#D7FF00]/55 hover:bg-[#191922]"
+              { label: "Konten Misteri", src: "/videos/showcase/enfield-preview.mp4", poster: "/videos/showcase/enfield-preview.webp", tilt: "-rotate-3 translate-y-3" },
+              { label: "Motion 3D", src: "/videos/showcase/bukit-3d.mp4", poster: "/videos/showcase/bukit-3d.webp", tilt: "-rotate-1 translate-y-1" },
+              { label: "Stickman 2D", src: "/videos/showcase/pulang.mp4", poster: "/videos/showcase/pulang.webp", tilt: "rotate-0 -translate-y-2 border-[#D7FF00]/45 shadow-[0_18px_45px_rgba(215,255,0,0.14)]" },
+              { label: "AI Motion", src: "/videos/showcase/heyjasz-motion.mp4", poster: "/videos/showcase/heyjasz-motion.webp", tilt: "rotate-1 translate-y-1" },
+              { label: "Animasi Cerita", src: "/videos/showcase/an-rumah-sakit.mp4", poster: "/videos/showcase/an-rumah-sakit.webp", tilt: "rotate-3 translate-y-3" },
+            ].map((card) => (
+              <div
+                key={card.label}
+                className={`group relative h-[260px] w-[152px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-[0_16px_40px_rgba(0,0,0,0.7)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:-translate-y-3 hover:border-[#D7FF00]/75 sm:h-[310px] sm:w-[186px] ${card.tilt}`}
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[10px] font-bold text-[#D7FF00]">
-                      {item.tag}
-                    </span>
-                    <span className="truncate text-xs font-extrabold text-[#F5F5F5]">
-                      {item.label}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 truncate text-[11px] text-[#A1A1AA]">
-                    {item.note}
-                  </p>
-                </div>
-                <ArrowRight
-                  size={14}
-                  className="shrink-0 text-white/35 transition group-hover:translate-x-0.5 group-hover:text-[#D7FF00]"
+                <SmartVideo
+                  src={card.src}
+                  poster={card.poster}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="h-full w-full object-cover"
                 />
-              </a>
+                <span className="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/85 px-2.5 py-0.5 text-[10px] font-extrabold text-[#D7FF00]">
+                  {card.label}
+                </span>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
       {/* Full-Width Edge-to-Edge Futuristic Neon Marquee Ribbon */}
-      <div className="relative w-full overflow-hidden border-y border-white/10 bg-[#14141B]/95 py-3.5 backdrop-blur-md">
+      <div className="relative w-full overflow-hidden border-y border-white/10 bg-[#14141B] py-3.5">
         <div className="animate-marquee flex items-center gap-8 px-4">
           {[
             ...STYLE_MARQUEE_ITEMS,

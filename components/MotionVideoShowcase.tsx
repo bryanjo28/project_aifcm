@@ -177,12 +177,75 @@ const SHOWCASE_CATEGORIES = [
 export function HeroVideoDeck() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [unmutedId, setUnmutedId] = useState<string | null>(null);
-  const deckItems = SHOWCASE_REELS.filter((item) => item.isHero);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const isHoveredRef = useRef(false);
+  const isVisibleRef = useRef(true);
+  const deckItems = useMemo(
+    () => SHOWCASE_REELS.filter((item) => item.isHero),
+    []
+  );
+
+  // Track visibility so auto-advance pauses when hero scrolls out of view
+  useEffect(() => {
+    const el = deckRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisibleRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Auto-advance hero deck every 4.5s (pauses on hover, unmute, offscreen, hidden tab, or reduced motion)
+  useEffect(() => {
+    if (deckItems.length <= 1) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      if (
+        isHoveredRef.current ||
+        !isVisibleRef.current ||
+        document.hidden ||
+        unmutedId !== null
+      ) {
+        return;
+      }
+      setActiveIndex((prev) => (prev + 1) % deckItems.length);
+    }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, [activeIndex, deckItems.length, unmutedId]);
 
   return (
-    <div className="relative mx-auto flex h-[395px] w-full max-w-[330px] items-center justify-center sm:h-[470px] sm:max-w-[420px]">
-      {/* Cyber Neon Lime + Violet glow behind fanned cards */}
-      <div className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-[#9B5CFF]/35 via-[#D7FF00]/20 to-[#9B5CFF]/30 blur-3xl" />
+    <div
+      ref={deckRef}
+      onMouseEnter={() => {
+        isHoveredRef.current = true;
+      }}
+      onMouseLeave={() => {
+        isHoveredRef.current = false;
+      }}
+      className="relative mx-auto flex h-[395px] w-full max-w-[330px] items-center justify-center sm:h-[470px] sm:max-w-[420px]"
+    >
+      {/* Lightweight radial glow behind fanned cards (zero GPU blur filter) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-4 rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 45%, rgba(155,92,255,0.28) 0%, rgba(215,255,0,0.12) 42%, rgba(16,16,16,0) 72%)",
+        }}
+      />
 
       {deckItems.map((reel, idx) => {
         const offset = (idx - activeIndex + deckItems.length) % deckItems.length;
@@ -210,6 +273,7 @@ export function HeroVideoDeck() {
           >
             <SmartVideo
               src={reel.src}
+              poster={reel.src.replace(/\.mp4$/, ".webp")}
               autoPlay
               active={isFront}
               priority={isFront}
@@ -252,7 +316,7 @@ export function HeroVideoDeck() {
       })}
 
       {/* Deck dots selector */}
-      <div className="absolute -bottom-2 z-40 flex items-center gap-2 rounded-full border border-white/15 bg-[#16161C]/90 px-3.5 py-1.5 shadow-lg backdrop-blur-md">
+      <div className="absolute -bottom-2 z-40 flex items-center gap-2 rounded-full border border-white/15 bg-[#16161C]/95 px-3.5 py-1.5 shadow-lg">
         {deckItems.map((reel, idx) => (
           <button
             key={reel.id}
@@ -340,7 +404,7 @@ export default function MotionVideoShowcase() {
   }, [baseReels]);
 
   const sectionRef = useRef<HTMLElement>(null);
-  const isSectionVisibleRef = useRef(false);
+  const isSectionVisibleRef = useRef(true);
 
   // Only run rAF auto-scroll while the showcase section is actually in viewport
   useEffect(() => {
