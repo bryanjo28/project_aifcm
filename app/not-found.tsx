@@ -9,7 +9,7 @@ export default function NotFound() {
       />
 
       <img
-        src="/brand/nofacelab-mascot.png"
+        src="/brand/nofacelab-mascot.webp"
         alt="NO FACE LAB"
         className="h-20 w-20 rounded-2xl border border-white/15 bg-[#14141A] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
       />

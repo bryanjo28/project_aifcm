@@ -10,6 +10,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import SmartVideo from "./SmartVideo";
 
 export type ShowcaseReel = {
   id: string;
@@ -173,42 +174,6 @@ const SHOWCASE_CATEGORIES = [
   "AI Motion & Edit",
 ] as const;
 
-function HeroDeckVideo({
-  src,
-  isFront,
-  isMuted,
-}: {
-  src: string;
-  isFront: boolean;
-  isMuted: boolean;
-}) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-    if (isFront) {
-      el.play().catch(() => {
-        // Ignore mobile autoplay restrictions if any
-      });
-    } else {
-      el.pause();
-    }
-  }, [isFront]);
-
-  return (
-    <video
-      ref={videoRef}
-      src={src}
-      loop
-      muted={isMuted}
-      playsInline
-      preload={isFront ? "auto" : "metadata"}
-      className="h-full w-full object-cover"
-    />
-  );
-}
-
 export function HeroVideoDeck() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [unmutedId, setUnmutedId] = useState<string | null>(null);
@@ -243,11 +208,18 @@ export function HeroVideoDeck() {
             }}
             className={`absolute aspect-[9/16] w-[205px] overflow-hidden rounded-[26px] border-2 bg-[#101010] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[248px] sm:rounded-[28px] ${positionClasses}`}
           >
-            <HeroDeckVideo src={reel.src} isFront={isFront} isMuted={isMuted} />
+            <SmartVideo
+              src={reel.src}
+              autoPlay
+              active={isFront}
+              priority={isFront}
+              muted={isMuted}
+              className="h-full w-full object-cover"
+            />
 
             {/* Top gradient & Mute button */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/70 to-transparent" />
-            <div className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-bold text-[#E7D9FF] backdrop-blur-md">
+            <div className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/80 px-2.5 py-1 text-[10px] font-bold text-[#E7D9FF]">
               {reel.category}
             </div>
 
@@ -259,7 +231,7 @@ export function HeroVideoDeck() {
                   e.stopPropagation();
                   setUnmutedId(isMuted ? reel.id : null);
                 }}
-                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/65 text-[#F5F5F5] backdrop-blur-md transition hover:scale-110 hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
+                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/80 text-[#F5F5F5] transition hover:scale-110 hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
               >
                 {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
               </button>
@@ -267,7 +239,7 @@ export function HeroVideoDeck() {
 
             {/* Bottom info overlay */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-3.5 text-left text-[#F5F5F5]">
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold backdrop-blur-md">
+              <span className="inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-bold">
                 <Eye size={11} className="text-[#D7FF00]" />
                 {reel.views}
               </span>
@@ -367,7 +339,29 @@ export default function MotionVideoShowcase() {
     };
   }, [baseReels]);
 
-  // Smooth continuous auto-scroll; pauses on hover, drag, unmute, or reduced motion
+  const sectionRef = useRef<HTMLElement>(null);
+  const isSectionVisibleRef = useRef(false);
+
+  // Only run rAF auto-scroll while the showcase section is actually in viewport
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === "undefined") {
+      isSectionVisibleRef.current = true;
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isSectionVisibleRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  // Smooth continuous auto-scroll; pauses on offscreen, hidden tab, hover, drag, unmute, or reduced motion
   useEffect(() => {
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -383,7 +377,14 @@ export default function MotionVideoShowcase() {
       lastTime = now;
 
       const el = scrollerRef.current;
-      if (el && !isHoveredRef.current && !isDraggingRef.current && unmutedKey === null) {
+      if (
+        el &&
+        isSectionVisibleRef.current &&
+        !document.hidden &&
+        !isHoveredRef.current &&
+        !isDraggingRef.current &&
+        unmutedKey === null
+      ) {
         autoScrollAccRef.current += speedPxPerSec * dt;
         const step = Math.floor(autoScrollAccRef.current);
         if (step >= 1) {
@@ -447,7 +448,11 @@ export default function MotionVideoShowcase() {
   };
 
   return (
-    <section id="contoh-video" className="relative scroll-mt-24 px-4 py-12 md:px-6 md:py-20">
+    <section
+      ref={sectionRef}
+      id="contoh-video"
+      className="relative scroll-mt-24 px-4 py-12 md:px-6 md:py-20"
+    >
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
@@ -542,19 +547,18 @@ export default function MotionVideoShowcase() {
                     className="group w-[215px] shrink-0 sm:w-[258px]"
                   >
                     <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[26px] border border-white/12 bg-[#17171D] shadow-[0_14px_34px_rgba(0,0,0,0.5)] transition duration-300 group-hover:-translate-y-1.5 group-hover:border-[#D7FF00]/70 group-hover:shadow-[0_22px_48px_rgba(215,255,0,0.14)]">
-                      <video
+                      <SmartVideo
                         src={reel.src}
                         autoPlay
                         loop
                         muted={isMuted}
                         playsInline
-                        preload="metadata"
                         draggable={false}
                         className="pointer-events-none h-full w-full object-cover"
                       />
 
                       <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/70 to-transparent" />
-                      <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-bold text-[#E7D9FF] backdrop-blur-md">
+                      <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/80 px-2.5 py-1 text-[10px] font-bold text-[#E7D9FF]">
                         {reel.category}
                       </span>
 
@@ -563,9 +567,9 @@ export default function MotionVideoShowcase() {
                         aria-label={isMuted ? "Nyalakan suara" : "Matikan suara"}
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={() => setUnmutedKey(isMuted ? instanceKey : null)}
-                        className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition hover:scale-110 ${
+                        className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border transition hover:scale-110 ${
                           isMuted
-                            ? "border-white/15 bg-black/65 text-[#F5F5F5] hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
+                            ? "border-white/15 bg-black/80 text-[#F5F5F5] hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
                             : "border-[#D7FF00] bg-[#D7FF00] text-[#101010]"
                         }`}
                       >
@@ -573,7 +577,7 @@ export default function MotionVideoShowcase() {
                       </button>
 
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-3.5 text-white">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-md">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-bold">
                           <Eye size={11} className="text-[#D7FF00]" />
                           {reel.views}
                         </span>

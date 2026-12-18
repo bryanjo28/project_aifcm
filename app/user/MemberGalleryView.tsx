@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Copy, Download, Film, Image as ImageIcon, Lock, Search, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
+import SmartVideo from "@/components/SmartVideo";
 
 type PublicGalleryItem = {
   id: number;
@@ -252,13 +253,13 @@ export default function MemberGalleryView() {
               <article key={item.id} className="catalog-card overflow-hidden">
                 <div className="relative h-48 w-full overflow-hidden bg-[#0E0E12]">
                   {item.media_type === "video" ? (
-                    <video
+                    <SmartVideo
                       src={item.preview_url}
+                      autoPlay={false}
                       controls
                       muted
                       loop
                       playsInline
-                      preload="metadata"
                       className="h-full w-full object-cover"
                     />
                   ) : (

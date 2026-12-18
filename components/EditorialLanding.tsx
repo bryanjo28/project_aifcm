@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Bot,
@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { HeroVideoDeck } from "./MotionVideoShowcase";
+import SmartVideo from "./SmartVideo";
 
 type TeaserGalleryItem = {
   id: number;
@@ -159,7 +160,7 @@ export default function EditorialLanding() {
           "http://localhost:4000";
 
         const res = await fetch(
-          `${apiBaseUrl}/api/v1/public/gallery?page=1&limit=12`,
+          `${apiBaseUrl}/api/v1/public/gallery?page=1&limit=3`,
           { cache: "no-store" }
         );
 
@@ -177,31 +178,6 @@ export default function EditorialLanding() {
     };
 
     void loadTeaserGallery();
-  }, []);
-
-  const heroFanRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const container = heroFanRef.current;
-    if (!container || typeof IntersectionObserver === "undefined") return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const isVisible = entries[0]?.isIntersecting ?? true;
-        const videos = container.querySelectorAll("video");
-        videos.forEach((video) => {
-          if (isVisible) {
-            void video.play().catch(() => {});
-          } else {
-            video.pause();
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    observer.observe(container);
-    return () => observer.disconnect();
   }, []);
 
   const visibleGallery = galleryItems.slice(0, 3);
@@ -239,7 +215,7 @@ export default function EditorialLanding() {
             className="inline-flex shrink-0 items-center gap-2.5 text-xs font-extrabold tracking-[0.14em] text-[#F5F5F5]"
           >
             <img
-              src="/brand/nofacelab-mascot.png"
+              src="/brand/nofacelab-mascot.webp"
               alt="NO FACE LAB"
               className="h-8 w-8 rounded-full border border-[#D7FF00]/60 bg-[#101010] object-cover shadow-[0_0_14px_rgba(215,255,0,0.3)]"
             />
@@ -453,36 +429,39 @@ export default function EditorialLanding() {
           </div>
         </div>
 
-        {/* 5-Card Tilted Fan Video Showcase Strip (Symmetric, Bigger, < 360KB total) */}
-        <div
-          ref={heroFanRef}
-          className="mx-auto mt-12 max-w-6xl overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          <div className="flex min-w-max items-center justify-center gap-3.5 px-4 py-6 sm:gap-5">
+        {/* Clean 5-Format Quick Overview Bar (replaces heavy 5-video strip) */}
+        <div className="mx-auto mt-10 max-w-6xl">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             {[
-              { label: "Konten Misteri", src: "/videos/showcase/enfield-preview.mp4", tilt: "-rotate-3 translate-y-3" },
-              { label: "Motion 3D", src: "/videos/showcase/bukit-3d.mp4", tilt: "-rotate-1 translate-y-1" },
-              { label: "Stickman 2D", src: "/videos/showcase/pulang.mp4", tilt: "rotate-0 -translate-y-2 border-[#D7FF00]/45 shadow-[0_18px_45px_rgba(215,255,0,0.14)]" },
-              { label: "AI Motion", src: "/videos/showcase/heyjasz-motion.mp4", tilt: "rotate-1 translate-y-1" },
-              { label: "Animasi Cerita", src: "/videos/showcase/an-rumah-sakit.mp4", tilt: "rotate-3 translate-y-3" },
-            ].map((card) => (
-              <div
-                key={card.label}
-                className={`group relative h-[260px] w-[152px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-[0_16px_40px_rgba(0,0,0,0.7)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:-translate-y-3 hover:border-[#D7FF00]/75 sm:h-[310px] sm:w-[186px] ${card.tilt}`}
+              { tag: "01", label: "Konten Misteri", note: "Arsip & storytelling 9:16" },
+              { tag: "02", label: "Motion 3D", note: "Blender + AI workflow" },
+              { tag: "03", label: "Stickman 2D", note: "Format viral edukasi" },
+              { tag: "04", label: "AI Motion", note: "Auto-edit & skill pack" },
+              { tag: "05", label: "Animasi Cerita", note: "Anime AI sinematik" },
+            ].map((item) => (
+              <a
+                key={item.label}
+                href="#contoh-video"
+                className="group flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#14141B]/90 px-4 py-3 transition hover:border-[#D7FF00]/55 hover:bg-[#191922]"
               >
-                <video
-                  src={card.src}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  className="h-full w-full object-cover"
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono text-[10px] font-bold text-[#D7FF00]">
+                      {item.tag}
+                    </span>
+                    <span className="truncate text-xs font-extrabold text-[#F5F5F5]">
+                      {item.label}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[11px] text-[#A1A1AA]">
+                    {item.note}
+                  </p>
+                </div>
+                <ArrowRight
+                  size={14}
+                  className="shrink-0 text-white/35 transition group-hover:translate-x-0.5 group-hover:text-[#D7FF00]"
                 />
-                <span className="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/75 px-2.5 py-0.5 text-[10px] font-extrabold text-[#D7FF00] backdrop-blur-md">
-                  {card.label}
-                </span>
-              </div>
+              </a>
             ))}
           </div>
         </div>
@@ -661,13 +640,13 @@ export default function EditorialLanding() {
                     >
                       <div className="relative aspect-video w-full overflow-hidden bg-[#101010]">
                         {item.media_type === "video" ? (
-                          <video
+                          <SmartVideo
                             src={item.preview_url}
+                            autoPlay={false}
                             muted
                             loop
                             playsInline
                             controls
-                            preload="metadata"
                             className="h-full w-full object-cover"
                           />
                         ) : (
@@ -679,7 +658,7 @@ export default function EditorialLanding() {
                           />
                         )}
                         <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/65 to-transparent" />
-                        <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase text-[#E7D9FF] backdrop-blur-md">
+                        <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/80 px-2.5 py-1 text-[10px] font-bold uppercase text-[#E7D9FF]">
                           {item.category}
                         </span>
                         {item.is_preview ? (
@@ -971,7 +950,7 @@ export default function EditorialLanding() {
                   href={currentUser ? "/user" : "/register"}
                   className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-6 py-3.5 text-sm font-extrabold text-[#101010]"
                 >
-                  <span>Ambil Plus • Rp159.000</span>
+                  <span>Ambil Pro • Rp159.000</span>
                   <ArrowRight size={15} className="shrink-0" />
                 </Link>
               </div>
@@ -1038,7 +1017,7 @@ export default function EditorialLanding() {
           <div className="relative flex flex-col items-center justify-between gap-7 text-center md:flex-row md:text-left">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <img
-                src="/brand/nofacelab-mascot.png"
+                src="/brand/nofacelab-mascot.webp"
                 alt="NO FACE LAB Mascot"
                 className="h-20 w-20 shrink-0 rounded-3xl border-2 border-[#D7FF00]/65 bg-[#101010] object-cover shadow-[0_0_30px_rgba(215,255,0,0.22)]"
               />
@@ -1072,7 +1051,7 @@ export default function EditorialLanding() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <img
-              src="/brand/nofacelab-emblem.png"
+              src="/brand/nofacelab-emblem.webp"
               alt="NO FACE LAB — AI × Tools × Experiments × Automation"
               className="h-12 w-auto rounded-xl object-contain"
             />

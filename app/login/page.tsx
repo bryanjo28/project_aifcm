@@ -77,7 +77,7 @@ export default function LoginPage() {
             className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#15151C]/90 px-3.5 py-2 text-xs font-extrabold tracking-[0.14em] text-[#F5F5F5] backdrop-blur-md transition hover:border-[#D7FF00]"
           >
             <img
-              src="/brand/nofacelab-mascot.png"
+              src="/brand/nofacelab-mascot.webp"
               alt="NO FACE LAB"
               className="h-6 w-6 rounded-full border border-[#D7FF00]/60 object-cover"
             />

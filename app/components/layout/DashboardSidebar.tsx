@@ -69,7 +69,7 @@ export default function DashboardSidebar({
     <Link href="/" className="sidebar-brand" aria-label="NO FACE LAB">
       <span className="sidebar-brand-mark">
         <img
-          src="/brand/nofacelab-mascot.png"
+          src="/brand/nofacelab-mascot.webp"
           alt="NO FACE LAB"
           className="h-full w-full object-cover"
         />

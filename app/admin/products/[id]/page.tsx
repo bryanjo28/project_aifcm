@@ -3,14 +3,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
+  Check,
   FileText,
   FolderArchive,
   GripVertical,
   Link2,
+  Pencil,
   Plus,
   Share2,
   Trash2,
   Video,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import AdminSidebar from "@/app/components/layout/AdminSidebar";
@@ -361,6 +364,9 @@ export default function AdminProductDetailPage() {
   const [linkingCourse, setLinkingCourse] = useState(false);
   const [didHydrateDraft, setDidHydrateDraft] = useState(false);
   const [isInactive, setIsInactive] = useState(false);
+  const [editingCourseTitle, setEditingCourseTitle] = useState(false);
+  const [courseTitleDraft, setCourseTitleDraft] = useState("");
+  const [savingCourseTitle, setSavingCourseTitle] = useState(false);
 
   useEffect(() => {
     const init = async () => {
@@ -969,6 +975,52 @@ export default function AdminProductDetailPage() {
     );
   };
 
+  const handleStartEditCourseTitle = () => {
+    if (!course) return;
+    setCourseTitleDraft(course.title);
+    setEditingCourseTitle(true);
+  };
+
+  const handleSaveCourseTitle = async () => {
+    if (!course || savingCourseTitle) return;
+    const trimmed = courseTitleDraft.trim();
+    if (trimmed.length < 3) {
+      toast.error("Judul course minimal 3 karakter.");
+      return;
+    }
+
+    setSavingCourseTitle(true);
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000";
+
+      const res = await fetch(`${apiBaseUrl}/api/v1/courses/${course.id}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": getCsrfToken(),
+        },
+        body: JSON.stringify({ title: trimmed }),
+      });
+
+      const json = (await res.json()) as { ok?: boolean; message?: string };
+      if (!res.ok || !json.ok) {
+        toast.error(json.message ?? "Gagal memperbarui judul course.");
+        return;
+      }
+
+      setCourse((prev) => (prev ? { ...prev, title: trimmed } : prev));
+      setEditingCourseTitle(false);
+      toast.success("Judul course berhasil diperbarui.");
+    } catch (error) {
+      console.error(error);
+      toast.error("Terjadi error saat menyimpan judul course.");
+    } finally {
+      setSavingCourseTitle(false);
+    }
+  };
+
   if (checkingAuth || loadingProduct || loadingCourse || loadingModules) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#101010] px-6 text-[#F5F5F5]">
@@ -1015,9 +1067,59 @@ export default function AdminProductDetailPage() {
 
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="max-w-4xl text-2xl font-extrabold tracking-tight text-[#111111] lg:text-3xl">
-                        {pageTitle}
-                      </h1>
+                      {!isGalleryPass && course && editingCourseTitle ? (
+                        <form
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            void handleSaveCourseTitle();
+                          }}
+                          className="flex flex-wrap items-center gap-2"
+                        >
+                          <input
+                            type="text"
+                            value={courseTitleDraft}
+                            onChange={(event) => setCourseTitleDraft(event.target.value)}
+                            disabled={savingCourseTitle}
+                            autoFocus
+                            className="w-72 rounded-xl border border-[#D7FF00] bg-[#0E0E12] px-3 py-1.5 text-lg font-extrabold text-white outline-none sm:w-96"
+                            placeholder="Judul course"
+                          />
+                          <button
+                            type="submit"
+                            disabled={savingCourseTitle}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#D7FF00] px-3.5 py-1.5 text-xs font-extrabold text-[#101010] transition hover:brightness-110 disabled:opacity-60"
+                          >
+                            <Check size={14} />
+                            {savingCourseTitle ? "Menyimpan..." : "Simpan"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingCourseTitle}
+                            onClick={() => setEditingCourseTitle(false)}
+                            className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white/80 transition hover:bg-white/10"
+                          >
+                            <X size={14} />
+                            Batal
+                          </button>
+                        </form>
+                      ) : (
+                        <>
+                          <h1 className="max-w-4xl text-2xl font-extrabold tracking-tight text-[#111111] lg:text-3xl">
+                            {pageTitle}
+                          </h1>
+                          {!isGalleryPass && course ? (
+                            <button
+                              type="button"
+                              onClick={handleStartEditCourseTitle}
+                              title="Edit judul course"
+                              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-bold text-white/80 transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
+                            >
+                              <Pencil size={12} />
+                              Edit Nama
+                            </button>
+                          ) : null}
+                        </>
+                      )}
                       {isGalleryPass ? (
                         <span className="rounded-full border border-[#9B5CFF]/40 bg-[#9B5CFF]/15 px-3 py-1 text-xs font-bold text-[#E7D9FF]">
                           Gallery Pass • {product.duration_days ?? 30} Hari
