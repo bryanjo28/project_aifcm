@@ -1043,70 +1043,114 @@ export default function EditorialLanding() {
       {/* Footer with NO FACE LAB Neon Emblem */}
       <footer className="border-t border-white/10 bg-[#0C0C10] px-4 pb-24 pt-12 md:px-6 md:pb-24">
         <div className="mx-auto max-w-6xl">
-          <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
-            <div className="flex flex-col items-center gap-2 sm:items-start">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
+            {/* Brand Column */}
+            <div className="md:col-span-5">
               <img
                 src="/brand/nofacelab-emblem.webp"
                 alt="NO FACE LAB — AI × Tools × Experiments × Automation"
-                className="h-12 w-auto rounded-xl object-contain"
+                className="h-11 w-auto rounded-xl object-contain"
               />
-              <p className="text-xs text-[#71717A]">
-                Your Skills. Your Digital Empire. • nofacelab.ai.id
+              <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#A1A1AA]">
+                Your Skills. Your Digital Empire. Platform belajar video AI faceless, skill pack siap pakai, &amp; galeri prompt Indonesia.
+              </p>
+              <p className="mt-2 font-mono text-[11px] text-[#71717A]">
+                nofacelab.ai.id
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-bold text-[#A1A1AA] sm:justify-end">
-              <a href="#materi" className="transition hover:text-[#D7FF00]">
-                Isi Kelas
-              </a>
-              <a href="#testimoni" className="transition hover:text-[#D7FF00]">
-                Testimoni
-              </a>
-              <a href="#galeri" className="transition hover:text-[#D7FF00]">
-                Galeri Prompt
-              </a>
-              <a href="#harga" className="transition hover:text-[#D7FF00]">
-                Paket
-              </a>
-              <Link href="/terms" className="transition hover:text-[#D7FF00]">
-                Syarat &amp; Ketentuan
-              </Link>
-              <Link href="/privacy" className="transition hover:text-[#D7FF00]">
-                Kebijakan Privasi
-              </Link>
-              <a
-                href={
-                  process.env.NEXT_PUBLIC_SUPPORT_URL ||
-                  "https://wa.me/6281234567890?text=Halo%20Admin%20NO%20FACE%20LAB%2C%20saya%20mau%20tanya"
-                }
-                target="_blank"
-                rel="noreferrer"
-                className="transition hover:text-[#D7FF00]"
-              >
-                Hubungi Admin
-              </a>
-              <Link href="/login" className="transition hover:text-[#D7FF00]">
-                Masuk Member
-              </Link>
+            {/* Links Columns */}
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:col-span-7">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/50">
+                  Jelajahi
+                </p>
+                <ul className="mt-3 space-y-2.5 text-xs font-semibold text-[#A1A1AA]">
+                  <li>
+                    <a href="#materi" className="transition hover:text-[#D7FF00]">
+                      Isi Kelas
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#galeri" className="transition hover:text-[#D7FF00]">
+                      Galeri Prompt
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#testimoni" className="transition hover:text-[#D7FF00]">
+                      Testimoni
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#harga" className="transition hover:text-[#D7FF00]">
+                      Paket &amp; Harga
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/50">
+                  Member &amp; Bantuan
+                </p>
+                <ul className="mt-3 space-y-2.5 text-xs font-semibold text-[#A1A1AA]">
+                  <li>
+                    <Link href="/login" className="transition hover:text-[#D7FF00]">
+                      Masuk Member
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/register" className="transition hover:text-[#D7FF00]">
+                      Daftar Akun
+                    </Link>
+                  </li>
+                  <li>
+                    <a
+                      href={
+                        process.env.NEXT_PUBLIC_SUPPORT_URL ||
+                        "https://wa.me/6281234567890?text=Halo%20Admin%20NO%20FACE%20LAB%2C%20saya%20mau%20tanya"
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                      className="transition hover:text-[#D7FF00]"
+                    >
+                      Hubungi Admin
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="col-span-2 sm:col-span-1">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/50">
+                  Kebijakan
+                </p>
+                <ul className="mt-3 space-y-2.5 text-xs font-semibold text-[#A1A1AA]">
+                  <li>
+                    <Link href="/terms" className="transition hover:text-[#D7FF00]">
+                      Syarat &amp; Ketentuan
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/privacy" className="transition hover:text-[#D7FF00]">
+                      Kebijakan Privasi
+                    </Link>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-5 text-[11px] text-[#71717A] sm:flex-row">
+          {/* Bottom Legal & Version Bar */}
+          <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 text-[11px] text-[#71717A] sm:flex-row sm:items-center">
             <p>
-              &copy; 2026 NO FACE LAB. All rights reserved. Produk digital &amp; akses instan (non-refundable).
+              &copy; 2026 NO FACE LAB. All rights reserved.
             </p>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span>Produk digital &amp; akses instan (non-refundable)</span>
+              <span>•</span>
               <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#D7FF00]">
                 v1.0.0
               </span>
-              <span>•</span>
-              <Link href="/terms" className="hover:text-[#D4D4D8]">
-                Terms
-              </Link>
-              <span>•</span>
-              <Link href="/privacy" className="hover:text-[#D4D4D8]">
-                Privacy Policy
-              </Link>
             </div>
           </div>
         </div>
