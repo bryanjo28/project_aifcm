@@ -47,9 +47,10 @@ export default function SmartVideo({
   const [shouldLoad, setShouldLoad] = useState(priority);
   const [isInView, setIsInView] = useState(priority);
 
-  // Lazy-attach src only when near viewport (vertical + horizontal)
+  // Lazy-attach src only when near viewport AND active (prevents background stacked cards from decoding video)
   useEffect(() => {
-    if (priority || shouldLoad) return;
+    if (shouldLoad) return;
+    if (!priority && !active) return;
     const el = videoRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       setShouldLoad(true);
@@ -68,7 +69,7 @@ export default function SmartVideo({
 
     loadObserver.observe(el);
     return () => loadObserver.disconnect();
-  }, [priority, shouldLoad]);
+  }, [priority, active, shouldLoad]);
 
   // Track actual visibility to play/pause cleanly
   useEffect(() => {

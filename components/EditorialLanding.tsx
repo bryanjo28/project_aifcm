@@ -91,15 +91,15 @@ const FAQ_ITEMS = [
   },
   {
     q: "Bayarnya sekali atau langganan tiap bulan?",
-    a: "Cukup sekali bayar untuk akses selamanya, termasuk update materi video baru, file skill pack, dan tambahan gaya di Galeri Prompt.",
+    a: "Fleksibel sesuai kebutuhan: Gallery Pass cukup Rp20.000 untuk akses 30 hari penuh ke semua prompt & file skill, atau ambil paket NO FACE Lab Pro (Rp159.000) cukup sekali bayar untuk akses kelas + galeri selamanya.",
   },
   {
     q: "Apa saja yang bisa di-download di dalam Member Area?",
-    a: "Selain video praktik HD, kamu bisa langsung download file skill .zip, template, panduan PDF, serta menyalin prompt siap pakai dari Galeri Gaya.",
+    a: "Selain video praktik HD, kamu bisa langsung download file skill (.zip/.md), panduan PDF, workflow setup, serta menyalin prompt siap pakai dari Galeri Gaya.",
   },
   {
-    q: "Setelah daftar, bagaimana cara membuka akses penuh kelas?",
-    a: "Buat akun gratis dulu di halaman Daftar untuk intip preview & teaser gratis. Begitu kamu ambil paket Basic atau Plus lewat QRIS, akses penuh otomatis langsung terbuka ke akunmu.",
+    q: "Setelah daftar, bagaimana cara membuka akses penuhnya?",
+    a: "Buat akun gratis dulu di halaman Daftar untuk intip teaser & prompt gratis. Setelah memilih Gallery Pass atau NO FACE Lab Pro lewat QRIS, akses langsung otomatis terbuka ke akunmu.",
   },
 ];
 
@@ -111,6 +111,7 @@ export default function EditorialLanding() {
   const [ctaDismissed, setCtaDismissed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [copiedGalleryId, setCopiedGalleryId] = useState<number | null>(null);
+  const [activeStripIdx, setActiveStripIdx] = useState<number | null>(null);
   const [currentUser, setCurrentUser] = useState<{
     name: string;
     role: "user" | "admin";
@@ -324,9 +325,9 @@ export default function EditorialLanding() {
 
       {/* Hero Section: Futuristic Neon Cyber-Lab Split + 9:16 Fanned Video Deck */}
       <section className="relative overflow-hidden px-4 pb-16 pt-28 md:px-6 md:pb-24 md:pt-32">
-        {/* Ambient Cyber Glows */}
-        <div className="pointer-events-none absolute -left-32 top-10 h-[380px] w-[380px] rounded-full bg-[#9B5CFF]/22 blur-[120px]" />
-        <div className="pointer-events-none absolute -right-24 top-24 h-[340px] w-[340px] rounded-full bg-[#D7FF00]/14 blur-[120px]" />
+        {/* Ambient Cyber Glows (zero-blur radial gradients for smooth scrolling) */}
+        <div className="pointer-events-none absolute -left-32 top-10 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(155,92,255,0.22)_0%,transparent_70%)]" />
+        <div className="pointer-events-none absolute -right-24 top-24 h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(215,255,0,0.14)_0%,transparent_70%)]" />
 
         {/* Floating Real AI Logos in Hero Top (Desktop — 4 clean balanced badges) */}
         <div
@@ -429,7 +430,7 @@ export default function EditorialLanding() {
           </div>
         </div>
 
-        {/* Ultra-Lightweight 5-Card Tilted Video Strip (SmartVideo + WebP Posters, ~330KB total) */}
+        {/* Ultra-Lightweight 5-Card Tilted Strip (WebP Posters at idle, 1 active video on hover/tap) */}
         <div className="mx-auto mt-12 max-w-6xl overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="flex min-w-max items-center justify-center gap-3.5 px-4 py-6 sm:gap-5">
             {[
@@ -438,25 +439,56 @@ export default function EditorialLanding() {
               { label: "Stickman 2D", src: "/videos/showcase/pulang.mp4", poster: "/videos/showcase/pulang.webp", tilt: "rotate-0 -translate-y-2 border-[#D7FF00]/45 shadow-[0_18px_45px_rgba(215,255,0,0.14)]" },
               { label: "AI Motion", src: "/videos/showcase/heyjasz-motion.mp4", poster: "/videos/showcase/heyjasz-motion.webp", tilt: "rotate-1 translate-y-1" },
               { label: "Animasi Cerita", src: "/videos/showcase/an-rumah-sakit.mp4", poster: "/videos/showcase/an-rumah-sakit.webp", tilt: "rotate-3 translate-y-3" },
-            ].map((card) => (
-              <div
-                key={card.label}
-                className={`group relative h-[260px] w-[152px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-[0_16px_40px_rgba(0,0,0,0.7)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:-translate-y-3 hover:border-[#D7FF00]/75 sm:h-[310px] sm:w-[186px] ${card.tilt}`}
-              >
-                <SmartVideo
-                  src={card.src}
-                  poster={card.poster}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="h-full w-full object-cover"
-                />
-                <span className="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/85 px-2.5 py-0.5 text-[10px] font-extrabold text-[#D7FF00]">
-                  {card.label}
-                </span>
-              </div>
-            ))}
+            ].map((card, idx) => {
+              const isActive = activeStripIdx === idx;
+              return (
+                <div
+                  key={card.label}
+                  onMouseEnter={() => setActiveStripIdx(idx)}
+                  onMouseLeave={() => setActiveStripIdx((prev) => (prev === idx ? null : prev))}
+                  onClick={() => setActiveStripIdx((prev) => (prev === idx ? null : idx))}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActiveStripIdx((prev) => (prev === idx ? null : idx));
+                    }
+                  }}
+                  aria-label={`Putar preview ${card.label}`}
+                  className={`group relative h-[260px] w-[152px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-[0_16px_40px_rgba(0,0,0,0.7)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:-translate-y-3 hover:border-[#D7FF00]/75 sm:h-[310px] sm:w-[186px] ${card.tilt}`}
+                >
+                  {isActive ? (
+                    <video
+                      src={card.src}
+                      poster={card.poster}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={card.poster}
+                      alt={card.label}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  )}
+                  <span className="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/85 px-2.5 py-0.5 text-[10px] font-extrabold text-[#D7FF00]">
+                    {card.label}
+                  </span>
+                  {!isActive && (
+                    <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/75 text-[#D7FF00] transition group-hover:scale-110">
+                      <Play size={11} className="ml-0.5 fill-current" />
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -534,7 +566,7 @@ export default function EditorialLanding() {
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-12">
             {/* Hero Dark Glass Card */}
             <article className="relative overflow-hidden rounded-[32px] border border-[#9B5CFF]/35 bg-gradient-to-br from-[#1B162A] via-[#15151C] to-[#121218] p-7 md:col-span-7">
-              <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#9B5CFF]/25 blur-3xl" />
+              <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(155,92,255,0.25)_0%,transparent_70%)]" />
               <div className="relative flex h-full flex-col justify-between">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D7FF00]/35 bg-[#D7FF00]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#D7FF00]">
@@ -591,8 +623,8 @@ export default function EditorialLanding() {
       {/* Futuristic Dark Glass Panel — Koleksi Gaya & Prompt */}
       <section id="galeri" className="scroll-mt-24 px-4 py-8 md:px-6 md:py-10">
         <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#191526] via-[#13131A] to-[#111514] px-5 py-8 shadow-[0_24px_60px_rgba(0,0,0,0.65)] md:rounded-[36px] md:px-8 md:py-10">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#9B5CFF]/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#D7FF00]/12 blur-3xl" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(155,92,255,0.2)_0%,transparent_70%)]" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(215,255,0,0.12)_0%,transparent_70%)]" />
 
           <div className="relative">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
@@ -749,7 +781,7 @@ export default function EditorialLanding() {
         {/* Subtle Ambient AI Glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[360px] w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(155,92,255,0.14)_0%,rgba(215,255,0,0.06)_45%,transparent_72%)] blur-3xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[360px] w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(155,92,255,0.14)_0%,rgba(215,255,0,0.06)_45%,transparent_72%)]"
         />
 
         <div className="mx-auto max-w-5xl">
@@ -1005,8 +1037,8 @@ export default function EditorialLanding() {
       {/* Closing CTA Banner with NO FACE LAB Mascot */}
       <section className="px-4 pb-16 pt-2 md:px-6 md:pb-20">
         <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[36px] border border-[#9B5CFF]/40 bg-gradient-to-br from-[#1B162C] via-[#14141C] to-[#101312] p-7 shadow-[0_24px_70px_rgba(0,0,0,0.65)] md:p-10">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#D7FF00]/16 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#9B5CFF]/22 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(215,255,0,0.16)_0%,transparent_70%)]" />
+          <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(155,92,255,0.22)_0%,transparent_70%)]" />
 
           <div className="relative flex flex-col items-center justify-between gap-7 text-center md:flex-row md:text-left">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
@@ -1108,7 +1140,7 @@ export default function EditorialLanding() {
                     <a
                       href={
                         process.env.NEXT_PUBLIC_SUPPORT_URL ||
-                        "https://wa.me/6281234567890?text=Halo%20Admin%20NO%20FACE%20LAB%2C%20saya%20mau%20tanya"
+                        "https://wa.me/6285172136908?text=Halo%20Admin%20NO%20FACE%20LAB%2C%20saya%20mau%20tanya"
                       }
                       target="_blank"
                       rel="noreferrer"
@@ -1165,9 +1197,9 @@ export default function EditorialLanding() {
                 <Zap size={13} />
               </span>
               <p className="truncate text-xs font-bold text-[#F5F5F5]">
-                <span className="hidden sm:inline">5 Format Video AI + Skill Pack • </span>
-                <span className="text-[#D7FF00]">Mulai Rp159rb</span>
-                <span className="hidden text-[#A1A1AA] sm:inline"> sekali bayar</span>
+                <span className="hidden sm:inline">100+ Galeri Prompt &amp; Skill AI • </span>
+                <span className="text-[#D7FF00]">Mulai Rp20rb</span>
+                <span className="hidden text-[#A1A1AA] sm:inline"> via QRIS</span>
               </p>
             </div>
 

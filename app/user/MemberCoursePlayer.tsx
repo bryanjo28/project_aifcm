@@ -958,6 +958,9 @@ export default function MemberCoursePlayer({
                       <div>
                         <p className="text-xs font-extrabold text-[#D7FF00]">
                           ✓ Gallery Pass Aktif • Sisa {gallerySub?.days_left} hari
+                          {gallerySub?.expires_at
+                            ? ` (s.d. ${new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(gallerySub.expires_at))})`
+                            : ""}
                         </p>
                         <p className="mt-0.5 text-xs text-white/70">
                           Seluruh koleksi Prompt &amp; Style Library sudah terbuka penuh untuk akunmu.
@@ -1092,7 +1095,7 @@ export default function MemberCoursePlayer({
             <a
               href={
                 process.env.NEXT_PUBLIC_SUPPORT_URL ||
-                "https://wa.me/6281234567890?text=Halo%20Admin%20NO%20FACE%20LAB%2C%20saya%20butuh%20bantuan%20terkait%20transaksi"
+                "https://wa.me/6285172136908?text=Halo%20Admin%20NO%20FACE%20LAB%2C%20saya%20butuh%20bantuan%20terkait%20transaksi"
               }
               target="_blank"
               rel="noreferrer"

@@ -115,6 +115,9 @@ export default function MemberGalleryView() {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D7FF00]/40 bg-[#D7FF00]/10 px-4 py-3 text-xs text-[#F5F5F5]">
           <span className="font-extrabold text-[#D7FF00]">
             ⚡ Gallery Pass Aktif • Sisa {subscription.days_left} hari
+            {subscription.expires_at
+              ? ` (s.d. ${new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(subscription.expires_at))})`
+              : ""}
           </span>
           <span className="text-[#A1A1AA]">
             Seluruh koleksi Prompt Gallery terbuka penuh untuk akunmu.

@@ -56,7 +56,7 @@ export default function PrivacyPage() {
                 <a
                   href={
                     process.env.NEXT_PUBLIC_SUPPORT_URL ||
-                    "https://wa.me/6281234567890?text=Halo%20Admin%20NO%20FACE%20LAB"
+                    "https://wa.me/6285172136908?text=Halo%20Admin%20NO%20FACE%20LAB"
                   }
                   target="_blank"
                   rel="noreferrer"
