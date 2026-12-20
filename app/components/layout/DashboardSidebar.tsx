@@ -89,6 +89,17 @@ export default function DashboardSidebar({
       <button type="button" onClick={onLogout} className="sidebar-logout" aria-label="Keluar dari akun" title="Keluar dari akun">
         <LogOut size={18} aria-hidden="true" /><span data-sidebar-label>Keluar</span>
       </button>
+      <div
+        data-sidebar-label
+        className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] text-[#71717A]"
+      >
+        <span className="font-mono font-bold text-white/50">v1.0.0</span>
+        <div className="flex items-center gap-2">
+          <Link href="/terms" className="hover:text-[#D7FF00]">Terms</Link>
+          <span>•</span>
+          <Link href="/privacy" className="hover:text-[#D7FF00]">Privacy</Link>
+        </div>
+      </div>
     </div>
   );
 

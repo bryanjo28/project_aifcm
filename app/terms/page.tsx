@@ -49,6 +49,13 @@ export default function TermsPage() {
               </p>
             </section>
           </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-[#A1A1AA]">
+            <span>NO FACE LAB • v1.0.0</span>
+            <Link href="/privacy" className="font-bold text-[#D7FF00] hover:underline">
+              Baca Kebijakan Privasi &rarr;
+            </Link>
+          </div>
         </div>
       </div>
     </main>
