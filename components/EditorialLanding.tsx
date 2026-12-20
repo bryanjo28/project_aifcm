@@ -1049,7 +1049,7 @@ export default function EditorialLanding() {
               <img
                 src="/brand/nofacelab-emblem.webp"
                 alt="NO FACE LAB — AI × Tools × Experiments × Automation"
-                className="h-11 w-auto rounded-xl object-contain"
+                className="h-12 w-auto object-contain"
               />
               <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#A1A1AA]">
                 Your Skills. Your Digital Empire. Platform belajar video AI faceless, skill pack siap pakai, &amp; galeri prompt Indonesia.
