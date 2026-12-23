@@ -7,6 +7,7 @@ export type GalleryItem = {
   style_tag: string | null;
   media_type: "image" | "video";
   preview_url: string;
+  poster_url?: string | null;
   b2_file_id: string | null;
   b2_file_name: string | null;
   b2_bucket_id: string | null;

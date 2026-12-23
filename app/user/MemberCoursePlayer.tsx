@@ -6,8 +6,10 @@ import {
   ArrowUpRight,
   BookOpen,
   Box,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Circle,
   CreditCard,
   Download,
   ExternalLink,
@@ -113,6 +115,14 @@ export default function MemberCoursePlayer({
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [activeLessonId, setActiveLessonId] = useState<number | null>(null);
   const [isPortraitVideo, setIsPortraitVideo] = useState(false);
+  const [progressSummary, setProgressSummary] = useState<
+    Record<
+      number,
+      { completed_count: number; total_lessons: number; last_lesson_id: number | null }
+    >
+  >({});
+  const [completedLessonIds, setCompletedLessonIds] = useState<number[]>([]);
+  const [togglingProgress, setTogglingProgress] = useState(false);
 
   useEffect(() => {
     setIsPortraitVideo(false);
@@ -126,7 +136,7 @@ export default function MemberCoursePlayer({
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
         "http://localhost:4000";
 
-      const [coursesRes, productsRes, ordersRes, galleryRes] = await Promise.allSettled([
+      const [coursesRes, productsRes, ordersRes, galleryRes, progressRes] = await Promise.allSettled([
         fetch(`${apiBaseUrl}/api/v1/user/my-courses`, {
           credentials: "include",
           cache: "no-store",
@@ -139,6 +149,10 @@ export default function MemberCoursePlayer({
           cache: "no-store",
         }),
         fetch(`${apiBaseUrl}/api/v1/public/gallery?page=1&limit=1`, {
+          credentials: "include",
+          cache: "no-store",
+        }),
+        fetch(`${apiBaseUrl}/api/v1/user/progress`, {
           credentials: "include",
           cache: "no-store",
         }),
@@ -190,6 +204,19 @@ export default function MemberCoursePlayer({
           };
         };
         setGallerySub(json.subscription ?? null);
+      }
+
+      if (progressRes.status === "fulfilled" && progressRes.value.ok) {
+        const json = (await progressRes.value.json()) as {
+          ok: boolean;
+          data?: Record<
+            number,
+            { completed_count: number; total_lessons: number; last_lesson_id: number | null }
+          >;
+        };
+        if (json.ok && json.data) {
+          setProgressSummary(json.data);
+        }
       }
     } catch (error) {
       console.error(error);
@@ -327,10 +354,36 @@ export default function MemberCoursePlayer({
         }
 
         setCourseDetail(json.data);
-        const firstLesson = json.data.modules
-          .flatMap((m) => m.lessons)
-          .at(0);
-        setActiveLessonId(firstLesson?.id ?? null);
+        const allLessons = json.data.modules.flatMap((m) => m.lessons);
+        let initialLessonId = allLessons.at(0)?.id ?? null;
+
+        try {
+          const progRes = await fetch(
+            `${apiBaseUrl}/api/v1/user/courses/${json.data.id}/progress`,
+            {
+              credentials: "include",
+              cache: "no-store",
+            }
+          );
+          if (progRes.ok) {
+            const progJson = (await progRes.json()) as {
+              ok?: boolean;
+              data?: { completed_lesson_ids?: number[]; last_lesson_id?: number | null };
+            };
+            const completedIds = progJson.data?.completed_lesson_ids ?? [];
+            setCompletedLessonIds(completedIds);
+            const lastId = progJson.data?.last_lesson_id ?? null;
+            if (lastId && allLessons.some((l) => l.id === lastId)) {
+              initialLessonId = lastId;
+            }
+          } else {
+            setCompletedLessonIds([]);
+          }
+        } catch {
+          setCompletedLessonIds([]);
+        }
+
+        setActiveLessonId(initialLessonId);
       } catch (error) {
         console.error(error);
         toast.error("Terjadi error saat memuat kelas.");
@@ -348,6 +401,92 @@ export default function MemberCoursePlayer({
       mod.lessons.map((lesson) => ({ moduleTitle: mod.title, lesson }))
     );
   }, [courseDetail]);
+
+  const completedSet = useMemo(() => new Set(completedLessonIds), [completedLessonIds]);
+  const completedCountInCourse = useMemo(
+    () => flatLessons.filter((item) => completedSet.has(item.lesson.id)).length,
+    [flatLessons, completedSet]
+  );
+  const courseProgressPct =
+    flatLessons.length > 0
+      ? Math.round((completedCountInCourse / flatLessons.length) * 100)
+      : 0;
+
+  const syncLessonProgress = async (
+    courseId: number,
+    lessonId: number,
+    completed?: boolean
+  ) => {
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
+
+      const res = await fetch(
+        `${apiBaseUrl}/api/v1/user/courses/${courseId}/lessons/${lessonId}/progress`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "x-csrf-token": getCsrfToken(),
+          },
+          body: JSON.stringify(typeof completed === "boolean" ? { completed } : {}),
+        }
+      );
+
+      if (!res.ok) return null;
+      const json = (await res.json()) as {
+        ok?: boolean;
+        data?: { completed_lesson_ids?: number[]; last_lesson_id?: number | null };
+      };
+      if (json.ok && json.data) {
+        const nextIds = json.data.completed_lesson_ids ?? [];
+        setCompletedLessonIds(nextIds);
+        setProgressSummary((prev) => ({
+          ...prev,
+          [courseId]: {
+            completed_count: nextIds.length,
+            total_lessons: flatLessons.length || prev[courseId]?.total_lessons || 0,
+            last_lesson_id: json.data?.last_lesson_id ?? lessonId,
+          },
+        }));
+        return nextIds;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
+  // Record last viewed lesson whenever user switches lesson inside a course
+  useEffect(() => {
+    if (!courseDetail || !activeLessonId) return;
+    void syncLessonProgress(courseDetail.id, activeLessonId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courseDetail?.id, activeLessonId]);
+
+  const handleToggleLessonComplete = async () => {
+    if (!courseDetail || !activeLessonId || togglingProgress) return;
+    const nextCompleted = !completedSet.has(activeLessonId);
+    setTogglingProgress(true);
+    try {
+      const result = await syncLessonProgress(
+        courseDetail.id,
+        activeLessonId,
+        nextCompleted
+      );
+      if (result) {
+        toast.success(
+          nextCompleted
+            ? "Materi ditandai selesai!"
+            : "Tanda selesai dibatalkan."
+        );
+      }
+    } finally {
+      setTogglingProgress(false);
+    }
+  };
 
   const activeLessonIndex = useMemo(
     () => flatLessons.findIndex((item) => item.lesson.id === activeLessonId),
@@ -453,6 +592,21 @@ export default function MemberCoursePlayer({
                               e.currentTarget.videoWidth
                           );
                         }}
+                        onEnded={() => {
+                          if (
+                            courseDetail &&
+                            activeLesson &&
+                            !completedSet.has(activeLesson.lesson.id)
+                          ) {
+                            void syncLessonProgress(
+                              courseDetail.id,
+                              activeLesson.lesson.id,
+                              true
+                            ).then((res) => {
+                              if (res) toast.success("Video selesai ditonton & ditandai selesai!");
+                            });
+                          }
+                        }}
                         className="h-full w-full object-contain"
                       />
                     </div>
@@ -524,12 +678,38 @@ export default function MemberCoursePlayer({
 
                   {/* Separate Lesson Info & Navigation Card */}
                   <div className="rounded-2xl border border-[#E4E9E0] bg-white p-4 shadow-[0_4px_18px_rgba(25,36,31,0.04)] sm:p-5">
-                    <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#FF5C28]">
-                      {activeLesson.moduleTitle}
-                    </p>
-                    <h2 className="mt-1 text-2xl font-extrabold text-[#111111]">
-                      {activeLesson.lesson.title}
-                    </h2>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#FF5C28]">
+                          {activeLesson.moduleTitle}
+                        </p>
+                        <h2 className="mt-1 text-2xl font-extrabold text-[#111111]">
+                          {activeLesson.lesson.title}
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={togglingProgress}
+                        onClick={() => void handleToggleLessonComplete()}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-extrabold transition disabled:opacity-60 ${
+                          completedSet.has(activeLesson.lesson.id)
+                            ? "border-[#22C55E]/50 bg-[#ECFDF3] text-[#15803D] hover:bg-[#DCFCE7]"
+                            : "border-[#111111]/15 bg-[#F6F7F5] text-[#19241F] hover:border-[#111111]"
+                        }`}
+                      >
+                        {completedSet.has(activeLesson.lesson.id) ? (
+                          <>
+                            <CheckCircle2 size={14} />
+                            Selesai
+                          </>
+                        ) : (
+                          <>
+                            <Circle size={14} />
+                            Tandai Selesai
+                          </>
+                        )}
+                      </button>
+                    </div>
                     {activeLesson.lesson.description ? (
                       <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#52524C]">
                         {activeLesson.lesson.description}
@@ -587,6 +767,22 @@ export default function MemberCoursePlayer({
                 <h3 className="mt-1 text-base font-extrabold text-[#19241F]">
                   {courseDetail.title}
                 </h3>
+                {flatLessons.length > 0 ? (
+                  <div className="mt-3">
+                    <div className="flex items-center justify-between text-[11px] font-bold">
+                      <span className="text-[#52524C]">
+                        {completedCountInCourse}/{flatLessons.length} materi selesai
+                      </span>
+                      <span className="text-[#15803D]">{courseProgressPct}%</span>
+                    </div>
+                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#E4E9E0]">
+                      <div
+                        className="h-full rounded-full bg-[#22C55E] transition-all duration-300"
+                        style={{ width: `${courseProgressPct}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : null}
               </div>
 
               <div className="mt-4 space-y-3">
@@ -605,6 +801,7 @@ export default function MemberCoursePlayer({
                       <div className="space-y-1.5 pt-1">
                         {mod.lessons.map((lesson) => {
                           const isActive = lesson.id === activeLessonId;
+                          const isDone = completedSet.has(lesson.id);
                           return (
                             <button
                               key={lesson.id}
@@ -618,12 +815,16 @@ export default function MemberCoursePlayer({
                             >
                               <span
                                 className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                                  isActive
-                                    ? "bg-[#FF6935] text-white"
-                                    : "bg-[#F2F5F0] text-[#4C5C52]"
+                                  isDone
+                                    ? "bg-[#15803D] text-white"
+                                    : isActive
+                                      ? "bg-[#FF6935] text-white"
+                                      : "bg-[#F2F5F0] text-[#4C5C52]"
                                 }`}
                               >
-                                {lesson.content_type === "video" ? (
+                                {isDone ? (
+                                  <CheckCircle2 size={14} />
+                                ) : lesson.content_type === "video" ? (
                                   <Video size={13} />
                                 ) : lesson.content_type === "file" ? (
                                   <FolderArchive size={13} />
@@ -769,16 +970,45 @@ export default function MemberCoursePlayer({
                   </p>
                 ) : null}
 
-                <div className="mt-auto pt-5">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSlug(course.slug)}
-                    className="dashboard-primary-action"
-                  >
-                    <Play size={14} />
-                    Mulai Belajar
-                  </button>
-                </div>
+                {(() => {
+                  const prog = progressSummary[course.id];
+                  const total = prog?.total_lessons ?? 0;
+                  const done = prog?.completed_count ?? 0;
+                  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                  const hasStarted = done > 0 || Boolean(prog?.last_lesson_id);
+
+                  return (
+                    <>
+                      {total > 0 ? (
+                        <div className="mt-4">
+                          <div className="flex items-center justify-between text-[11px] font-bold">
+                            <span className="text-white/65">
+                              {done}/{total} materi selesai
+                            </span>
+                            <span className="text-[#D7FF00]">{pct}%</span>
+                          </div>
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                            <div
+                              className="h-full rounded-full bg-[#D7FF00] transition-all duration-300"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : null}
+
+                      <div className="mt-auto pt-5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedSlug(course.slug)}
+                          className="dashboard-primary-action"
+                        >
+                          <Play size={14} />
+                          {hasStarted ? "Lanjutkan Belajar" : "Mulai Belajar"}
+                        </button>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </article>
           ))}

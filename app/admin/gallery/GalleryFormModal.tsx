@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { FileText, Paperclip, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
-import { convertImageToWebp } from "@/lib/image-to-webp";
+import { convertImageToWebp, extractVideoPosterWebp } from "@/lib/image-to-webp";
 import type { GalleryItem } from "./types";
 
 type Props = {
@@ -30,6 +30,7 @@ export default function GalleryFormModal({
   const [styleTag, setStyleTag] = useState("");
   const [mediaType, setMediaType] = useState<"image" | "video">("image");
   const [previewUrl, setPreviewUrl] = useState("");
+  const [posterUrl, setPosterUrl] = useState<string | null>(null);
   const [b2FileId, setB2FileId] = useState<string | null>(null);
   const [b2FileName, setB2FileName] = useState<string | null>(null);
   const [b2BucketId, setB2BucketId] = useState<string | null>(null);
@@ -52,6 +53,7 @@ export default function GalleryFormModal({
       setStyleTag(item.style_tag ?? "");
       setMediaType(item.media_type);
       setPreviewUrl(item.preview_url);
+      setPosterUrl(item.poster_url ?? null);
       setB2FileId(item.b2_file_id);
       setB2FileName(item.b2_file_name);
       setB2BucketId(item.b2_bucket_id);
@@ -72,6 +74,7 @@ export default function GalleryFormModal({
     setStyleTag("");
     setMediaType("image");
     setPreviewUrl("");
+    setPosterUrl(null);
     setB2FileId(null);
     setB2FileName(null);
     setB2BucketId(null);
@@ -134,10 +137,43 @@ export default function GalleryFormModal({
       setB2FileId(json.data.file_id);
       setB2FileName(json.data.file_name);
       setB2BucketId(json.data.bucket_id);
+
+      let generatedPosterUrl: string | null = null;
+      if (json.data.media_type === "video") {
+        const posterFile = await extractVideoPosterWebp(file);
+        if (posterFile) {
+          try {
+            const posterForm = new FormData();
+            posterForm.append("media", posterFile);
+            posterForm.append("category", category.trim() || "general");
+            const posterRes = await fetch(`${apiBaseUrl}/api/v1/gallery/upload`, {
+              method: "POST",
+              credentials: "include",
+              headers: {
+                "x-csrf-token": getCsrfToken(),
+              },
+              body: posterForm,
+            });
+            const posterJson = (await posterRes.json()) as {
+              ok?: boolean;
+              data?: { preview_url?: string };
+            };
+            if (posterRes.ok && posterJson.ok && posterJson.data?.preview_url) {
+              generatedPosterUrl = posterJson.data.preview_url;
+            }
+          } catch {
+            // Non-blocking: video still works even if poster upload fails
+          }
+        }
+      }
+      setPosterUrl(generatedPosterUrl);
+
       if (prepared.converted) {
         const beforeKb = Math.max(1, Math.round(prepared.originalBytes / 1024));
         const afterKb = Math.max(1, Math.round(prepared.finalBytes / 1024));
         toast.success(`Diubah ke WebP (${beforeKb}KB → ${afterKb}KB) & berhasil diupload!`);
+      } else if (generatedPosterUrl) {
+        toast.success("Video + poster thumbnail WebP otomatis berhasil diupload!");
       } else {
         toast.success("Preview berhasil diupload ke Backblaze.");
       }
@@ -178,6 +214,7 @@ export default function GalleryFormModal({
   const handleRemovePreview = async () => {
     await deleteB2AssetIfUnsaved(b2FileId, b2FileName, item?.b2_file_id);
     setPreviewUrl("");
+    setPosterUrl(null);
     setB2FileId(null);
     setB2FileName(null);
     setB2BucketId(null);
@@ -282,6 +319,7 @@ export default function GalleryFormModal({
           style_tag: styleTag.trim() || null,
           media_type: mediaType,
           preview_url: previewUrl.trim(),
+          poster_url: mediaType === "video" ? posterUrl : null,
           b2_file_id: b2FileId,
           b2_file_name: b2FileName,
           b2_bucket_id: b2BucketId,

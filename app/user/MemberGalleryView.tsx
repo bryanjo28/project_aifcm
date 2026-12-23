@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Copy, Download, Film, Image as ImageIcon, Lock, Maximize2, Search, SlidersHorizontal, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, Download, Film, FolderArchive, Image as ImageIcon, Lock, Maximize2, Search, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 import SmartVideo from "@/components/SmartVideo";
 
@@ -14,6 +14,7 @@ type PublicGalleryItem = {
   style_tag: string | null;
   media_type: "image" | "video";
   preview_url: string;
+  poster_url?: string | null;
   attachment_url?: string | null;
   attachment_name?: string | null;
   prompt_text: string | null;
@@ -34,8 +35,10 @@ export default function MemberGalleryView() {
   const [subscription, setSubscription] =
     useState<GallerySubscriptionInfo | null>(null);
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [mediaFilter, setMediaFilter] = useState<"all" | "video" | "image" | "attachment">("all");
   const [filterOpen, setFilterOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -46,8 +49,15 @@ export default function MemberGalleryView() {
   const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
     setPage(1);
-  }, [search, selectedCategory]);
+  }, [debouncedSearch, selectedCategory, mediaFilter]);
 
   const loadGallery = useCallback(async () => {
     setLoading(true);
@@ -61,7 +71,12 @@ export default function MemberGalleryView() {
         limit: String(ITEMS_PER_PAGE),
       });
       if (selectedCategory) params.set("category", selectedCategory);
-      if (search.trim()) params.set("search", search.trim());
+      if (debouncedSearch) params.set("search", debouncedSearch);
+      if (mediaFilter === "video" || mediaFilter === "image") {
+        params.set("media_type", mediaFilter);
+      } else if (mediaFilter === "attachment") {
+        params.set("has_attachment", "true");
+      }
 
       const res = await fetch(
         `${apiBaseUrl}/api/v1/public/gallery?${params.toString()}`,
@@ -91,7 +106,7 @@ export default function MemberGalleryView() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, selectedCategory]);
+  }, [page, debouncedSearch, selectedCategory, mediaFilter]);
 
   useEffect(() => {
     if (!zoomedItem) return;
@@ -168,6 +183,33 @@ export default function MemberGalleryView() {
               <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#D7FF00]" />
             ) : null}
           </button>
+        </div>
+
+        {/* Quick Media & Skill File Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { key: "all" as const, label: "Semua", icon: null },
+            { key: "video" as const, label: "Video", icon: Film },
+            { key: "image" as const, label: "Gambar", icon: ImageIcon },
+            { key: "attachment" as const, label: "Ada File Skill (.zip/.md)", icon: FolderArchive },
+          ].map(({ key, label, icon: Icon }) => {
+            const active = mediaFilter === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setMediaFilter(key)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
+                  active
+                    ? "border-[#D7FF00]/65 bg-[#D7FF00]/15 text-[#D7FF00]"
+                    : "border-white/12 bg-[#14141A] text-white/65 hover:border-white/25 hover:text-white"
+                }`}
+              >
+                {Icon ? <Icon size={12} /> : null}
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Active filter chip */}
@@ -268,6 +310,7 @@ export default function MemberGalleryView() {
                   {item.media_type === "video" ? (
                     <SmartVideo
                       src={item.preview_url}
+                      poster={item.poster_url ?? undefined}
                       autoPlay={false}
                       controls
                       muted

@@ -94,6 +94,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
+      <head>
+        <link rel="preconnect" href="https://api.nofacelab.ai.id" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://api.nofacelab.ai.id" />
+        <link rel="preconnect" href="https://cdn.nofacelab.ai.id" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://cdn.nofacelab.ai.id" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
