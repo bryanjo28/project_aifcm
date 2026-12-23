@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Copy, Download, Film, Image as ImageIcon, Lock, Search, SlidersHorizontal, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, Download, Film, Image as ImageIcon, Lock, Maximize2, Search, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 import SmartVideo from "@/components/SmartVideo";
 
@@ -40,7 +40,8 @@ export default function MemberGalleryView() {
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<number | null>(null);
-  const ITEMS_PER_PAGE = 5;
+  const [zoomedItem, setZoomedItem] = useState<PublicGalleryItem | null>(null);
+  const ITEMS_PER_PAGE = 6;
 
   const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
 
@@ -91,6 +92,15 @@ export default function MemberGalleryView() {
       setLoading(false);
     }
   }, [page, search, selectedCategory]);
+
+  useEffect(() => {
+    if (!zoomedItem) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomedItem(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [zoomedItem]);
 
   useEffect(() => {
     void loadGallery();
@@ -254,7 +264,7 @@ export default function MemberGalleryView() {
             const isCopied = copiedId === item.id;
             return (
               <article key={item.id} className="catalog-card overflow-hidden">
-                <div className="relative h-48 w-full overflow-hidden bg-[#0E0E12]">
+                <div className="group relative flex h-56 w-full items-center justify-center overflow-hidden bg-[#09090D]">
                   {item.media_type === "video" ? (
                     <SmartVideo
                       src={item.preview_url}
@@ -263,18 +273,29 @@ export default function MemberGalleryView() {
                       muted
                       loop
                       playsInline
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                   ) : (
-                    <img
-                      src={item.preview_url}
-                      alt={item.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => setZoomedItem(item)}
+                      aria-label={`Perbesar ${item.title}`}
+                      className="relative flex h-full w-full cursor-zoom-in items-center justify-center"
+                    >
+                      <img
+                        src={item.preview_url}
+                        alt={item.title}
+                        loading="lazy"
+                        className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.02]"
+                      />
+                      <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/80 px-2.5 py-1 text-[10px] font-bold text-white/90 opacity-0 transition group-hover:opacity-100">
+                        <Maximize2 size={11} className="text-[#D7FF00]" />
+                        Lihat Penuh
+                      </span>
+                    </button>
                   )}
-                  <div className="absolute left-3 top-3 flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#19241F]/80 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white backdrop-blur-sm">
+                  <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#19241F]/90 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
                       {item.media_type === "video" ? (
                         <Film size={11} />
                       ) : (
@@ -434,6 +455,50 @@ export default function MemberGalleryView() {
         ) : null}
         </>
       )}
+
+      {/* Full-size Image Lightbox Modal */}
+      {zoomedItem ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoomedItem.title}
+          onClick={() => setZoomedItem(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-h-[90dvh] max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-extrabold text-white">
+                  {zoomedItem.title}
+                </p>
+                {zoomedItem.style_tag ? (
+                  <p className="truncate text-[11px] text-white/55">
+                    {zoomedItem.style_tag}
+                  </p>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => setZoomedItem(null)}
+                aria-label="Tutup preview"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <div className="flex items-center justify-center overflow-auto bg-[#09090D] p-3">
+              <img
+                src={zoomedItem.preview_url}
+                alt={zoomedItem.title}
+                className="max-h-[76dvh] w-auto max-w-full rounded-lg object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

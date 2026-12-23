@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
+import { convertImageToWebp } from "@/lib/image-to-webp";
 import type { Category, Product } from "./types";
 
 type CreateProductPayload = {
@@ -220,8 +221,14 @@ export default function ProductFormModal({
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
         "http://localhost:4000";
 
+      const prepared = await convertImageToWebp(file, {
+        maxWidth: 1200,
+        maxHeight: 1200,
+        quality: 0.85,
+      });
+
       const formData = new FormData();
-      formData.append("media", file);
+      formData.append("media", prepared.file);
 
       const res = await fetch(`${apiBaseUrl}/api/v1/gallery/upload`, {
         method: "POST",

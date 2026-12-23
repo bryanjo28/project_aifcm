@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { FileText, Paperclip, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
+import { convertImageToWebp } from "@/lib/image-to-webp";
 import type { GalleryItem } from "./types";
 
 type Props = {
@@ -92,8 +93,14 @@ export default function GalleryFormModal({
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
         "http://localhost:4000";
 
+      const prepared = await convertImageToWebp(file, {
+        maxWidth: 1600,
+        maxHeight: 1600,
+        quality: 0.84,
+      });
+
       const formData = new FormData();
-      formData.append("media", file);
+      formData.append("media", prepared.file);
       formData.append("category", category.trim() || "general");
 
       const res = await fetch(`${apiBaseUrl}/api/v1/gallery/upload`, {
@@ -127,7 +134,13 @@ export default function GalleryFormModal({
       setB2FileId(json.data.file_id);
       setB2FileName(json.data.file_name);
       setB2BucketId(json.data.bucket_id);
-      toast.success("Preview berhasil diupload ke Backblaze.");
+      if (prepared.converted) {
+        const beforeKb = Math.max(1, Math.round(prepared.originalBytes / 1024));
+        const afterKb = Math.max(1, Math.round(prepared.finalBytes / 1024));
+        toast.success(`Diubah ke WebP (${beforeKb}KB → ${afterKb}KB) & berhasil diupload!`);
+      } else {
+        toast.success("Preview berhasil diupload ke Backblaze.");
+      }
     } catch (error) {
       console.error(error);
       toast.error("Terjadi error saat upload preview.");
