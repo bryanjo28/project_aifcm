@@ -14,6 +14,8 @@ export interface Product {
   price: string; // DECIMAL dari API
   currency: string;
   status: "draft" | "active" | "inactive";
+  allow_guest_checkout?: boolean;
+  delivery_url?: string | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;

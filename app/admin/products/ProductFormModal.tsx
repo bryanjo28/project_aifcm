@@ -18,6 +18,8 @@ type CreateProductPayload = {
   status?: "draft" | "active" | "inactive";
   access_scope?: "course" | "gallery_pass";
   duration_days?: number | null;
+  allow_guest_checkout?: boolean;
+  delivery_url?: string | null;
   categoryIds?: number[];
 };
 
@@ -28,6 +30,7 @@ type UpdateProductResponse = { ok: boolean; message?: string };
 type CategoriesResponse = { ok: boolean; data: Category[] };
 
 type ProductStatus = "draft" | "active" | "inactive";
+type ProductMode = "course" | "gallery_pass" | "guest_shop";
 
 function slugify(input: string) {
   return input
@@ -61,6 +64,26 @@ export default function ProductFormModal({
   const [status, setStatus] = useState<ProductStatus>("draft");
   const [accessScope, setAccessScope] = useState<"course" | "gallery_pass">("course");
   const [durationDays, setDurationDays] = useState<string>("30");
+  const [allowGuestCheckout, setAllowGuestCheckout] = useState(false);
+  const [deliveryUrl, setDeliveryUrl] = useState("");
+  const productMode: ProductMode = allowGuestCheckout
+    ? "guest_shop"
+    : accessScope === "gallery_pass"
+      ? "gallery_pass"
+      : "course";
+
+  const handleSelectProductMode = (mode: ProductMode) => {
+    if (mode === "guest_shop") {
+      setAllowGuestCheckout(true);
+      setAccessScope("course");
+    } else if (mode === "gallery_pass") {
+      setAllowGuestCheckout(false);
+      setAccessScope("gallery_pass");
+    } else {
+      setAllowGuestCheckout(false);
+      setAccessScope("course");
+    }
+  };
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | "">("");
   const [showAddCategory, setShowAddCategory] = useState(false);
@@ -86,6 +109,8 @@ export default function ProductFormModal({
       setStatus(product.status ?? "draft");
       setAccessScope(product.access_scope ?? "course");
       setDurationDays(String(product.duration_days ?? 30));
+      setAllowGuestCheckout(Boolean(product.allow_guest_checkout));
+      setDeliveryUrl(product.delivery_url ?? "");
       setSelectedCategoryId(product.category_ids?.[0] ?? "");
       return;
     }
@@ -100,6 +125,8 @@ export default function ProductFormModal({
     setStatus("draft");
     setAccessScope("course");
     setDurationDays("30");
+    setAllowGuestCheckout(false);
+    setDeliveryUrl("");
     setSelectedCategoryId("");
   }, [open, product]);
 
@@ -309,6 +336,11 @@ export default function ProductFormModal({
       return;
     }
 
+    if (allowGuestCheckout && !deliveryUrl.trim()) {
+      toast.error("Isi Link Hasil / Delivery URL agar pembeli di /shop bisa menerima file.");
+      return;
+    }
+
     const payload: CreateProductPayload = {
       title: title.trim(),
       slug: finalSlug,
@@ -325,6 +357,8 @@ export default function ProductFormModal({
         accessScope === "gallery_pass"
           ? Math.max(1, Number(durationDays) || 30)
           : null,
+      allow_guest_checkout: allowGuestCheckout,
+      delivery_url: deliveryUrl.trim() || null,
       categoryIds: selectedCategoryId ? [selectedCategoryId] : [],
     };
 
@@ -591,38 +625,75 @@ export default function ProductFormModal({
               </label>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="grid gap-1.5">
-                <span className="text-xs font-bold text-[#A1A1AA]">
-                  Tipe Akses Produk
-                </span>
-                <select
-                  value={accessScope}
-                  onChange={(e) =>
-                    setAccessScope(
-                      e.target.value as "course" | "gallery_pass"
-                    )
-                  }
-                  className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-4 py-2.5 text-sm text-[#F5F5F5] outline-none focus:border-[#D7FF00]"
-                >
-                  <option value="course">
-                    Kelas Video (Course + Galeri Selamanya)
-                  </option>
-                  <option
-                    value="gallery_pass"
-                    disabled={hasOtherActiveGalleryPass}
-                  >
-                    {hasOtherActiveGalleryPass
-                      ? "Gallery Pass (Sudah ada produk aktif)"
-                      : "Gallery Pass (Khusus Galeri Prompt)"}
-                  </option>
-                </select>
-              </label>
+            {/* Unified Product Mode Selector (3 clear options) */}
+            <div className="space-y-3">
+              <span className="block text-xs font-bold text-[#A1A1AA]">
+                Jenis &amp; Lokasi Jual Produk
+              </span>
 
-              {accessScope === "gallery_pass" ? (
-                <label className="grid gap-1.5">
-                  <span className="text-xs font-bold text-[#A1A1AA]">
-                    Durasi Akses (Hari)
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                {[
+                  {
+                    mode: "course" as const,
+                    badge: "Member Area",
+                    title: "Kelas Video",
+                    desc: "Course + Galeri Prompt selamanya di /user",
+                    disabled: false,
+                  },
+                  {
+                    mode: "gallery_pass" as const,
+                    badge: "Member Area",
+                    title: "Gallery Pass",
+                    desc: hasOtherActiveGalleryPass
+                      ? "Sudah ada Gallery Pass aktif"
+                      : "Langganan Galeri Prompt (tanpa video)",
+                    disabled: hasOtherActiveGalleryPass,
+                  },
+                  {
+                    mode: "guest_shop" as const,
+                    badge: "/shop • Tanpa Login",
+                    title: "Skill / File Shop",
+                    desc: "Bayar QRIS tanpa login, link kirim ke email",
+                    disabled: false,
+                  },
+                ].map((opt) => {
+                  const active = productMode === opt.mode;
+                  return (
+                    <button
+                      key={opt.mode}
+                      type="button"
+                      disabled={opt.disabled}
+                      onClick={() => handleSelectProductMode(opt.mode)}
+                      className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${
+                        active
+                          ? "border-[#D7FF00] bg-[#D7FF00]/10"
+                          : "border-white/12 bg-[#0E0E13] hover:border-white/25"
+                      }`}
+                    >
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.1em] ${
+                          active
+                            ? "bg-[#D7FF00] text-[#101010]"
+                            : "bg-white/10 text-[#A1A1AA]"
+                        }`}
+                      >
+                        {opt.badge}
+                      </span>
+                      <span className="mt-2 text-sm font-extrabold text-white">
+                        {opt.title}
+                      </span>
+                      <span className="mt-0.5 text-[11px] leading-snug text-[#A1A1AA]">
+                        {opt.desc}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {productMode === "gallery_pass" ? (
+                <label className="grid gap-1.5 rounded-2xl border border-white/10 bg-[#0E0E13] p-4">
+                  <span className="text-xs font-bold text-[#D7FF00]">
+                    Durasi Akses Gallery Pass (Hari)
                   </span>
                   <input
                     type="number"
@@ -630,15 +701,29 @@ export default function ProductFormModal({
                     value={durationDays}
                     onChange={(e) => setDurationDays(e.target.value)}
                     placeholder="30"
-                    className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-4 py-2.5 text-sm text-[#F5F5F5] outline-none focus:border-[#D7FF00]"
+                    className="w-full rounded-xl border border-white/15 bg-[#14141A] px-4 py-2.5 text-sm text-[#F5F5F5] outline-none focus:border-[#D7FF00]"
                   />
                 </label>
+              ) : productMode === "guest_shop" ? (
+                <label className="grid gap-1.5 rounded-2xl border border-[#D7FF00]/30 bg-[#0E0E13] p-4">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#D7FF00]">
+                    Link File / Hasil (Delivery URL — Rahasia di BE) *
+                  </span>
+                  <input
+                    type="url"
+                    value={deliveryUrl}
+                    onChange={(e) => setDeliveryUrl(e.target.value)}
+                    placeholder="https://drive.google.com/... atau link Backblaze / Notion"
+                    className="w-full rounded-xl border border-white/15 bg-[#14141A] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#D7FF00]"
+                  />
+                  <span className="text-[11px] leading-relaxed text-[#A1A1AA]">
+                    Link ini disembunyikan dari publik. Setelah pembeli bayar QRIS di <strong className="text-white">/shop</strong>, backend otomatis mengirim link download aman (maks. 10x klik) ke email mereka.
+                  </span>
+                </label>
               ) : (
-                <div className="flex items-end">
-                  <p className="rounded-xl border border-white/10 bg-[#0E0E13] px-3.5 py-2.5 text-xs text-[#A1A1AA]">
-                    Produk ini terhubung ke menu <strong className="text-white">Course</strong> & otomatis membuka Galeri Prompt selamanya.
-                  </p>
-                </div>
+                <p className="rounded-xl border border-white/10 bg-[#0E0E13] px-3.5 py-2.5 text-xs text-[#A1A1AA]">
+                  Setelah disimpan, buka detail produk ini untuk menghubungkannya ke <strong className="text-white">Course</strong> agar tampil di katalog Member Area (<strong className="text-white">/user</strong>).
+                </p>
               )}
             </div>
 

@@ -118,6 +118,16 @@ export function LandingNavbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!href.startsWith("#")) return;
+    const target = document.querySelector(href);
+    if (!target) return;
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", href);
+  };
+
   return (
     <div
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
@@ -133,6 +143,14 @@ export function LandingNavbar() {
       >
         <Link
           href="/"
+          onClick={(e) => {
+            if (window.location.pathname === "/") {
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              window.history.replaceState(null, "", "/");
+            }
+          }}
           className="inline-flex shrink-0 items-center gap-2.5 text-xs font-extrabold tracking-[0.14em] text-[#F5F5F5]"
         >
           <img
@@ -149,18 +167,37 @@ export function LandingNavbar() {
         </Link>
 
         <nav className="hidden items-center gap-7 text-xs font-semibold text-[#A1A1AA] md:flex">
-          <a href="#materi" className="transition hover:text-[#D7FF00]">
+          <a
+            href="#materi"
+            onClick={(e) => scrollToSection(e, "#materi")}
+            className="transition hover:text-[#D7FF00]"
+          >
             Isi Kelas
           </a>
-          <a href="#galeri" className="transition hover:text-[#D7FF00]">
+          <a
+            href="#galeri"
+            onClick={(e) => scrollToSection(e, "#galeri")}
+            className="transition hover:text-[#D7FF00]"
+          >
             Galeri Prompt
           </a>
-          <a href="#testimoni" className="transition hover:text-[#D7FF00]">
+          <a
+            href="#testimoni"
+            onClick={(e) => scrollToSection(e, "#testimoni")}
+            className="transition hover:text-[#D7FF00]"
+          >
             Testimoni
           </a>
-          <a href="#harga" className="transition hover:text-[#D7FF00]">
+          <a
+            href="#harga"
+            onClick={(e) => scrollToSection(e, "#harga")}
+            className="transition hover:text-[#D7FF00]"
+          >
             Paket
           </a>
+          <Link href="/shop" className="font-bold text-[#D7FF00] transition hover:brightness-110">
+            Shop
+          </Link>
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -214,12 +251,19 @@ export function LandingNavbar() {
               <a
                 key={item.href}
                 href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={(e) => scrollToSection(e, item.href)}
                 className="rounded-2xl px-3.5 py-2.5 transition hover:bg-white/8 hover:text-[#D7FF00]"
               >
                 {item.label}
               </a>
             ))}
+            <Link
+              href="/shop"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-2xl px-3.5 py-2.5 text-[#D7FF00] transition hover:bg-white/8"
+            >
+              Skill Shop (Beli Tanpa Login)
+            </Link>
           </nav>
           {!currentUser ? (
             <div className="mt-3 flex gap-2 border-t border-white/10 pt-3">
