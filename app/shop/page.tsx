@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Box,
+  Check,
   CheckCircle2,
   CreditCard,
   Mail,
+  Share2,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -29,10 +32,15 @@ type ShopProduct = {
   currency: string;
 };
 
-export default function GuestShopPage() {
+function GuestShopContent() {
+  const searchParams = useSearchParams();
+  const initialItemSlug = searchParams.get("item")?.trim().toLowerCase() ?? "";
+  const didAutoOpenRef = useRef(false);
+
   const [products, setProducts] = useState<ShopProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState<ShopProduct | null>(null);
+  const [sharedProductId, setSharedProductId] = useState<number | null>(null);
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
   const [buyerWhatsapp, setBuyerWhatsapp] = useState("");
@@ -54,7 +62,18 @@ export default function GuestShopPage() {
           data?: ShopProduct[];
         };
         if (res.ok && json.ok) {
-          setProducts(json.data ?? []);
+          const list = json.data ?? [];
+          setProducts(list);
+
+          if (initialItemSlug && !didAutoOpenRef.current) {
+            const matched = list.find(
+              (p) => p.slug.toLowerCase() === initialItemSlug
+            );
+            if (matched) {
+              didAutoOpenRef.current = true;
+              setSelectedProduct(matched);
+            }
+          }
         }
       } catch (err) {
         console.error(err);
@@ -65,7 +84,39 @@ export default function GuestShopPage() {
     };
 
     void loadShop();
-  }, []);
+  }, [initialItemSlug]);
+
+  const handleShareProduct = async (prod: ShopProduct) => {
+    const shareUrl = `${window.location.origin}/shop?item=${encodeURIComponent(prod.slug)}`;
+    const shareText = `${prod.title} — Rp ${Number(prod.price).toLocaleString("id-ID")} (Beli instan via QRIS tanpa login)`;
+
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        await navigator.share({
+          title: prod.title,
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      }
+    } catch (err) {
+      // If user dismissed native share dialog, do not show error
+      if (err instanceof Error && err.name === "AbortError") {
+        return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setSharedProductId(prod.id);
+      toast.success("Link produk berhasil disalin!");
+      window.setTimeout(() => {
+        setSharedProductId((prev) => (prev === prod.id ? null : prev));
+      }, 2000);
+    } catch {
+      toast.error("Gagal menyalin link produk.");
+    }
+  };
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -283,14 +334,33 @@ export default function GuestShopPage() {
                       <p className="text-2xl font-black text-white">
                         Rp {Number(prod.price).toLocaleString("id-ID")}
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProduct(prod)}
-                        className="btn-neon-lime mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D7FF00] px-5 py-3 text-xs font-extrabold text-[#101010]"
-                      >
-                        <span>Beli Sekarang via QRIS</span>
-                        <ArrowRight size={14} />
-                      </button>
+                      <div className="mt-3 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProduct(prod)}
+                          className="btn-neon-lime inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#D7FF00] px-4 py-3 text-xs font-extrabold text-[#101010]"
+                        >
+                          <span>Beli via QRIS</span>
+                          <ArrowRight size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleShareProduct(prod)}
+                          title="Bagikan / Salin link produk"
+                          aria-label={`Bagikan link ${prod.title}`}
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${
+                            sharedProductId === prod.id
+                              ? "border-[#22C55E] bg-[#22C55E]/15 text-[#4ADE80]"
+                              : "border-white/15 bg-white/5 text-white/80 hover:border-[#D7FF00] hover:text-[#D7FF00]"
+                          }`}
+                        >
+                          {sharedProductId === prod.id ? (
+                            <Check size={15} />
+                          ) : (
+                            <Share2 size={15} />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -324,15 +394,30 @@ export default function GuestShopPage() {
                   Rp {Number(selectedProduct.price).toLocaleString("id-ID")}
                 </p>
               </div>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => setSelectedProduct(null)}
-                aria-label="Tutup modal"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/75 hover:border-[#D7FF00] hover:text-[#D7FF00]"
-              >
-                <X size={15} />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handleShareProduct(selectedProduct)}
+                  title="Salin link produk ini"
+                  aria-label="Salin link produk"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/75 hover:border-[#D7FF00] hover:text-[#D7FF00]"
+                >
+                  {sharedProductId === selectedProduct.id ? (
+                    <Check size={14} className="text-[#4ADE80]" />
+                  ) : (
+                    <Share2 size={14} />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => setSelectedProduct(null)}
+                  aria-label="Tutup modal"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/75 hover:border-[#D7FF00] hover:text-[#D7FF00]"
+                >
+                  <X size={15} />
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleCheckout} className="mt-5 space-y-3.5">
@@ -392,5 +477,19 @@ export default function GuestShopPage() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+export default function GuestShopPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#101010] text-sm font-bold text-[#A1A1AA]">
+          Memuat NO FACE Shop...
+        </div>
+      }
+    >
+      <GuestShopContent />
+    </Suspense>
   );
 }

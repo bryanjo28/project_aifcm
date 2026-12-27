@@ -1,7 +1,8 @@
 "use client";
 
 import type { Pagination, Product } from "./types";
-import { ArrowUpRight, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowUpRight, Pencil, RefreshCw, Share2, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 type Props = {
   data: Product[];
@@ -137,7 +138,14 @@ export default function ProductListTable({
                           className="opacity-0 transition group-hover:opacity-100"
                         />
                       </div>
-                      <p className="mt-0.5 text-xs text-[#727874]">/{p.slug}</p>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#727874]">
+                        <span>/{p.slug}</span>
+                        {p.allow_guest_checkout ? (
+                          <span className="rounded-full bg-[#D7FF00]/20 px-2 py-0.5 text-[10px] font-extrabold text-[#19241F]">
+                            /shop
+                          </span>
+                        ) : null}
+                      </p>
                     </td>
                     <td className="py-3.5 pr-4 text-xs font-semibold text-[#5C6B61]">
                       {p.category_names?.[0] ?? "—"}
@@ -160,6 +168,24 @@ export default function ProductListTable({
                     </td>
                     <td className="py-3.5 pr-3 text-right">
                       <div className="flex justify-end gap-1.5">
+                        {p.allow_guest_checkout ? (
+                          <button
+                            type="button"
+                            title="Salin link /shop produk ini"
+                            aria-label={`Salin link /shop ${p.title}`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              const url = `${window.location.origin}/shop?item=${encodeURIComponent(p.slug)}`;
+                              void navigator.clipboard
+                                .writeText(url)
+                                .then(() => toast.success(`Link /shop disalin: ?item=${p.slug}`))
+                                .catch(() => toast.error("Gagal menyalin link."));
+                            }}
+                            className="rounded-xl border border-[#D7FF00]/60 bg-[#D7FF00]/15 p-2 text-[#19241F] transition hover:bg-[#D7FF00]"
+                          >
+                            <Share2 size={15} />
+                          </button>
+                        ) : null}
                         <button
                           type="button"
                           title="Edit produk"
