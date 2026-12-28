@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
 type AuthUser = {
@@ -26,9 +26,11 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setErrorMessage(null);
 
     setIsSubmitting(true);
     try {
@@ -48,16 +50,21 @@ export default function LoginPage() {
         }),
       });
 
-      const result = (await response.json()) as AuthResponse;
+      const result = (await response.json().catch(() => ({
+        ok: false,
+        message: "Server sedang sibuk. Coba beberapa saat lagi.",
+      }))) as AuthResponse;
 
       if (!response.ok || !result.data) {
-        throw new Error(result.message ?? "Login gagal. Coba lagi.");
+        throw new Error(result.message ?? "Email atau password salah. Coba lagi.");
       }
 
       toast.success(`Selamat datang kembali, ${result.data.name}!`);
       router.push(result.data.role === "admin" ? "/admin?tab=overview" : "/user");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Login gagal.";
+      const message =
+        error instanceof Error ? error.message : "Email atau password salah.";
+      setErrorMessage(message);
       toast.error(message);
     } finally {
       setIsSubmitting(false);
@@ -120,7 +127,10 @@ export default function LoginPage() {
                   type="email"
                   placeholder="nama@email.com"
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
                   required
                   className="w-full rounded-xl border border-white/12 bg-[#0E0E13] px-4 py-3 text-sm text-[#F5F5F5] outline-none transition placeholder:text-[#71717A] focus:border-[#D7FF00]"
                 />
@@ -141,7 +151,10 @@ export default function LoginPage() {
                     type={showPassword ? "text" : "password"}
                     placeholder="Masukkan password"
                     value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
                     required
                     className="w-full rounded-xl border border-white/12 bg-[#0E0E13] px-4 py-3 pr-11 text-sm text-[#F5F5F5] outline-none transition placeholder:text-[#71717A] focus:border-[#D7FF00]"
                   />
@@ -155,6 +168,16 @@ export default function LoginPage() {
                   </button>
                 </div>
               </label>
+
+              {errorMessage ? (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/12 px-3.5 py-3 text-xs font-semibold leading-relaxed text-red-200"
+                >
+                  <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-400" />
+                  <span>{errorMessage}</span>
+                </div>
+              ) : null}
 
               <button
                 type="submit"
