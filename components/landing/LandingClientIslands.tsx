@@ -262,7 +262,7 @@ export function LandingNavbar() {
               onClick={() => setMobileMenuOpen(false)}
               className="rounded-2xl px-3.5 py-2.5 text-[#D7FF00] transition hover:bg-white/8"
             >
-              Skill Shop (Beli Tanpa Login)
+              Skill Shop
             </Link>
           </nav>
           {!currentUser ? (

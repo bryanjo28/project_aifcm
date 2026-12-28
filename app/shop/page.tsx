@@ -88,7 +88,7 @@ function GuestShopContent() {
 
   const handleShareProduct = async (prod: ShopProduct) => {
     const shareUrl = `${window.location.origin}/shop?item=${encodeURIComponent(prod.slug)}`;
-    const shareText = `${prod.title} — Rp ${Number(prod.price).toLocaleString("id-ID")} (Beli instan via QRIS tanpa login)`;
+    const shareText = `${prod.title} — Rp ${Number(prod.price).toLocaleString("id-ID")} (Checkout instan via QRIS)`;
 
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
@@ -227,7 +227,7 @@ function GuestShopContent() {
         <div className="max-w-2xl">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D7FF00]/35 bg-[#D7FF00]/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#D7FF00]">
             <Zap size={12} />
-            Instant Checkout • Tanpa Login
+            Instant Checkout • QRIS
           </span>
           <h1 className="font-display mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
             Skill Pack &amp; Aset Digital{" "}
@@ -235,7 +235,7 @@ function GuestShopContent() {
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
             Pilih skill atau aset digital yang kamu butuhkan, bayar cepat lewat{" "}
-            <strong className="text-white">QRIS tanpa perlu bikin akun</strong> — link file langsung terkirim otomatis ke email kamu begitu lunas.
+            <strong className="text-white">QRIS</strong> — link file langsung terkirim otomatis ke email kamu begitu lunas.
           </p>
 
           <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-bold text-[#D4D4D8]">
@@ -249,7 +249,7 @@ function GuestShopContent() {
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3 py-1">
               <ShieldCheck size={12} className="text-[#22C55E]" />
-              Tanpa Ribet Login
+              Proses Cepat &amp; Instan
             </span>
           </div>
         </div>
@@ -322,7 +322,7 @@ function GuestShopContent() {
                     <ul className="mt-4 space-y-1.5 border-t border-white/10 pt-3 text-[11px] text-white/75">
                       <li className="flex items-center gap-1.5">
                         <CheckCircle2 size={12} className="shrink-0 text-[#D7FF00]" />
-                        <span>Bayar sekali via QRIS tanpa daftar akun</span>
+                        <span>Sekali bayar via QRIS, proses instan</span>
                       </li>
                       <li className="flex items-center gap-1.5">
                         <CheckCircle2 size={12} className="shrink-0 text-[#D7FF00]" />
@@ -385,7 +385,7 @@ function GuestShopContent() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="inline-flex rounded-full bg-[#D7FF00]/15 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#D7FF00]">
-                  Checkout Tanpa Login
+                  Checkout Instan
                 </span>
                 <h3 className="mt-2 text-lg font-extrabold text-white">
                   {selectedProduct.title}
