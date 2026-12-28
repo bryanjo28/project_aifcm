@@ -690,7 +690,7 @@ export function LandingPricingCards() {
         <div className="mt-auto pt-8">
           <Link
             href={targetHref}
-            className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/8 px-6 py-3.5 text-sm font-extrabold text-[#F5F5F5] transition hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
+            className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#9B5CFF] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_30px_rgba(155,92,255,0.35)] transition hover:-translate-y-0.5 hover:bg-[#8B46FF] hover:shadow-[0_16px_36px_rgba(155,92,255,0.48)]"
           >
             <span>Ambil Gallery Pass • {galleryPriceStr}</span>
             <ArrowRight size={15} className="shrink-0" />

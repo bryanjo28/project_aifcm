@@ -682,11 +682,6 @@ export default function EditorialLanding() {
                       Paket &amp; Harga
                     </a>
                   </li>
-                  <li>
-                    <Link href="/shop" className="font-bold text-[#D7FF00] transition hover:brightness-110">
-                      Skill Shop
-                    </Link>
-                  </li>
                 </ul>
               </div>
 
@@ -695,6 +690,11 @@ export default function EditorialLanding() {
                   Member &amp; Bantuan
                 </p>
                 <ul className="mt-3 space-y-2.5 text-xs font-semibold text-[#A1A1AA]">
+                  <li>
+                    <Link href="/shop" className="transition hover:text-[#D7FF00]">
+                      Skill Shop
+                    </Link>
+                  </li>
                   <li>
                     <Link href="/login" className="transition hover:text-[#D7FF00]">
                       Masuk Member
