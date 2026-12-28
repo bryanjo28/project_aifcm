@@ -298,61 +298,28 @@ const STRIP_CARDS = [
 ];
 
 export function HeroPreviewStrip() {
-  const [activeStripIdx, setActiveStripIdx] = useState<number | null>(null);
-
   return (
     <div className="mx-auto mt-12 max-w-6xl overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="flex min-w-max items-center justify-center gap-3.5 px-4 py-6 sm:gap-5">
-        {STRIP_CARDS.map((card, idx) => {
-          const isActive = activeStripIdx === idx;
-          return (
-            <div
-              key={card.label}
-              onMouseEnter={() => setActiveStripIdx(idx)}
-              onMouseLeave={() => setActiveStripIdx((prev) => (prev === idx ? null : prev))}
-              onClick={() => setActiveStripIdx((prev) => (prev === idx ? null : idx))}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setActiveStripIdx((prev) => (prev === idx ? null : idx));
-                }
-              }}
-              aria-label={`Putar preview ${card.label}`}
-              className={`group relative h-[260px] w-[152px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-[0_16px_40px_rgba(0,0,0,0.7)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:-translate-y-3 hover:border-[#D7FF00]/75 sm:h-[310px] sm:w-[186px] ${card.tilt}`}
-            >
-              {isActive ? (
-                <video
-                  src={card.src}
-                  poster={card.poster}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <img
-                  src={card.poster}
-                  alt={card.label}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                />
-              )}
-              <span className="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/85 px-2.5 py-0.5 text-[10px] font-extrabold text-[#D7FF00]">
-                {card.label}
-              </span>
-              {!isActive && (
-                <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/75 text-[#D7FF00] transition group-hover:scale-110">
-                  <Play size={11} className="ml-0.5 fill-current" />
-                </span>
-              )}
-            </div>
-          );
-        })}
+        {STRIP_CARDS.map((card) => (
+          <div
+            key={card.label}
+            className={`group relative h-[260px] w-[152px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-[0_16px_40px_rgba(0,0,0,0.7)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:-translate-y-3 hover:border-[#D7FF00]/75 sm:h-[310px] sm:w-[186px] ${card.tilt}`}
+          >
+            <SmartVideo
+              src={card.src}
+              poster={card.poster}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="h-full w-full object-cover"
+            />
+            <span className="absolute left-2.5 top-2.5 rounded-full border border-white/15 bg-black/85 px-2.5 py-0.5 text-[10px] font-extrabold text-[#D7FF00]">
+              {card.label}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -614,6 +581,169 @@ export function LandingFloatingCta() {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+type PublicPricingProduct = {
+  id: number;
+  title: string;
+  access_scope?: "course" | "gallery_pass" | "bundle";
+  duration_days?: number | null;
+  course_id: number | null;
+  price: number;
+};
+
+export function LandingPricingCards() {
+  const currentUser = useLandingUser();
+  const [galleryPlan, setGalleryPlan] = useState({
+    title: "NO FACE Club Gallery Pass",
+    price: 20000,
+    durationDays: 30,
+  });
+  const [proPlan, setProPlan] = useState({
+    title: "NO FACE Lab PRO",
+    price: 159000,
+  });
+
+  useEffect(() => {
+    const loadPricing = async () => {
+      try {
+        const apiBaseUrl =
+          process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+          "http://localhost:4000";
+        const res = await fetch(`${apiBaseUrl}/api/v1/public/products`, {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          ok: boolean;
+          data?: PublicPricingProduct[];
+        };
+        const items = json.data ?? [];
+
+        const pass = items.find((p) => p.access_scope === "gallery_pass");
+        if (pass && Number.isFinite(Number(pass.price)) && Number(pass.price) > 0) {
+          setGalleryPlan({
+            title: pass.title || "NO FACE Club Gallery Pass",
+            price: Number(pass.price),
+            durationDays: Number(pass.duration_days ?? 30) || 30,
+          });
+        }
+
+        const pro = items.find(
+          (p) => p.access_scope !== "gallery_pass" && p.course_id !== null
+        );
+        if (pro && Number.isFinite(Number(pro.price)) && Number(pro.price) > 0) {
+          setProPlan({
+            title: pro.title || "NO FACE Lab PRO",
+            price: Number(pro.price),
+          });
+        }
+      } catch {
+        // Keep default fallback pricing
+      }
+    };
+
+    void loadPricing();
+  }, []);
+
+  const targetHref = currentUser ? "/user" : "/register";
+  const galleryPriceStr = `Rp${galleryPlan.price.toLocaleString("id-ID")}`;
+  const proPriceStr = `Rp${proPlan.price.toLocaleString("id-ID")}`;
+
+  return (
+    <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+      {/* Gallery Pass */}
+      <article className="noface-glass flex flex-col rounded-[32px] p-8">
+        <span className="inline-flex w-fit rounded-full border border-[#E7D9FF]/30 bg-[#E7D9FF]/10 px-3 py-1 text-xs font-extrabold text-[#E7D9FF]">
+          {galleryPlan.title}
+        </span>
+        <div className="mt-4 flex items-baseline gap-2">
+          <span className="font-display text-4xl font-extrabold text-[#F5F5F5]">
+            {galleryPriceStr}
+          </span>
+          <span className="text-xs font-semibold text-[#A1A1AA]">
+            / {galleryPlan.durationDays} hari
+          </span>
+        </div>
+        <p className="mt-2 text-sm text-[#A1A1AA]">
+          Cocok buat kamu yang cuma butuh akses penuh ke seluruh koleksi Prompt &amp; Style Library siap salin tanpa kelas video.
+        </p>
+
+        <ul className="mt-6 space-y-3 text-sm text-[#D4D4D8]">
+          {[
+            "Buka 100% koleksi Galeri Gaya & Prompt siap salin",
+            "Update gaya & prompt AI baru setiap minggu",
+            `Aktif penuh ${galleryPlan.durationDays} hari & bisa diperpanjang kapan saja`,
+            "Akses instan otomatis setelah bayar QRIS",
+          ].map((item) => (
+            <li key={item} className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#9B5CFF]/25 text-[#E7D9FF]">
+                <Check size={12} />
+              </span>
+              {item}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto pt-8">
+          <Link
+            href={targetHref}
+            className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/8 px-6 py-3.5 text-sm font-extrabold text-[#F5F5F5] transition hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
+          >
+            <span>Ambil Gallery Pass • {galleryPriceStr}</span>
+            <ArrowRight size={15} className="shrink-0" />
+          </Link>
+        </div>
+      </article>
+
+      {/* Pro Flagship */}
+      <article className="relative flex flex-col rounded-[32px] border-2 border-[#D7FF00]/75 bg-gradient-to-b from-[#1D182E] via-[#15151E] to-[#101015] p-8 shadow-[0_24px_65px_rgba(215,255,0,0.14)]">
+        <span className="absolute -top-3.5 right-6 rounded-full bg-[#D7FF00] px-3.5 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-[#101010] shadow-[0_0_20px_rgba(215,255,0,0.45)]">
+          PALING LENGKAP
+        </span>
+        <span className="inline-flex w-fit rounded-full border border-[#9B5CFF]/50 bg-[#9B5CFF]/20 px-3 py-1 text-xs font-extrabold text-[#E7D9FF]">
+          {proPlan.title}
+        </span>
+        <div className="mt-4 flex items-baseline gap-2">
+          <span className="font-display text-4xl font-extrabold text-[#D7FF00]">
+            {proPriceStr}
+          </span>
+          <span className="text-xs font-semibold text-[#A1A1AA]">
+            sekali bayar
+          </span>
+        </div>
+        <p className="mt-2 text-sm text-[#D4D4D8]">
+          Semua isi Basic ditambah bonus 5 format skill pack AI lengkap, scene sinematik, &amp; akses komunitas member.
+        </p>
+
+        <ul className="mt-6 space-y-3 text-sm text-[#F5F5F5]">
+          {[
+            "Semua materi & file di NO FACE Lab Basic",
+            "Bonus Skill Pack 5 Format (Stickman, Anime, Misteri, 3D, Motion)",
+            "Akses penuh seluruh Galeri Prompt & Update 1 Tahun",
+            "Grup komunitas Discord / WhatsApp member",
+          ].map((item) => (
+            <li key={item} className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D7FF00] text-[#101010]">
+                <Check size={12} />
+              </span>
+              {item}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto pt-8">
+          <Link
+            href={targetHref}
+            className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-6 py-3.5 text-sm font-extrabold text-[#101010]"
+          >
+            <span>Ambil Pro • {proPriceStr}</span>
+            <ArrowRight size={15} className="shrink-0" />
+          </Link>
+        </div>
+      </article>
     </div>
   );
 }

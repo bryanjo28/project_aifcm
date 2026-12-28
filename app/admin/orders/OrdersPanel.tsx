@@ -1,25 +1,32 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Clock, RefreshCw, Wallet } from "lucide-react";
+import { CheckCircle2, Clock, Mail, RefreshCw, ShoppingBag, Users, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
 
 type AdminOrderItem = {
   id: number;
   order_code: string;
-  user_id: number;
+  user_id?: number;
   user_name?: string;
   user_email?: string;
+  buyer_name?: string;
+  buyer_email?: string;
+  buyer_whatsapp?: string | null;
   product_id: number;
   product_title?: string;
   amount: number;
   currency: string;
   payment_method: string;
   status: "pending" | "paid" | "failed" | "expired" | "cancelled";
+  download_count?: number;
+  max_downloads?: number;
   paid_at: string | null;
   created_at: string;
 };
+
+type OrdersSource = "member" | "shop";
 
 type OrdersSummary = {
   total_orders: number;
@@ -29,6 +36,7 @@ type OrdersSummary = {
 };
 
 export default function OrdersPanel() {
+  const [source, setSource] = useState<OrdersSource>("member");
   const [orders, setOrders] = useState<AdminOrderItem[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -43,6 +51,7 @@ export default function OrdersPanel() {
   });
   const [loading, setLoading] = useState(true);
   const [syncingCode, setSyncingCode] = useState<string | null>(null);
+  const [resendingCode, setResendingCode] = useState<string | null>(null);
 
   const loadOrders = useCallback(async () => {
     activeRequest.current?.abort();
@@ -54,7 +63,12 @@ export default function OrdersPanel() {
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
         "http://localhost:4000";
 
-      const res = await fetch(`${apiBaseUrl}/api/v1/orders?page=${page}&limit=25`, {
+      const endpoint =
+        source === "shop"
+          ? `${apiBaseUrl}/api/v1/shop/admin/orders?page=${page}&limit=25`
+          : `${apiBaseUrl}/api/v1/orders?page=${page}&limit=25`;
+
+      const res = await fetch(endpoint, {
         credentials: "include",
         cache: "no-store",
         signal: controller.signal,
@@ -85,7 +99,7 @@ export default function OrdersPanel() {
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [page]);
+  }, [page, source]);
 
   useEffect(() => {
     void loadOrders();
@@ -99,16 +113,18 @@ export default function OrdersPanel() {
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
         "http://localhost:4000";
 
-      const res = await fetch(
-        `${apiBaseUrl}/api/v1/orders/${encodeURIComponent(orderCode)}/mark-paid`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "x-csrf-token": getCsrfToken(),
-          },
-        }
-      );
+      const endpoint =
+        source === "shop"
+          ? `${apiBaseUrl}/api/v1/shop/admin/orders/${encodeURIComponent(orderCode)}/mark-paid`
+          : `${apiBaseUrl}/api/v1/orders/${encodeURIComponent(orderCode)}/mark-paid`;
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "x-csrf-token": getCsrfToken(),
+        },
+      });
 
       const json = (await res.json()) as {
         ok: boolean;
@@ -130,8 +146,78 @@ export default function OrdersPanel() {
     }
   };
 
+  const handleResendShopEmail = async (orderCode: string) => {
+    setResendingCode(orderCode);
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
+
+      const res = await fetch(
+        `${apiBaseUrl}/api/v1/shop/admin/orders/${encodeURIComponent(orderCode)}/resend`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "x-csrf-token": getCsrfToken(),
+          },
+        }
+      );
+
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+      };
+
+      if (!res.ok || !json.ok) {
+        toast.error(json?.message ?? "Gagal mengirim ulang email.");
+        return;
+      }
+
+      toast.success(json.message ?? "Link file berhasil dikirim ulang ke email pembeli!");
+    } catch (error) {
+      console.error(error);
+      toast.error("Terjadi error saat mengirim ulang email.");
+    } finally {
+      setResendingCode(null);
+    }
+  };
+
   return (
     <div className="space-y-5">
+      {/* Source Switcher: Member Orders vs Shop Orders (/shop) */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setSource("member");
+            setPage(1);
+          }}
+          className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold transition ${
+            source === "member"
+              ? "border-[#D7FF00] bg-[#D7FF00] text-[#101010]"
+              : "border-white/15 bg-[#14141A] text-white/75 hover:border-white/30 hover:text-white"
+          }`}
+        >
+          <Users size={14} />
+          Member Orders (/user)
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setSource("shop");
+            setPage(1);
+          }}
+          className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold transition ${
+            source === "shop"
+              ? "border-[#D7FF00] bg-[#D7FF00] text-[#101010]"
+              : "border-white/15 bg-[#14141A] text-white/75 hover:border-white/30 hover:text-white"
+          }`}
+        >
+          <ShoppingBag size={14} />
+          Shop Orders (/shop)
+        </button>
+      </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl bg-[#19241F] p-4 text-white">
           <div className="flex items-center justify-between">
@@ -203,7 +289,7 @@ export default function OrdersPanel() {
             <thead className="border-b border-[#E4E9E0] text-[11px] font-bold uppercase tracking-[0.12em] text-[#7B8779]">
               <tr>
                 <th className="py-3 pr-4">Order ID</th>
-                <th className="py-3 pr-4">Member</th>
+                <th className="py-3 pr-4">{source === "shop" ? "Pembeli (/shop)" : "Member"}</th>
                 <th className="py-3 pr-4">Produk</th>
                 <th className="py-3 pr-4">Nominal</th>
                 <th className="py-3 pr-4">Status</th>
@@ -218,6 +304,8 @@ export default function OrdersPanel() {
                     : order.status === "pending"
                       ? "bg-[#FEF9C3] text-[#A16207]"
                       : "bg-[#FEF2F2] text-[#B91C1C]";
+                const displayName = source === "shop" ? (order.buyer_name ?? "-") : (order.user_name ?? "-");
+                const displayEmail = source === "shop" ? (order.buyer_email ?? "") : (order.user_email ?? "");
 
                 return (
                   <tr key={order.id} className="transition hover:bg-[#F6F7F5]">
@@ -225,13 +313,19 @@ export default function OrdersPanel() {
                       {order.order_code}
                     </td>
                     <td className="py-3.5 pr-4">
-                      <p className="font-bold">{order.user_name ?? "-"}</p>
-                      <p className="text-xs text-[#6E7872]">
-                        {order.user_email ?? ""}
-                      </p>
+                      <p className="font-bold">{displayName}</p>
+                      <p className="text-xs text-[#6E7872]">{displayEmail}</p>
+                      {source === "shop" && order.buyer_whatsapp ? (
+                        <p className="text-[11px] text-[#7B8779]">WA: {order.buyer_whatsapp}</p>
+                      ) : null}
                     </td>
                     <td className="py-3.5 pr-4 font-semibold">
-                      {order.product_title ?? "-"}
+                      <p>{order.product_title ?? "-"}</p>
+                      {source === "shop" && order.status === "paid" ? (
+                        <p className="text-[11px] font-normal text-[#7B8779]">
+                          Download: {order.download_count ?? 0}/{order.max_downloads ?? 10}x
+                        </p>
+                      ) : null}
                     </td>
                     <td className="py-3.5 pr-4 font-bold">
                       Rp {Number(order.amount).toLocaleString("id-ID")}
@@ -254,6 +348,16 @@ export default function OrdersPanel() {
                           {syncingCode === order.order_code
                             ? "Memproses..."
                             : "Tandai Lunas"}
+                        </button>
+                      ) : source === "shop" ? (
+                        <button
+                          type="button"
+                          disabled={resendingCode === order.order_code}
+                          onClick={() => void handleResendShopEmail(order.order_code)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white transition hover:border-[#D7FF00] hover:text-[#D7FF00] disabled:opacity-50"
+                        >
+                          <Mail size={12} />
+                          {resendingCode === order.order_code ? "Mengirim..." : "Kirim Ulang Link"}
                         </button>
                       ) : (
                         <span className="text-xs text-[#7B8779]">

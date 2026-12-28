@@ -24,6 +24,7 @@ import {
   LandingFloatingCta,
   LandingGalleryTeaser,
   LandingNavbar,
+  LandingPricingCards,
   LandingSessionProvider,
 } from "./landing/LandingClientIslands";
 
@@ -381,85 +382,126 @@ export default function EditorialLanding() {
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {[
-              {
-                initials: "RP",
-                avatarGrad: "from-[#9B5CFF] to-[#D7FF00]",
-                metric: "148K Views",
-                niche: "Konten Misteri 9:16",
-                quote:
-                  "Baru 4 hari pakai template arsip misteri & prompt dari Galeri, video ke-3 langsung tembus 148K views di Reels tanpa pernah tampil muka.",
-                author: "Raka P.",
-                role: "Kreator Faceless • Jakarta",
-                featured: false,
-              },
-              {
-                initials: "DA",
-                avatarGrad: "from-[#D7FF00] to-[#22C55E]",
-                metric: "30 Menit / Video",
-                niche: "Animasi Stickman 2D",
-                quote:
-                  "Tadinya edit 1 video butuh seharian. Sekarang tinggal salin prompt + pakai file skill dari kelas, 30 menit kelar dari HP.",
-                author: "Dina A.",
-                role: "Part-time Creator • Bandung",
-                featured: true,
-              },
-              {
-                initials: "FM",
-                avatarGrad: "from-[#9B5CFF] to-[#38BDF8]",
-                metric: "312K Views",
-                niche: "AI Motion & 3D",
-                quote:
-                  "Yang paling kepake itu Galeri Prompt-nya. Setiap bingung mau bikin gaya visual apa, tinggal pilih, salin, langsung render.",
-                author: "Fajar M.",
-                role: "Digital Freelancer • Surabaya",
-                featured: false,
-              },
-            ].map((item) => (
-              <article
-                key={item.author}
-                className={`noface-glass relative flex flex-col justify-between overflow-hidden rounded-[26px] p-6 transition duration-300 hover:-translate-y-1.5 ${
-                  item.featured
-                    ? "border-[#D7FF00]/45 shadow-[0_18px_50px_rgba(215,255,0,0.08)]"
-                    : "hover:border-[#9B5CFF]/50"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-4 top-2 font-serif text-6xl font-black leading-none text-white/[0.04]"
-                >
-                  &ldquo;
-                </span>
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#D7FF00]/15 px-3 py-1 text-xs font-black text-[#D7FF00]">
-                      {item.metric}
-                    </span>
-                    <span className="text-[11px] font-bold text-[#E7D9FF]">
-                      {item.niche}
-                    </span>
-                  </div>
-                  <div className="mt-3 flex items-center gap-0.5 text-xs text-[#D7FF00]" aria-label="5 bintang">
-                    ★★★★★
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-[#D4D4D8]">
-                    &ldquo;{item.quote}&rdquo;
-                  </p>
-                </div>
-                <div className="mt-5 flex items-center gap-3 border-t border-white/10 pt-3.5">
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${item.avatarGrad} text-xs font-black text-[#101010]`}
-                  >
-                    {item.initials}
-                  </span>
-                  <div>
-                    <p className="text-xs font-extrabold text-white">{item.author}</p>
-                    <p className="text-[11px] text-[#A1A1AA]">{item.role}</p>
-                  </div>
-                </div>
-              </article>
-            ))}
+          <div className="relative mt-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]">
+            <div className="animate-marquee-slow gap-5 py-2 pr-5">
+              {(() => {
+                const testimonials = [
+                  {
+                    initials: "R*",
+                    avatarGrad: "from-[#9B5CFF] to-[#D7FF00]",
+                    metric: "148K Views",
+                    niche: "Konten Misteri 9:16",
+                    quote:
+                      "Baru 4 hari pakai template arsip misteri & prompt dari Galeri, video ke-3 langsung tembus 148K views di Reels tanpa pernah tampil muka.",
+                    author: "R*** P.",
+                    role: "Kreator Faceless • Jakarta",
+                    featured: false,
+                  },
+                  {
+                    initials: "D*",
+                    avatarGrad: "from-[#D7FF00] to-[#22C55E]",
+                    metric: "30 Menit / Video",
+                    niche: "Animasi Stickman 2D",
+                    quote:
+                      "Tadinya edit 1 video butuh seharian. Sekarang tinggal salin prompt + pakai file skill dari kelas, 30 menit kelar dari HP.",
+                    author: "D*** A.",
+                    role: "Part-time Creator • Bandung",
+                    featured: true,
+                  },
+                  {
+                    initials: "F*",
+                    avatarGrad: "from-[#9B5CFF] to-[#38BDF8]",
+                    metric: "312K Views",
+                    niche: "AI Motion & 3D",
+                    quote:
+                      "Yang paling kepake itu Galeri Prompt-nya. Setiap bingung mau bikin gaya visual apa, tinggal pilih, salin, langsung render.",
+                    author: "F*** M.",
+                    role: "Digital Freelancer • Surabaya",
+                    featured: false,
+                  },
+                  {
+                    initials: "A*",
+                    avatarGrad: "from-[#F97316] to-[#D7FF00]",
+                    metric: "210K Views",
+                    niche: "Cerita Anime AI",
+                    quote:
+                      "Workflow anime AI-nya rapi banget, tinggal ikutin urutan file skill-nya. Akun baru 2 minggu udah mulai rame komentar & share.",
+                    author: "A*** K.",
+                    role: "Content Creator • Yogyakarta",
+                    featured: false,
+                  },
+                  {
+                    initials: "N*",
+                    avatarGrad: "from-[#22C55E] to-[#38BDF8]",
+                    metric: "10+ Video / Minggu",
+                    niche: "Skill Pack Otomasi",
+                    quote:
+                      "Nggak nyangka bikin konten konsisten bisa secepat ini. File .zip skill-nya tinggal pasang, nggak perlu mulai dari nol tiap kali bikin video.",
+                    author: "N*** S.",
+                    role: "Mahasiswa • Semarang",
+                    featured: true,
+                  },
+                  {
+                    initials: "B*",
+                    avatarGrad: "from-[#E879F9] to-[#9B5CFF]",
+                    metric: "95K Views",
+                    niche: "Motion 3D",
+                    quote:
+                      "Buat pemula yang nggak jago editing ini ngebantu banget. Tinggal copy prompt, sesuaikan topik, hasilnya udah kelihatan pro.",
+                    author: "B*** R.",
+                    role: "Side Hustler • Medan",
+                    featured: false,
+                  },
+                ];
+
+                return [0, 1].flatMap((copyIdx) =>
+                  testimonials.map((item) => (
+                    <article
+                      key={`${copyIdx}-${item.author}`}
+                      className={`noface-glass relative flex w-[300px] shrink-0 flex-col justify-between overflow-hidden rounded-[26px] p-6 transition duration-300 hover:-translate-y-1 sm:w-[340px] ${
+                        item.featured
+                          ? "border-[#D7FF00]/45 shadow-[0_18px_50px_rgba(215,255,0,0.08)]"
+                          : "hover:border-[#9B5CFF]/50"
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-4 top-2 font-serif text-6xl font-black leading-none text-white/[0.04]"
+                      >
+                        &ldquo;
+                      </span>
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-full bg-[#D7FF00]/15 px-3 py-1 text-xs font-black text-[#D7FF00]">
+                            {item.metric}
+                          </span>
+                          <span className="text-[11px] font-bold text-[#E7D9FF]">
+                            {item.niche}
+                          </span>
+                        </div>
+                        <div className="mt-3 flex items-center gap-0.5 text-xs text-[#D7FF00]" aria-label="5 bintang">
+                          ★★★★★
+                        </div>
+                        <p className="mt-3 text-sm leading-relaxed text-[#D4D4D8]">
+                          &ldquo;{item.quote}&rdquo;
+                        </p>
+                      </div>
+                      <div className="mt-5 flex items-center gap-3 border-t border-white/10 pt-3.5">
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${item.avatarGrad} text-xs font-black text-[#101010]`}
+                        >
+                          {item.initials}
+                        </span>
+                        <div>
+                          <p className="text-xs font-extrabold text-white">{item.author}</p>
+                          <p className="text-[11px] text-[#A1A1AA]">{item.role}</p>
+                        </div>
+                      </div>
+                    </article>
+                  ))
+                );
+              })()}
+            </div>
           </div>
         </div>
       </section>
@@ -476,91 +518,30 @@ export default function EditorialLanding() {
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {/* Gallery Pass — Rp20.000 / 30 hari */}
-            <article className="noface-glass flex flex-col rounded-[32px] p-8">
-              <span className="inline-flex w-fit rounded-full border border-[#E7D9FF]/30 bg-[#E7D9FF]/10 px-3 py-1 text-xs font-extrabold text-[#E7D9FF]">
-                NO FACE Club Gallery Pass
+          <LandingPricingCards />
+
+          {/* Skill Shop Satuan CTA Banner */}
+          <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-[28px] border border-white/12 bg-[#14141C] p-6 sm:flex-row sm:items-center sm:px-7">
+            <div className="flex items-start gap-3.5">
+              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D7FF00]/35 bg-[#D7FF00]/12 text-[#D7FF00]">
+                <FolderArchive size={18} />
               </span>
-              <div className="mt-4 flex items-baseline gap-2">
-                <span className="font-display text-4xl font-extrabold text-[#F5F5F5]">
-                  Rp20.000
-                </span>
-                <span className="text-xs font-semibold text-[#A1A1AA]">
-                  / 30 hari
-                </span>
+              <div>
+                <p className="text-sm font-extrabold text-white">
+                  Cuma butuh skill pack atau aset tertentu saja?
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#A1A1AA]">
+                  Kamu bisa beli satuan langsung di <strong className="text-[#F5F5F5]">NO FACE Shop</strong> — bayar QRIS, link file langsung terkirim ke email.
+                </p>
               </div>
-              <p className="mt-2 text-sm text-[#A1A1AA]">
-                Cocok buat kamu yang cuma butuh akses penuh ke seluruh koleksi Prompt &amp; Style Library siap salin tanpa kelas video.
-              </p>
-
-              <ul className="mt-6 space-y-3 text-sm text-[#D4D4D8]">
-                {[
-                  "Buka 100% koleksi Galeri Gaya & Prompt siap salin",
-                  "Update gaya & prompt AI baru setiap minggu",
-                  "Aktif penuh 30 hari & bisa diperpanjang kapan saja",
-                  "Akses instan otomatis setelah bayar QRIS",
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#9B5CFF]/25 text-[#E7D9FF]">
-                      <Check size={12} />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-auto pt-8">
-                <LandingAuthLink className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/8 px-6 py-3.5 text-sm font-extrabold text-[#F5F5F5] transition hover:border-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]">
-                  <span>Ambil Gallery Pass • Rp20.000</span>
-                  <ArrowRight size={15} className="shrink-0" />
-                </LandingAuthLink>
-              </div>
-            </article>
-
-            {/* Plus — Highlighted Flagship Rp199.000 */}
-            <article className="relative flex flex-col rounded-[32px] border-2 border-[#D7FF00]/75 bg-gradient-to-b from-[#1D182E] via-[#15151E] to-[#101015] p-8 shadow-[0_24px_65px_rgba(215,255,0,0.14)]">
-              <span className="absolute -top-3.5 right-6 rounded-full bg-[#D7FF00] px-3.5 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-[#101010] shadow-[0_0_20px_rgba(215,255,0,0.45)]">
-                PALING LENGKAP
-              </span>
-              <span className="inline-flex w-fit rounded-full border border-[#9B5CFF]/50 bg-[#9B5CFF]/20 px-3 py-1 text-xs font-extrabold text-[#E7D9FF]">
-                NO FACE Lab PRO
-              </span>
-              <div className="mt-4 flex items-baseline gap-2">
-                <span className="font-display text-4xl font-extrabold text-[#D7FF00]">
-                  Rp159.000
-                </span>
-                <span className="text-xs font-semibold text-[#A1A1AA]">
-                  sekali bayar
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-[#D4D4D8]">
-                Semua isi Basic ditambah bonus 5 format skill pack AI lengkap, scene sinematik, &amp; akses komunitas member.
-              </p>
-
-              <ul className="mt-6 space-y-3 text-sm text-[#F5F5F5]">
-                {[
-                  "Semua materi & file di NO FACE Lab Basic",
-                  "Bonus Skill Pack 5 Format (Stickman, Anime, Misteri, 3D, Motion)",
-                  "Akses penuh seluruh Galeri Prompt & Update 1 Tahun",
-                  "Grup komunitas Discord / WhatsApp member",
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D7FF00] text-[#101010]">
-                      <Check size={12} />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-auto pt-8">
-                <LandingAuthLink className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-6 py-3.5 text-sm font-extrabold text-[#101010]">
-                  <span>Ambil Pro • Rp159.000</span>
-                  <ArrowRight size={15} className="shrink-0" />
-                </LandingAuthLink>
-              </div>
-            </article>
+            </div>
+            <Link
+              href="/shop"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#D7FF00]/60 bg-[#D7FF00]/10 px-5 py-2.5 text-xs font-extrabold text-[#D7FF00] transition hover:bg-[#D7FF00] hover:text-[#101010] sm:w-auto"
+            >
+              <span>Buka Skill Shop</span>
+              <ArrowRight size={14} className="shrink-0" />
+            </Link>
           </div>
         </div>
       </section>
@@ -635,6 +616,43 @@ export default function EditorialLanding() {
               <p className="mt-2 font-mono text-[11px] text-[#71717A]">
                 nofacelab.ai.id
               </p>
+
+              {/* Social & Contact Pills (WhatsApp + Instagram) */}
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <a
+                  href="https://wa.me/6285172136908?text=Halo%20Admin%20NO%20FACE%20LAB%2C%20saya%20mau%20tanya"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="WhatsApp Admin NO FACE LAB"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#25D366]/35 bg-[#25D366]/10 px-3.5 py-1.5 text-xs font-bold text-[#E4E4E7] transition hover:border-[#25D366] hover:bg-[#25D366]/20 hover:text-white"
+                >
+                  <svg
+                    viewBox="0 0 448 512"
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0 fill-[#25D366]"
+                  >
+                    <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
+                  </svg>
+                  <span>+62 851-7213-6908</span>
+                </a>
+
+                <a
+                  href="https://www.instagram.com/heyjasz/"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram @heyjasz"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#E1306C]/35 bg-[#E1306C]/10 px-3.5 py-1.5 text-xs font-bold text-[#E4E4E7] transition hover:border-[#E1306C] hover:bg-[#E1306C]/20 hover:text-white"
+                >
+                  <svg
+                    viewBox="0 0 448 512"
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0 fill-[#E1306C]"
+                  >
+                    <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z" />
+                  </svg>
+                  <span>@heyjasz</span>
+                </a>
+              </div>
             </div>
 
             {/* Links Columns */}
@@ -663,6 +681,11 @@ export default function EditorialLanding() {
                     <a href="#harga" className="transition hover:text-[#D7FF00]">
                       Paket &amp; Harga
                     </a>
+                  </li>
+                  <li>
+                    <Link href="/shop" className="font-bold text-[#D7FF00] transition hover:brightness-110">
+                      Skill Shop
+                    </Link>
                   </li>
                 </ul>
               </div>

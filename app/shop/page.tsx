@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   CreditCard,
   Mail,
+  Search,
   Share2,
   ShieldCheck,
   ShoppingBag,
@@ -38,6 +39,7 @@ function GuestShopContent() {
   const didAutoOpenRef = useRef(false);
 
   const [products, setProducts] = useState<ShopProduct[]>([]);
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState<ShopProduct | null>(null);
   const [sharedProductId, setSharedProductId] = useState<number | null>(null);
@@ -190,6 +192,17 @@ function GuestShopContent() {
     }
   };
 
+  const filteredProducts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        (p.short_description ?? "").toLowerCase().includes(q) ||
+        p.type.toLowerCase().includes(q)
+    );
+  }, [products, search]);
+
   return (
     <div className="bg-noface-grid min-h-screen bg-[#101010] text-[#F5F5F5]">
       {/* Simple Top Bar */}
@@ -212,13 +225,28 @@ function GuestShopContent() {
             </span>
           </Link>
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-white/80 transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
-          >
-            <ArrowLeft size={13} />
-            Kembali ke Beranda
-          </Link>
+          <div className="flex items-center gap-2">
+            <a
+              href="https://wa.me/6285172136908?text=Halo%20Admin%20NO%20FACE%20LAB%2C%20saya%20mau%20tanya%20produk%20di%20Skill%20Shop"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/40 bg-[#25D366]/10 px-3.5 py-1.5 text-xs font-bold text-[#E4E4E7] transition hover:border-[#25D366] hover:bg-[#25D366]/20 hover:text-white"
+            >
+              <svg viewBox="0 0 448 512" aria-hidden="true" className="h-3.5 w-3.5 shrink-0 fill-[#25D366]">
+                <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
+              </svg>
+              <span className="hidden sm:inline">Tanya Admin</span>
+              <span className="sm:hidden">WA</span>
+            </a>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-white/80 transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
+            >
+              <ArrowLeft size={13} />
+              <span className="hidden sm:inline">Kembali ke Beranda</span>
+              <span className="sm:hidden">Beranda</span>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -254,8 +282,39 @@ function GuestShopContent() {
           </div>
         </div>
 
-        {/* Product Grid */}
+        {/* Search Bar + Product Grid */}
         <section className="mt-10">
+          {!loading && products.length > 0 ? (
+            <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative w-full sm:max-w-md">
+                <Search
+                  size={15}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/45"
+                />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Cari skill pack, template, atau aset..."
+                  className="w-full rounded-full border border-white/15 bg-[#14141A] py-2.5 pl-10 pr-10 text-xs text-white outline-none placeholder:text-white/40 focus:border-[#D7FF00]"
+                />
+                {search ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Hapus pencarian"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-white/50 hover:text-white"
+                  >
+                    <X size={13} />
+                  </button>
+                ) : null}
+              </div>
+              <p className="text-xs font-semibold text-[#A1A1AA]">
+                Menampilkan <strong className="text-white">{filteredProducts.length}</strong> dari {products.length} produk
+              </p>
+            </div>
+          ) : null}
+
           {loading ? (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((n) => (
@@ -275,9 +334,22 @@ function GuestShopContent() {
                 Silakan cek kembali nanti atau lihat kelas utama di beranda NO FACE LAB.
               </p>
             </div>
+          ) : filteredProducts.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-white/15 bg-[#14141A] p-10 text-center">
+              <p className="text-sm font-extrabold text-white">
+                Tidak ada produk yang cocok dengan &ldquo;{search}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="mt-3 rounded-full border border-[#D7FF00]/50 bg-[#D7FF00]/10 px-4 py-1.5 text-xs font-bold text-[#D7FF00] hover:bg-[#D7FF00] hover:text-[#101010]"
+              >
+                Reset Pencarian
+              </button>
+            </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((prod) => (
+              {filteredProducts.map((prod) => (
                 <article
                   key={prod.id}
                   className="noface-glass flex flex-col overflow-hidden rounded-3xl transition duration-300 hover:-translate-y-1 hover:border-[#D7FF00]/55"
