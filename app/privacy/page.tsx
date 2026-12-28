@@ -38,7 +38,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-base font-extrabold text-white">2. Keamanan Akun &amp; Pembayaran</h2>
               <p className="mt-1">
-                Kata sandi pengguna disimpan dalam bentuk terenkripsi (hashed) dan tidak pernah disimpan sebagai teks biasa. Sesi login diamankan dengan cookie HTTP-only serta proteksi CSRF. Pembayaran QRIS diproses langsung melalui gateway pembayaran terverifikasi (Sumopod) tanpa menyimpan detail kartu atau saldo bank kamu di server kami.
+                Kata sandi dan sesi akun kamu dilindungi dengan standar enkripsi modern dan tidak pernah disimpan sebagai teks biasa. Pembayaran QRIS diproses langsung melalui mitra payment gateway resmi dan terverifikasi tanpa menyimpan detail rekening, kartu, atau saldo kamu di server kami.
               </p>
             </section>
 

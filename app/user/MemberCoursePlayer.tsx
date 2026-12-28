@@ -262,7 +262,7 @@ export default function MemberCoursePlayer({
         return;
       }
 
-      toast.success("Transaksi dibuat! Mengarahkan ke halaman pembayaran Sumopod...");
+      toast.success("Transaksi dibuat! Mengarahkan ke halaman pembayaran QRIS...");
       await loadMemberData();
 
       if (json.data?.payment_url) {
