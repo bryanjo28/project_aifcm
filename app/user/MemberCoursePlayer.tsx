@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Smartphone,
   Sparkles,
+  Trophy,
   Unlock,
   Video,
 } from "lucide-react";
@@ -543,6 +544,38 @@ export default function MemberCoursePlayer({
             Memuat materi kelas...
           </div>
         ) : (
+          <div className="space-y-4">
+            {flatLessons.length > 0 && courseProgressPct === 100 ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D7FF00]/50 bg-gradient-to-r from-[#192418] via-[#141A16] to-[#14141A] px-5 py-4 text-white shadow-[0_12px_34px_rgba(215,255,0,0.08)]">
+                <div className="flex items-center gap-3.5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#D7FF00] text-[#101010] shadow-[0_0_20px_rgba(215,255,0,0.35)]">
+                    <Trophy size={20} />
+                  </span>
+                  <div>
+                    <p className="text-sm font-extrabold text-[#D7FF00]">
+                      Selamat! 100% Materi Kelas Selesai 🎉
+                    </p>
+                    <p className="mt-0.5 text-xs text-white/75">
+                      Kamu sudah menuntaskan semua {flatLessons.length} materi di kelas ini. Lanjut eksplorasi Galeri Prompt atau tonton ulang kapan saja.
+                    </p>
+                  </div>
+                </div>
+                {onBrowseGallery ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSlug(null);
+                      onBrowseGallery();
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#D7FF00] px-4 py-2 text-xs font-extrabold text-[#101010] transition hover:brightness-110"
+                  >
+                    <Sparkles size={13} />
+                    Buka Galeri Prompt
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+
           <div className="course-player-grid grid gap-4">
             {/* Player / Content Viewer */}
             <div className="min-w-0 space-y-4">
@@ -853,6 +886,7 @@ export default function MemberCoursePlayer({
               </div>
             </aside>
           </div>
+          </div>
         )}
       </div>
     );
@@ -953,43 +987,54 @@ export default function MemberCoursePlayer({
               </div>
 
               <div className="catalog-card-body">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-[#EEF4EB] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#4E6B3C]">
-                    {course.level}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#15803D]">
-                    <Unlock size={11} /> Aktif
-                  </span>
-                </div>
-                <h3 className="mt-2.5 text-base font-extrabold text-[#19241F]">
-                  {course.title}
-                </h3>
-                {course.description ? (
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#6E7872]">
-                    {course.description}
-                  </p>
-                ) : null}
-
                 {(() => {
                   const prog = progressSummary[course.id];
                   const total = prog?.total_lessons ?? 0;
                   const done = prog?.completed_count ?? 0;
-                  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                  const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+                  const isCompleted = total > 0 && done >= total;
                   const hasStarted = done > 0 || Boolean(prog?.last_lesson_id);
 
                   return (
                     <>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-[#EEF4EB] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#4E6B3C]">
+                          {course.level}
+                        </span>
+                        {isCompleted ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#D7FF00]/50 bg-[#D7FF00]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#D7FF00]">
+                            <Trophy size={11} /> Selesai 100%
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#15803D]">
+                            <Unlock size={11} /> Aktif
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-2.5 text-base font-extrabold text-[#19241F]">
+                        {course.title}
+                      </h3>
+                      {course.description ? (
+                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#6E7872]">
+                          {course.description}
+                        </p>
+                      ) : null}
+
                       {total > 0 ? (
                         <div className="mt-4">
                           <div className="flex items-center justify-between text-[11px] font-bold">
                             <span className="text-white/65">
                               {done}/{total} materi selesai
                             </span>
-                            <span className="text-[#D7FF00]">{pct}%</span>
+                            <span className={isCompleted ? "text-[#4ADE80]" : "text-[#D7FF00]"}>
+                              {pct}%
+                            </span>
                           </div>
                           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                             <div
-                              className="h-full rounded-full bg-[#D7FF00] transition-all duration-300"
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                isCompleted ? "bg-[#22C55E]" : "bg-[#D7FF00]"
+                              }`}
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -1003,7 +1048,11 @@ export default function MemberCoursePlayer({
                           className="dashboard-primary-action"
                         >
                           <Play size={14} />
-                          {hasStarted ? "Lanjutkan Belajar" : "Mulai Belajar"}
+                          {isCompleted
+                            ? "Tonton Ulang"
+                            : hasStarted
+                              ? "Lanjutkan Belajar"
+                              : "Mulai Belajar"}
                         </button>
                       </div>
                     </>
