@@ -15,7 +15,7 @@ function PaymentStatusContent() {
     resultHint === "cancel" ? "cancelled" : "checking"
   );
   const [message, setMessage] = useState(
-    "Sedang memeriksa status pembayaran dari Sumopod..."
+    "Sedang memeriksa status pembayaran..."
   );
 
   useEffect(() => {
