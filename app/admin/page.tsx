@@ -288,6 +288,7 @@ function AdminPageContent() {
           data={filteredUsers}
           loading={usersLoading}
           pagination={usersPagination}
+          currentUserId={user?.id}
           onPrev={() => setUserPage((prev) => Math.max(prev - 1, 1))}
           onNext={() =>
             setUserPage((prev) =>
