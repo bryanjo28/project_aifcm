@@ -179,22 +179,24 @@ export default function GalleryPanel({ search, refreshSignal, onEdit }: Props) {
                 key={item.id}
                 className="flex flex-col overflow-hidden rounded-2xl border border-[#E4E9E0] bg-[#F6F7F5] transition hover:border-[#BFCDB5]"
               >
-                <div className="relative aspect-video w-full overflow-hidden bg-[#19241F]">
+                <div className="relative flex h-56 w-full items-center justify-center overflow-hidden bg-[#09090D]">
                   {item.media_type === "video" ? (
                     <video
                       src={item.preview_url}
+                      poster={item.poster_url ?? undefined}
+                      preload="metadata"
                       muted
                       loop
                       playsInline
                       controls
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                   ) : (
                     <img
                       src={item.preview_url}
                       alt={item.title}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                   )}
                   <div className="absolute left-3 top-3 flex items-center gap-1.5">
