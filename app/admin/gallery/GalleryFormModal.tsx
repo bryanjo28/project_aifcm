@@ -364,11 +364,9 @@ export default function GalleryFormModal({
       role="dialog"
       aria-modal="true"
     >
-      <button
-        type="button"
-        aria-label="Close modal"
+      <div
+        aria-hidden="true"
         className="absolute inset-0 bg-[#111111]/55 backdrop-blur-[2px]"
-        onClick={() => !submitting && !uploading && onClose()}
       />
 
       <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-[#111111] bg-white text-[#111111] shadow-[6px_6px_0px_#111111]">

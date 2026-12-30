@@ -205,11 +205,9 @@ export default function GrantCourseAccessModal({ open, user, onClose }: Props) {
       role="dialog"
       aria-modal="true"
     >
-      <button
-        type="button"
-        aria-label="Close modal"
+      <div
+        aria-hidden="true"
         className="absolute inset-0 bg-black/70 backdrop-blur-xs"
-        onClick={() => !submitting && onClose()}
       />
 
       <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-white/15 bg-[#16161D] text-[#F5F5F5] shadow-[0_24px_70px_rgba(0,0,0,0.75)]">
