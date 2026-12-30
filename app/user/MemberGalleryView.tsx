@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronLeft, ChevronRight, Copy, Download, Film, FolderArchive, Image as ImageIcon, Lock, Maximize2, Search, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 import SmartVideo from "@/components/SmartVideo";
@@ -44,6 +45,20 @@ export default function MemberGalleryView() {
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [zoomedItem, setZoomedItem] = useState<PublicGalleryItem | null>(null);
+
+  useEffect(() => {
+    if (!zoomedItem) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomedItem(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [zoomedItem]);
   const ITEMS_PER_PAGE = 6;
 
   const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
@@ -511,129 +526,132 @@ export default function MemberGalleryView() {
         </>
       )}
 
-      {/* Full Detail & Media Preview Modal */}
-      {zoomedItem ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={zoomedItem.title}
-          onClick={() => setZoomedItem(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#121218] text-white shadow-2xl"
-          >
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold text-white">
-                  {zoomedItem.title}
-                </p>
-                {zoomedItem.style_tag ? (
-                  <p className="truncate text-[11px] text-white/55">
-                    {zoomedItem.style_tag}
-                  </p>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                onClick={() => setZoomedItem(null)}
-                aria-label="Tutup detail"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
+      {/* Full Detail & Media Preview Modal (Portaled to body so it always centers on viewport) */}
+      {zoomedItem && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={zoomedItem.title}
+              onClick={() => setZoomedItem(null)}
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-3 sm:p-4"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="relative flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#121218] text-white shadow-2xl"
               >
-                <X size={15} />
-              </button>
-            </div>
-
-            <div className="grid max-h-[calc(90dvh-56px)] grid-cols-1 overflow-y-auto md:grid-cols-2">
-              <div className="flex items-center justify-center bg-[#09090D] p-3">
-                {zoomedItem.media_type === "video" ? (
-                  <video
-                    src={zoomedItem.preview_url}
-                    poster={zoomedItem.poster_url ?? undefined}
-                    controls
-                    playsInline
-                    className="max-h-[65dvh] w-full rounded-lg object-contain"
-                  />
-                ) : (
-                  <img
-                    src={zoomedItem.preview_url}
-                    alt={zoomedItem.title}
-                    className="max-h-[65dvh] w-auto max-w-full rounded-lg object-contain"
-                  />
-                )}
-              </div>
-
-              <div className="flex flex-col gap-3 p-4">
-                {zoomedItem.has_access && zoomedItem.prompt_text ? (
-                  <>
-                    <div>
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#D7FF00]">
-                        Prompt Siap Salin
-                      </p>
-                      <pre className="mt-1.5 max-h-52 overflow-y-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-[#0B0B10] p-3 font-mono text-xs leading-relaxed text-[#E4E4E7]">
-                        {zoomedItem.prompt_text}
-                      </pre>
-                    </div>
-
-                    {zoomedItem.notes ? (
-                      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs leading-relaxed text-white/75">
-                        <span className="font-bold text-white">Tips: </span>
-                        {zoomedItem.notes}
-                      </div>
-                    ) : null}
-
-                    <div className="mt-auto flex flex-col gap-2 pt-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void handleCopy(zoomedItem.id, zoomedItem.prompt_text!)
-                        }
-                        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
-                          copiedId === zoomedItem.id
-                            ? "bg-[#15803D] text-white"
-                            : "bg-[#D7FF00] text-[#101010] hover:brightness-110"
-                        }`}
-                      >
-                        {copiedId === zoomedItem.id ? (
-                          <Check size={14} />
-                        ) : (
-                          <Copy size={13} />
-                        )}
-                        {copiedId === zoomedItem.id
-                          ? "Tersalin ke Clipboard!"
-                          : "Salin Prompt"}
-                      </button>
-
-                      {zoomedItem.attachment_url ? (
-                        <a
-                          href={zoomedItem.attachment_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          download={zoomedItem.attachment_name || undefined}
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#9B5CFF]/45 bg-[#9B5CFF]/15 px-4 py-2 text-xs font-bold text-[#E7D9FF] transition hover:bg-[#9B5CFF] hover:text-white"
-                        >
-                          <Download size={13} />
-                          <span className="truncate">
-                            Download {zoomedItem.attachment_name || "File Lampiran"}
-                          </span>
-                        </a>
-                      ) : null}
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.03] p-5 text-center">
-                    <Lock size={18} className="text-[#D7FF00]" />
-                    <p className="mt-2 text-xs font-bold text-white">
-                      Prompt khusus member berakses
+                <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-extrabold text-white">
+                      {zoomedItem.title}
                     </p>
+                    {zoomedItem.style_tag ? (
+                      <p className="truncate text-[11px] text-white/55">
+                        {zoomedItem.style_tag}
+                      </p>
+                    ) : null}
                   </div>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => setZoomedItem(null)}
+                    aria-label="Tutup detail"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+
+                <div className="grid max-h-[calc(88dvh-56px)] grid-cols-1 overflow-y-auto overscroll-contain md:grid-cols-2">
+                  <div className="flex items-center justify-center bg-[#09090D] p-3">
+                    {zoomedItem.media_type === "video" ? (
+                      <video
+                        src={zoomedItem.preview_url}
+                        poster={zoomedItem.poster_url ?? undefined}
+                        controls
+                        playsInline
+                        className="max-h-[45dvh] w-full rounded-lg object-contain md:max-h-[65dvh]"
+                      />
+                    ) : (
+                      <img
+                        src={zoomedItem.preview_url}
+                        alt={zoomedItem.title}
+                        className="max-h-[45dvh] w-auto max-w-full rounded-lg object-contain md:max-h-[65dvh]"
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-3 p-4">
+                    {zoomedItem.has_access && zoomedItem.prompt_text ? (
+                      <>
+                        <div>
+                          <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#D7FF00]">
+                            Prompt Siap Salin
+                          </p>
+                          <pre className="mt-1.5 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-[#0B0B10] p-3 font-mono text-xs leading-relaxed text-[#E4E4E7]">
+                            {zoomedItem.prompt_text}
+                          </pre>
+                        </div>
+
+                        {zoomedItem.notes ? (
+                          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs leading-relaxed text-white/75">
+                            <span className="font-bold text-white">Tips: </span>
+                            {zoomedItem.notes}
+                          </div>
+                        ) : null}
+
+                        <div className="mt-auto flex flex-col gap-2 pt-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleCopy(zoomedItem.id, zoomedItem.prompt_text!)
+                            }
+                            className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
+                              copiedId === zoomedItem.id
+                                ? "bg-[#15803D] text-white"
+                                : "bg-[#D7FF00] text-[#101010] hover:brightness-110"
+                            }`}
+                          >
+                            {copiedId === zoomedItem.id ? (
+                              <Check size={14} />
+                            ) : (
+                              <Copy size={13} />
+                            )}
+                            {copiedId === zoomedItem.id
+                              ? "Tersalin ke Clipboard!"
+                              : "Salin Prompt"}
+                          </button>
+
+                          {zoomedItem.attachment_url ? (
+                            <a
+                              href={zoomedItem.attachment_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              download={zoomedItem.attachment_name || undefined}
+                              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#9B5CFF]/45 bg-[#9B5CFF]/15 px-4 py-2 text-xs font-bold text-[#E7D9FF] transition hover:bg-[#9B5CFF] hover:text-white"
+                            >
+                              <Download size={13} />
+                              <span className="truncate">
+                                Download {zoomedItem.attachment_name || "File Lampiran"}
+                              </span>
+                            </a>
+                          ) : null}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.03] p-5 text-center">
+                        <Lock size={18} className="text-[#D7FF00]" />
+                        <p className="mt-2 text-xs font-bold text-white">
+                          Prompt khusus member berakses
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
+            </div>,
+            document.body
+          )
+        : null}
     </div>
   );
 }
