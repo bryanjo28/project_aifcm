@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -10,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
+  Copy,
   CreditCard,
   Download,
   ExternalLink,
@@ -23,6 +25,7 @@ import {
   Trophy,
   Unlock,
   Video,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getCsrfToken } from "@/lib/csrf";
@@ -46,8 +49,11 @@ type UserOrderItem = {
   product_id: number;
   product_title?: string;
   amount: number;
+  currency?: string;
+  payment_method?: string;
   status: "pending" | "paid" | "failed" | "expired" | "cancelled";
   payment_url: string | null;
+  paid_at?: string | null;
   created_at: string;
 };
 
@@ -101,6 +107,7 @@ export default function MemberCoursePlayer({
   const [catalogError, setCatalogError] = useState(false);
   const [catalogProducts, setCatalogProducts] = useState<PublicProductItem[]>([]);
   const [myOrders, setMyOrders] = useState<UserOrderItem[]>([]);
+  const [selectedOrder, setSelectedOrder] = useState<UserOrderItem | null>(null);
   const [gallerySub, setGallerySub] = useState<{
     active: boolean;
     expires_at: string | null;
@@ -276,6 +283,24 @@ export default function MemberCoursePlayer({
       setCheckingOutId(null);
     }
   };
+
+  const activeOrder = selectedOrder
+    ? myOrders.find((o) => o.id === selectedOrder.id) ?? selectedOrder
+    : null;
+
+  useEffect(() => {
+    if (!selectedOrder) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedOrder(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selectedOrder]);
 
   const handleSyncOrder = async (orderCode: string) => {
     setSyncingOrderCode(orderCode);
@@ -1400,16 +1425,25 @@ export default function MemberCoursePlayer({
             {myOrders.map((order) => (
               <div
                 key={order.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4E9E0] bg-white px-4 py-3.5 text-xs shadow-[0_2px_10px_rgba(25,36,31,0.03)]"
+                role="button"
+                tabIndex={0}
+                onClick={() => setSelectedOrder(order)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedOrder(order);
+                  }
+                }}
+                className="flex cursor-pointer flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4E9E0] bg-white px-4 py-3.5 text-xs shadow-[0_2px_10px_rgba(25,36,31,0.03)] transition hover:border-[#D7FF00]/55"
               >
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="font-bold text-[#19241F]">
                     {order.product_title ?? "Produk"}{" "}
                     <span className="font-mono font-normal text-[#7B8779]">
                       ({order.order_code})
                     </span>
                   </p>
-                  <p className="mt-1 flex items-center gap-2 text-[#6E7872]">
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-[#6E7872]">
                     <span>Rp {Number(order.amount).toLocaleString("id-ID")}</span>
                     <span
                       className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${
@@ -1422,29 +1456,213 @@ export default function MemberCoursePlayer({
                     >
                       {order.status}
                     </span>
+                    <span className="text-[10px] text-[#7B8779]">
+                      • {new Date(order.created_at).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}
+                    </span>
                   </p>
                 </div>
 
-                {order.status === "pending" ? (
-                  <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                    {order.payment_url ? (
-                      <a
-                        href={order.payment_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-xl bg-[#FF6935] px-3.5 py-2 font-bold text-white shadow-[0_4px_12px_rgba(255,105,53,0.22)] transition hover:bg-[#EB5726]"
-                      >
-                        Lanjutkan Bayar
-                      </a>
-                    ) : null}
-                  </div>
-                ) : null}
+                <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+                  {order.status === "pending" && order.payment_url ? (
+                    <a
+                      href={order.payment_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="rounded-xl bg-[#FF6935] px-3.5 py-2 font-bold text-white shadow-[0_4px_12px_rgba(255,105,53,0.22)] transition hover:bg-[#EB5726]"
+                    >
+                      Lanjutkan Bayar
+                    </a>
+                  ) : null}
+                  <span className="inline-flex items-center gap-1 rounded-xl border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold text-white/75">
+                    Detail
+                    <ChevronRight size={13} />
+                  </span>
+                </div>
               </div>
             ))}
           </div>
         </section>
         )
       ) : null}
+
+      {/* Modal Detail Transaksi / Struk Pembayaran */}
+      {activeOrder && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Detail transaksi ${activeOrder.order_code}`}
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4"
+            >
+              <div className="w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-[#14141A] text-white shadow-2xl">
+                <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
+                  <div className="min-w-0">
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.12em] ${
+                        activeOrder.status === "paid"
+                          ? "bg-[#4ADE80]/15 text-[#4ADE80]"
+                          : activeOrder.status === "pending"
+                            ? "bg-[#D7FF00]/15 text-[#D7FF00]"
+                            : "bg-red-500/15 text-red-300"
+                      }`}
+                    >
+                      {activeOrder.status === "paid"
+                        ? "Pembayaran Lunas"
+                        : activeOrder.status === "pending"
+                          ? "Menunggu Pembayaran"
+                          : `Status: ${activeOrder.status}`}
+                    </span>
+                    <h3 className="mt-2 truncate text-base font-extrabold text-white">
+                      {activeOrder.product_title ?? "Detail Transaksi"}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOrder(null)}
+                    aria-label="Tutup detail transaksi"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+
+                <div className="space-y-4 p-5">
+                  <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#0E0E13] px-3.5 py-2.5">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/45">
+                        Kode Invoice
+                      </p>
+                      <p className="truncate font-mono text-xs font-extrabold text-[#D7FF00]">
+                        {activeOrder.order_code}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(activeOrder.order_code);
+                        toast.success("Kode invoice disalin!");
+                      }}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-white/80 transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
+                    >
+                      <Copy size={12} />
+                      Salin
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5 rounded-2xl border border-white/10 bg-[#0E0E13] p-4 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-white/55">Total Bayar</span>
+                      <span className="text-sm font-black text-[#D7FF00]">
+                        Rp {Number(activeOrder.amount).toLocaleString("id-ID")}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-white/55">Metode</span>
+                      <span className="font-bold text-white">
+                        {activeOrder.payment_method || "QRIS"}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-white/55">Waktu Transaksi</span>
+                      <span className="font-semibold text-white/85">
+                        {new Date(activeOrder.created_at).toLocaleString("id-ID", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+                    {activeOrder.paid_at ? (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-white/55">Waktu Lunas</span>
+                        <span className="font-semibold text-[#4ADE80]">
+                          {new Date(activeOrder.paid_at).toLocaleString("id-ID", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    {activeOrder.status === "pending" ? (
+                      <>
+                        {activeOrder.payment_url ? (
+                          <a
+                            href={activeOrder.payment_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D7FF00] px-5 py-2.5 text-xs font-extrabold text-[#101010] transition hover:brightness-110"
+                          >
+                            <CreditCard size={14} />
+                            Lanjutkan Bayar QRIS &rarr;
+                          </a>
+                        ) : null}
+                        <button
+                          type="button"
+                          disabled={syncingOrderCode === activeOrder.order_code}
+                          onClick={() => void handleSyncOrder(activeOrder.order_code)}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-bold text-white transition hover:border-[#D7FF00] hover:text-[#D7FF00] disabled:opacity-50"
+                        >
+                          <RefreshCw
+                            size={13}
+                            className={syncingOrderCode === activeOrder.order_code ? "animate-spin" : ""}
+                          />
+                          {syncingOrderCode === activeOrder.order_code
+                            ? "Memeriksa Status..."
+                            : "Cek Status Pembayaran"}
+                        </button>
+                      </>
+                    ) : activeOrder.status === "paid" && onBrowseGallery ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedOrder(null);
+                          onBrowseGallery();
+                        }}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D7FF00] px-5 py-2.5 text-xs font-extrabold text-[#101010] transition hover:brightness-110"
+                      >
+                        <Sparkles size={14} />
+                        Buka Galeri Prompt
+                      </button>
+                    ) : onBrowseCatalog ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedOrder(null);
+                          onBrowseCatalog();
+                        }}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D7FF00] px-5 py-2.5 text-xs font-extrabold text-[#101010] transition hover:brightness-110"
+                      >
+                        Lihat Paket Lainnya
+                      </button>
+                    ) : null}
+
+                    <a
+                      href={`https://wa.me/6285172136908?text=${encodeURIComponent(
+                        `Halo Admin NO FACE LAB, saya butuh bantuan terkait transaksi ${activeOrder.order_code} (${activeOrder.product_title ?? "Produk"}).`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-5 py-2.5 text-xs font-bold text-white/75 transition hover:border-white/30 hover:text-white"
+                    >
+                      Butuh Bantuan? Chat WA Admin
+                      <ExternalLink size={12} />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )
+        : null}
 
       {/* Modal Konfirmasi Pembayaran */}
       {confirmProduct ? (
