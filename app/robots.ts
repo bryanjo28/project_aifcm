@@ -5,8 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/login", "/register"],
-        disallow: ["/admin", "/user", "/api", "/payment"],
+        allow: ["/", "/shop", "/login", "/terms", "/privacy"],
+        disallow: ["/admin", "/user", "/api", "/payment", "/shop/order", "/register"],
       },
     ],
     sitemap: "https://nofacelab.ai.id/sitemap.xml",
