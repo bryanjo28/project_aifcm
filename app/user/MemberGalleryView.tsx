@@ -306,7 +306,7 @@ export default function MemberGalleryView() {
             const isCopied = copiedId === item.id;
             return (
               <article key={item.id} className="catalog-card overflow-hidden">
-                <div className="group relative flex h-56 w-full items-center justify-center overflow-hidden bg-[#09090D]">
+                <div className="group relative flex h-64 w-full items-center justify-center overflow-hidden bg-[#09090D]">
                   {item.media_type === "video" ? (
                     <SmartVideo
                       src={item.preview_url}
@@ -322,7 +322,7 @@ export default function MemberGalleryView() {
                     <button
                       type="button"
                       onClick={() => setZoomedItem(item)}
-                      aria-label={`Perbesar ${item.title}`}
+                      aria-label={`Lihat detail ${item.title}`}
                       className="relative flex h-full w-full cursor-zoom-in items-center justify-center"
                     >
                       <img
@@ -331,87 +331,99 @@ export default function MemberGalleryView() {
                         loading="lazy"
                         className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.02]"
                       />
-                      <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/80 px-2.5 py-1 text-[10px] font-bold text-white/90 opacity-0 transition group-hover:opacity-100">
-                        <Maximize2 size={11} className="text-[#D7FF00]" />
-                        Lihat Penuh
-                      </span>
                     </button>
                   )}
-                  <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#19241F]/90 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                  <div className="pointer-events-none absolute left-2.5 top-2.5 flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white/90">
                       {item.media_type === "video" ? (
-                        <Film size={11} />
+                        <Film size={10} />
                       ) : (
-                        <ImageIcon size={11} />
+                        <ImageIcon size={10} />
                       )}
                       {item.category}
                     </span>
                     {item.is_preview ? (
-                      <span className="rounded-full bg-[#FF6935] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                      <span className="rounded-full bg-[#D7FF00] px-2 py-0.5 text-[9px] font-extrabold text-[#101010]">
                         Gratis
                       </span>
                     ) : null}
                   </div>
                 </div>
 
-                <div className="flex flex-1 flex-col p-4">
-                  <h3 className="text-sm font-extrabold text-[#19241F]">
-                    {item.title}
-                  </h3>
-                  {item.style_tag ? (
-                    <p className="mt-0.5 text-[11px] font-medium text-[#727874]">
-                      {item.style_tag}
-                    </p>
-                  ) : null}
+                <div className="flex flex-1 flex-col p-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="line-clamp-1 text-sm font-extrabold text-[#19241F]">
+                        {item.title}
+                      </h3>
+                      {item.style_tag ? (
+                        <p className="mt-0.5 truncate text-[11px] font-medium text-[#727874]">
+                          {item.style_tag}
+                        </p>
+                      ) : null}
+                    </div>
+                    {item.has_access ? (
+                      <button
+                        type="button"
+                        onClick={() => setZoomedItem(item)}
+                        title="Lihat detail, prompt lengkap & tips"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-2 py-1 text-[10px] font-bold text-white/75 transition hover:border-[#D7FF00]/60 hover:text-[#D7FF00]"
+                      >
+                        <Maximize2 size={10} />
+                        Detail
+                      </button>
+                    ) : null}
+                  </div>
 
                   {item.has_access && item.prompt_text ? (
                     <>
-                      <pre className="mt-2.5 max-h-28 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] p-2.5 font-mono text-[11px] leading-relaxed text-[#263D2E]">
-                        {item.prompt_text}
-                      </pre>
-                      {item.notes ? (
-                        <p className="mt-2.5 text-xs text-[#6E7872]">
-                          <span className="font-bold text-[#19241F]">Tips:</span>{" "}
-                          {item.notes}
+                      <button
+                        type="button"
+                        onClick={() => setZoomedItem(item)}
+                        title="Klik untuk lihat prompt lengkap & tips"
+                        className="mt-2.5 block w-full rounded-xl border border-[#E4E9E0] bg-[#F6F7F5] px-2.5 py-2 text-left transition hover:border-[#D7FF00]/50"
+                      >
+                        <p className="line-clamp-2 font-mono text-[11px] leading-relaxed text-[#263D2E]">
+                          {item.prompt_text}
                         </p>
-                      ) : null}
-                      <div className="mt-auto space-y-2 pt-4">
+                      </button>
+
+                      <div className="mt-auto flex items-center gap-2 pt-3">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopy(item.id, item.prompt_text!)}
+                          className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                            isCopied
+                              ? "bg-[#15803D] text-white"
+                              : "bg-[#19241F] text-white hover:bg-[#FF6935]"
+                          }`}
+                        >
+                          {isCopied ? <Check size={13} /> : <Copy size={13} />}
+                          {isCopied ? "Tersalin!" : "Salin Prompt"}
+                        </button>
                         {item.attachment_url ? (
                           <a
                             href={item.attachment_url}
                             target="_blank"
                             rel="noreferrer"
                             download={item.attachment_name || undefined}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#9B5CFF]/45 bg-[#9B5CFF]/15 px-4 py-2 text-xs font-bold text-[#E7D9FF] transition hover:bg-[#9B5CFF] hover:text-white"
+                            title={`Download ${item.attachment_name || "File Lampiran"}`}
+                            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#9B5CFF]/45 bg-[#9B5CFF]/15 px-3 py-2 text-xs font-bold text-[#E7D9FF] transition hover:bg-[#9B5CFF] hover:text-white"
                           >
                             <Download size={13} />
-                            <span className="truncate">
-                              Download {item.attachment_name || "File Lampiran"}
-                            </span>
+                            <span>File</span>
                           </a>
                         ) : null}
-                        <button
-                          type="button"
-                          onClick={() => void handleCopy(item.id, item.prompt_text!)}
-                          className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
-                            isCopied
-                              ? "bg-[#15803D] text-white"
-                              : "bg-[#19241F] text-white hover:bg-[#FF6935]"
-                          }`}
-                        >
-                          {isCopied ? <Check size={14} /> : <Copy size={13} />}
-                          {isCopied ? "Tersalin ke Clipboard!" : "Salin Prompt"}
-                        </button>
                       </div>
                     </>
                   ) : (
-                    <div className="mt-3 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#D3DEC9] bg-[#F6F7F5] p-4 text-center">
-                      <Lock size={17} className="text-[#FF6935]" />
-                      <p className="mt-2 text-xs font-bold text-[#19241F]">
+                    <div className="mt-3 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#D3DEC9] bg-[#F6F7F5] p-3.5 text-center">
+                      <Lock size={16} className="text-[#FF6935]" />
+                      <p className="mt-1.5 text-xs font-bold text-[#19241F]">
                         Prompt khusus member berakses
                       </p>
-                      <p className="mt-1 text-[11px] text-[#727874]">
-                        Buka akses kelas di menu Kelas & Paket untuk menyalin prompt ini.
+                      <p className="mt-0.5 text-[11px] text-[#727874]">
+                        Buka akses di menu Kelas &amp; Paket untuk menyalin prompt ini.
                       </p>
                     </div>
                   )}
@@ -499,7 +511,7 @@ export default function MemberGalleryView() {
         </>
       )}
 
-      {/* Full-size Image Lightbox Modal */}
+      {/* Full Detail & Media Preview Modal */}
       {zoomedItem ? (
         <div
           role="dialog"
@@ -510,7 +522,7 @@ export default function MemberGalleryView() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[90dvh] max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-2xl"
+            className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#121218] text-white shadow-2xl"
           >
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
               <div className="min-w-0">
@@ -526,18 +538,98 @@ export default function MemberGalleryView() {
               <button
                 type="button"
                 onClick={() => setZoomedItem(null)}
-                aria-label="Tutup preview"
+                aria-label="Tutup detail"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
               >
                 <X size={15} />
               </button>
             </div>
-            <div className="flex items-center justify-center overflow-auto bg-[#09090D] p-3">
-              <img
-                src={zoomedItem.preview_url}
-                alt={zoomedItem.title}
-                className="max-h-[76dvh] w-auto max-w-full rounded-lg object-contain"
-              />
+
+            <div className="grid max-h-[calc(90dvh-56px)] grid-cols-1 overflow-y-auto md:grid-cols-2">
+              <div className="flex items-center justify-center bg-[#09090D] p-3">
+                {zoomedItem.media_type === "video" ? (
+                  <video
+                    src={zoomedItem.preview_url}
+                    poster={zoomedItem.poster_url ?? undefined}
+                    controls
+                    playsInline
+                    className="max-h-[65dvh] w-full rounded-lg object-contain"
+                  />
+                ) : (
+                  <img
+                    src={zoomedItem.preview_url}
+                    alt={zoomedItem.title}
+                    className="max-h-[65dvh] w-auto max-w-full rounded-lg object-contain"
+                  />
+                )}
+              </div>
+
+              <div className="flex flex-col gap-3 p-4">
+                {zoomedItem.has_access && zoomedItem.prompt_text ? (
+                  <>
+                    <div>
+                      <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#D7FF00]">
+                        Prompt Siap Salin
+                      </p>
+                      <pre className="mt-1.5 max-h-52 overflow-y-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-[#0B0B10] p-3 font-mono text-xs leading-relaxed text-[#E4E4E7]">
+                        {zoomedItem.prompt_text}
+                      </pre>
+                    </div>
+
+                    {zoomedItem.notes ? (
+                      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs leading-relaxed text-white/75">
+                        <span className="font-bold text-white">Tips: </span>
+                        {zoomedItem.notes}
+                      </div>
+                    ) : null}
+
+                    <div className="mt-auto flex flex-col gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleCopy(zoomedItem.id, zoomedItem.prompt_text!)
+                        }
+                        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
+                          copiedId === zoomedItem.id
+                            ? "bg-[#15803D] text-white"
+                            : "bg-[#D7FF00] text-[#101010] hover:brightness-110"
+                        }`}
+                      >
+                        {copiedId === zoomedItem.id ? (
+                          <Check size={14} />
+                        ) : (
+                          <Copy size={13} />
+                        )}
+                        {copiedId === zoomedItem.id
+                          ? "Tersalin ke Clipboard!"
+                          : "Salin Prompt"}
+                      </button>
+
+                      {zoomedItem.attachment_url ? (
+                        <a
+                          href={zoomedItem.attachment_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          download={zoomedItem.attachment_name || undefined}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#9B5CFF]/45 bg-[#9B5CFF]/15 px-4 py-2 text-xs font-bold text-[#E7D9FF] transition hover:bg-[#9B5CFF] hover:text-white"
+                        >
+                          <Download size={13} />
+                          <span className="truncate">
+                            Download {zoomedItem.attachment_name || "File Lampiran"}
+                          </span>
+                        </a>
+                      ) : null}
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.03] p-5 text-center">
+                    <Lock size={18} className="text-[#D7FF00]" />
+                    <p className="mt-2 text-xs font-bold text-white">
+                      Prompt khusus member berakses
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
