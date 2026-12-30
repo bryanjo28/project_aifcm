@@ -650,6 +650,7 @@ export function LandingFloatingCta() {
 type PublicPricingProduct = {
   id: number;
   title: string;
+  slug?: string;
   access_scope?: "course" | "gallery_pass" | "bundle";
   duration_days?: number | null;
   course_id: number | null;
@@ -695,7 +696,13 @@ export function LandingPricingCards() {
         };
         const items = json.data ?? [];
 
-        const pass = items.find((p) => p.access_scope === "gallery_pass");
+        const pass =
+          items.find((p) => p.access_scope === "gallery_pass") ??
+          items.find(
+            (p) =>
+              p.course_id === null &&
+              `${p.title} ${p.slug ?? ""}`.toLowerCase().includes("gallery")
+          );
         if (pass && Number.isFinite(Number(pass.price)) && Number(pass.price) > 0) {
           setGalleryPlan({
             id: pass.id,
@@ -706,7 +713,7 @@ export function LandingPricingCards() {
         }
 
         const pro = items.find(
-          (p) => p.access_scope !== "gallery_pass" && p.course_id !== null
+          (p) => p.id !== pass?.id && p.access_scope !== "gallery_pass" && p.course_id !== null
         );
         if (pro && Number.isFinite(Number(pro.price)) && Number(pro.price) > 0) {
           setProPlan({
