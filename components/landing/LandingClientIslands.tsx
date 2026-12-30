@@ -7,6 +7,7 @@ import {
   Check,
   ChevronDown,
   Copy,
+  CreditCard,
   Lock,
   Menu,
   Play,
@@ -597,14 +598,25 @@ type PublicPricingProduct = {
 export function LandingPricingCards() {
   const currentUser = useLandingUser();
   const [galleryPlan, setGalleryPlan] = useState({
+    id: null as number | null,
     title: "NO FACE Club Gallery Pass",
     price: 20000,
     durationDays: 30,
   });
   const [proPlan, setProPlan] = useState({
+    id: null as number | null,
     title: "NO FACE Lab PRO",
     price: 159000,
   });
+  const [expressTarget, setExpressTarget] = useState<{
+    id: number;
+    title: string;
+    price: number;
+    subtitle: string;
+  } | null>(null);
+  const [buyerName, setBuyerName] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const loadPricing = async () => {
@@ -625,6 +637,7 @@ export function LandingPricingCards() {
         const pass = items.find((p) => p.access_scope === "gallery_pass");
         if (pass && Number.isFinite(Number(pass.price)) && Number(pass.price) > 0) {
           setGalleryPlan({
+            id: pass.id,
             title: pass.title || "NO FACE Club Gallery Pass",
             price: Number(pass.price),
             durationDays: Number(pass.duration_days ?? 30) || 30,
@@ -636,6 +649,7 @@ export function LandingPricingCards() {
         );
         if (pro && Number.isFinite(Number(pro.price)) && Number(pro.price) > 0) {
           setProPlan({
+            id: pro.id,
             title: pro.title || "NO FACE Lab PRO",
             price: Number(pro.price),
           });
@@ -648,11 +662,62 @@ export function LandingPricingCards() {
     void loadPricing();
   }, []);
 
+  const handleExpressCheckout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!expressTarget || submitting) return;
+
+    if (buyerName.trim().length < 2) {
+      toast.error("Masukkan nama lengkap kamu (minimal 2 karakter).");
+      return;
+    }
+    if (!buyerEmail.trim() || !buyerEmail.includes("@")) {
+      toast.error("Masukkan alamat email yang valid.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const apiBaseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
+        "http://localhost:4000";
+
+      const res = await fetch(`${apiBaseUrl}/api/v1/orders/express-checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_id: expressTarget.id,
+          buyer_name: buyerName.trim(),
+          buyer_email: buyerEmail.trim(),
+          payment_method_type_code: "QRIS",
+        }),
+      });
+
+      const json = (await res.json().catch(() => ({ ok: false }))) as {
+        ok?: boolean;
+        message?: string;
+        data?: { payment_url?: string | null };
+      };
+
+      if (!res.ok || !json.ok || !json.data?.payment_url) {
+        toast.error(json?.message ?? "Gagal membuat pembayaran QRIS. Coba lagi.");
+        return;
+      }
+
+      toast.success("Transaksi dibuat! Mengarahkan ke halaman pembayaran QRIS...");
+      window.location.assign(json.data.payment_url);
+    } catch {
+      toast.error("Terjadi error saat memproses checkout.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const targetHref = currentUser ? "/user" : "/register";
   const galleryPriceStr = `Rp${galleryPlan.price.toLocaleString("id-ID")}`;
   const proPriceStr = `Rp${proPlan.price.toLocaleString("id-ID")}`;
 
   return (
+    <>
     <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
       {/* Gallery Pass */}
       <article className="noface-glass flex flex-col rounded-[32px] p-8">
@@ -688,13 +753,31 @@ export function LandingPricingCards() {
         </ul>
 
         <div className="mt-auto pt-8">
-          <Link
-            href={targetHref}
-            className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#9B5CFF] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_30px_rgba(155,92,255,0.35)] transition hover:-translate-y-0.5 hover:bg-[#8B46FF] hover:shadow-[0_16px_36px_rgba(155,92,255,0.48)]"
-          >
-            <span>Ambil Gallery Pass • {galleryPriceStr}</span>
-            <ArrowRight size={15} className="shrink-0" />
-          </Link>
+          {!currentUser && galleryPlan.id ? (
+            <button
+              type="button"
+              onClick={() =>
+                setExpressTarget({
+                  id: galleryPlan.id!,
+                  title: galleryPlan.title,
+                  price: galleryPlan.price,
+                  subtitle: `Gallery Pass • ${galleryPlan.durationDays} Hari`,
+                })
+              }
+              className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#9B5CFF] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_30px_rgba(155,92,255,0.35)] transition hover:-translate-y-0.5 hover:bg-[#8B46FF] hover:shadow-[0_16px_36px_rgba(155,92,255,0.48)]"
+            >
+              <span>Ambil Gallery Pass • {galleryPriceStr}</span>
+              <ArrowRight size={15} className="shrink-0" />
+            </button>
+          ) : (
+            <Link
+              href={targetHref}
+              className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#9B5CFF] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_30px_rgba(155,92,255,0.35)] transition hover:-translate-y-0.5 hover:bg-[#8B46FF] hover:shadow-[0_16px_36px_rgba(155,92,255,0.48)]"
+            >
+              <span>Ambil Gallery Pass • {galleryPriceStr}</span>
+              <ArrowRight size={15} className="shrink-0" />
+            </Link>
+          )}
         </div>
       </article>
 
@@ -735,15 +818,114 @@ export function LandingPricingCards() {
         </ul>
 
         <div className="mt-auto pt-8">
-          <Link
-            href={targetHref}
-            className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-6 py-3.5 text-sm font-extrabold text-[#101010]"
-          >
-            <span>Ambil Pro • {proPriceStr}</span>
-            <ArrowRight size={15} className="shrink-0" />
-          </Link>
+          {!currentUser && proPlan.id ? (
+            <button
+              type="button"
+              onClick={() =>
+                setExpressTarget({
+                  id: proPlan.id!,
+                  title: proPlan.title,
+                  price: proPlan.price,
+                  subtitle: "Kelas Video + Galeri Prompt Selamanya",
+                })
+              }
+              className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-6 py-3.5 text-sm font-extrabold text-[#101010]"
+            >
+              <span>Ambil Pro • {proPriceStr}</span>
+              <ArrowRight size={15} className="shrink-0" />
+            </button>
+          ) : (
+            <Link
+              href={targetHref}
+              className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-6 py-3.5 text-sm font-extrabold text-[#101010]"
+            >
+              <span>Ambil Pro • {proPriceStr}</span>
+              <ArrowRight size={15} className="shrink-0" />
+            </Link>
+          )}
         </div>
       </article>
     </div>
+
+    {/* Express Checkout Modal (Name + Email -> Direct QRIS) */}
+    {expressTarget ? (
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={() => !submitting && setExpressTarget(null)}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-md rounded-3xl border border-white/15 bg-[#14141A] p-6 text-white shadow-2xl"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex rounded-full bg-[#D7FF00]/15 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#D7FF00]">
+                Express Checkout • QRIS
+              </span>
+              <h3 className="mt-2 text-lg font-extrabold text-white">
+                {expressTarget.title}
+              </h3>
+              <p className="text-xs text-[#A1A1AA]">{expressTarget.subtitle}</p>
+              <p className="mt-1 text-lg font-black text-[#D7FF00]">
+                Rp {expressTarget.price.toLocaleString("id-ID")}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setExpressTarget(null)}
+              aria-label="Tutup modal"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/75 hover:border-[#D7FF00] hover:text-[#D7FF00]"
+            >
+              <X size={15} />
+            </button>
+          </div>
+
+          <form onSubmit={handleExpressCheckout} className="mt-5 space-y-3.5">
+            <label className="grid gap-1">
+              <span className="text-xs font-bold text-white/80">Nama Lengkap *</span>
+              <input
+                type="text"
+                required
+                value={buyerName}
+                onChange={(e) => setBuyerName(e.target.value)}
+                placeholder="Contoh: Budi Santoso"
+                className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#D7FF00]"
+              />
+            </label>
+
+            <label className="grid gap-1">
+              <span className="text-xs font-bold text-white/80">
+                Email Aktif (Untuk Akses Kelas &amp; Invoice) *
+              </span>
+              <input
+                type="email"
+                required
+                value={buyerEmail}
+                onChange={(e) => setBuyerEmail(e.target.value)}
+                placeholder="nama@gmail.com"
+                className="w-full rounded-xl border border-white/15 bg-[#0E0E13] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#D7FF00]"
+              />
+            </label>
+
+            <p className="rounded-xl border border-white/10 bg-[#0E0E13] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#A1A1AA]">
+              Tidak perlu bikin password. Setelah pembayaran QRIS lunas, akun &amp; akses materi kamu otomatis aktif dan invoice + petunjuk masuk dikirim ke email ini.
+            </p>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D7FF00] px-5 py-3 text-xs font-extrabold text-[#101010] disabled:cursor-wait disabled:opacity-60"
+            >
+              <CreditCard size={14} />
+              {submitting ? "Membuat Pembayaran QRIS..." : "Lanjut Bayar QRIS →"}
+            </button>
+          </form>
+        </div>
+      </div>
+    ) : null}
+    </>
   );
 }
