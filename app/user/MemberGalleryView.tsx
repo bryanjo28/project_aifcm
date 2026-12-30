@@ -201,12 +201,12 @@ export default function MemberGalleryView() {
         </div>
 
         {/* Quick Media & Skill File Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {[
             { key: "all" as const, label: "Semua", icon: null },
             { key: "video" as const, label: "Video", icon: Film },
             { key: "image" as const, label: "Gambar", icon: ImageIcon },
-            { key: "attachment" as const, label: "Ada File Skill (.zip/.md)", icon: FolderArchive },
+            { key: "attachment" as const, label: "File Skill", icon: FolderArchive },
           ].map(({ key, label, icon: Icon }) => {
             const active = mediaFilter === key;
             return (
@@ -214,7 +214,7 @@ export default function MemberGalleryView() {
                 key={key}
                 type="button"
                 onClick={() => setMediaFilter(key)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
+                className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-bold transition sm:px-3 ${
                   active
                     ? "border-[#D7FF00]/65 bg-[#D7FF00]/15 text-[#D7FF00]"
                     : "border-white/12 bg-[#14141A] text-white/65 hover:border-white/25 hover:text-white"
