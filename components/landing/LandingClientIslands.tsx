@@ -83,15 +83,41 @@ export function LandingAuthLink({
   memberLabel,
   guestLabel,
   trailingIcon,
+  guestHref = "#harga",
 }: {
   className: string;
   children?: ReactNode;
   memberLabel?: string;
   guestLabel?: string;
   trailingIcon?: ReactNode;
+  guestHref?: string;
 }) {
   const currentUser = useLandingUser();
-  const href = currentUser ? "/user" : "/register";
+  const href = currentUser ? "/user" : guestHref;
+
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!href.startsWith("#")) return;
+    const target = document.querySelector(href);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", href);
+  };
+
+  if (href.startsWith("#")) {
+    return (
+      <a href={href} onClick={handleClick} className={className}>
+        {memberLabel && guestLabel ? (
+          <>
+            <span>{currentUser ? memberLabel : guestLabel}</span>
+            {trailingIcon}
+          </>
+        ) : (
+          children
+        )}
+      </a>
+    );
+  }
 
   return (
     <Link href={href} className={className}>
@@ -217,12 +243,13 @@ export function LandingNavbar() {
               >
                 Masuk
               </Link>
-              <Link
-                href="/register"
+              <a
+                href="#harga"
+                onClick={(e) => scrollToSection(e, "#harga")}
                 className="btn-neon-lime rounded-full bg-[#D7FF00] px-3.5 py-2 text-xs font-extrabold text-[#101010] sm:px-4"
               >
                 Mulai Belajar
-              </Link>
+              </a>
             </>
           )}
 
@@ -275,13 +302,13 @@ export function LandingNavbar() {
               >
                 Masuk
               </Link>
-              <Link
-                href="/register"
-                onClick={() => setMobileMenuOpen(false)}
+              <a
+                href="#harga"
+                onClick={(e) => scrollToSection(e, "#harga")}
                 className="flex-1 rounded-full bg-[#D7FF00] py-2.5 text-center text-xs font-extrabold text-[#101010]"
               >
-                Daftar Gratis
-              </Link>
+                Ambil Akses
+              </a>
             </div>
           ) : null}
         </div>
@@ -472,13 +499,30 @@ export function LandingGalleryTeaser() {
                       </div>
                     </div>
                     <div className="mt-auto pt-4">
-                      <Link
-                        href={currentUser ? "/user" : "/register"}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-[#F5F5F5] transition hover:border-[#9B5CFF] hover:bg-[#9B5CFF] hover:text-white"
-                      >
-                        <Lock size={12} className="text-[#D7FF00]" />
-                        Buka Akses Prompt
-                      </Link>
+                      {currentUser ? (
+                        <Link
+                          href="/user"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-[#F5F5F5] transition hover:border-[#9B5CFF] hover:bg-[#9B5CFF] hover:text-white"
+                        >
+                          <Lock size={12} className="text-[#D7FF00]" />
+                          Buka Akses Prompt
+                        </Link>
+                      ) : (
+                        <a
+                          href="#harga"
+                          onClick={(e) => {
+                            const target = document.querySelector("#harga");
+                            if (!target) return;
+                            e.preventDefault();
+                            target.scrollIntoView({ behavior: "smooth", block: "start" });
+                            window.history.replaceState(null, "", "#harga");
+                          }}
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-[#F5F5F5] transition hover:border-[#9B5CFF] hover:bg-[#9B5CFF] hover:text-white"
+                        >
+                          <Lock size={12} className="text-[#D7FF00]" />
+                          Buka Akses Prompt
+                        </a>
+                      )}
                     </div>
                   </>
                 )}
@@ -565,13 +609,30 @@ export function LandingFloatingCta() {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <Link
-            href={currentUser ? "/user" : "/register"}
-            className="btn-neon-lime inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#D7FF00] px-4 py-2 text-xs font-extrabold text-[#101010]"
-          >
-            <span>{currentUser ? "Member Area" : "Ambil Akses"}</span>
-            <ArrowRight size={13} className="shrink-0" />
-          </Link>
+          {currentUser ? (
+            <Link
+              href="/user"
+              className="btn-neon-lime inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#D7FF00] px-4 py-2 text-xs font-extrabold text-[#101010]"
+            >
+              <span>Member Area</span>
+              <ArrowRight size={13} className="shrink-0" />
+            </Link>
+          ) : (
+            <a
+              href="#harga"
+              onClick={(e) => {
+                const target = document.querySelector("#harga");
+                if (!target) return;
+                e.preventDefault();
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+                window.history.replaceState(null, "", "#harga");
+              }}
+              className="btn-neon-lime inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#D7FF00] px-4 py-2 text-xs font-extrabold text-[#101010]"
+            >
+              <span>Ambil Akses</span>
+              <ArrowRight size={13} className="shrink-0" />
+            </a>
+          )}
           <button
             type="button"
             onClick={() => setCtaDismissed(true)}
@@ -712,7 +773,6 @@ export function LandingPricingCards() {
     }
   };
 
-  const targetHref = currentUser ? "/user" : "/register";
   const galleryPriceStr = `Rp${galleryPlan.price.toLocaleString("id-ID")}`;
   const proPriceStr = `Rp${proPlan.price.toLocaleString("id-ID")}`;
 
@@ -753,17 +813,21 @@ export function LandingPricingCards() {
         </ul>
 
         <div className="mt-auto pt-8">
-          {!currentUser && galleryPlan.id ? (
+          {!currentUser ? (
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                if (!galleryPlan.id) {
+                  toast.info("Sedang memuat paket, coba klik lagi sebentar...");
+                  return;
+                }
                 setExpressTarget({
-                  id: galleryPlan.id!,
+                  id: galleryPlan.id,
                   title: galleryPlan.title,
                   price: galleryPlan.price,
                   subtitle: `Gallery Pass • ${galleryPlan.durationDays} Hari`,
-                })
-              }
+                });
+              }}
               className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#9B5CFF] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_30px_rgba(155,92,255,0.35)] transition hover:-translate-y-0.5 hover:bg-[#8B46FF] hover:shadow-[0_16px_36px_rgba(155,92,255,0.48)]"
             >
               <span>Ambil Gallery Pass • {galleryPriceStr}</span>
@@ -771,7 +835,7 @@ export function LandingPricingCards() {
             </button>
           ) : (
             <Link
-              href={targetHref}
+              href="/user"
               className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#9B5CFF] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_30px_rgba(155,92,255,0.35)] transition hover:-translate-y-0.5 hover:bg-[#8B46FF] hover:shadow-[0_16px_36px_rgba(155,92,255,0.48)]"
             >
               <span>Ambil Gallery Pass • {galleryPriceStr}</span>
@@ -818,17 +882,21 @@ export function LandingPricingCards() {
         </ul>
 
         <div className="mt-auto pt-8">
-          {!currentUser && proPlan.id ? (
+          {!currentUser ? (
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                if (!proPlan.id) {
+                  toast.info("Sedang memuat paket, coba klik lagi sebentar...");
+                  return;
+                }
                 setExpressTarget({
-                  id: proPlan.id!,
+                  id: proPlan.id,
                   title: proPlan.title,
                   price: proPlan.price,
                   subtitle: "Kelas Video + Galeri Prompt Selamanya",
-                })
-              }
+                });
+              }}
               className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-6 py-3.5 text-sm font-extrabold text-[#101010]"
             >
               <span>Ambil Pro • {proPriceStr}</span>
@@ -836,7 +904,7 @@ export function LandingPricingCards() {
             </button>
           ) : (
             <Link
-              href={targetHref}
+              href="/user"
               className="btn-neon-lime inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-6 py-3.5 text-sm font-extrabold text-[#101010]"
             >
               <span>Ambil Pro • {proPriceStr}</span>

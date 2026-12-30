@@ -154,7 +154,7 @@ export default function EditorialLanding() {
               <LandingAuthLink
                 className="btn-neon-lime inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-7 py-3.5 text-sm font-extrabold text-[#101010]"
                 memberLabel="Buka Member Area"
-                guestLabel="Daftar & Intip Preview Gratis"
+                guestLabel="Ambil Akses Sekarang"
                 trailingIcon={<ArrowRight size={16} className="shrink-0" />}
               />
               <a
@@ -584,7 +584,7 @@ export default function EditorialLanding() {
                   Siap bangun Digital Faceless Empire-mu?
                 </h2>
                 <p className="mt-1.5 max-w-lg text-sm text-[#A1A1AA]">
-                  Daftar akun dalam 30 detik, intip preview gratis, lalu buka akses penuh 5 format video AI + skill pack lewat QRIS.
+                  Langsung checkout pakai nama &amp; email lewat QRIS tanpa perlu bikin password — akses 5 format video AI + skill pack langsung terbuka.
                 </p>
               </div>
             </div>
@@ -592,7 +592,7 @@ export default function EditorialLanding() {
             <LandingAuthLink
               className="btn-neon-lime inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D7FF00] px-7 py-3.5 text-sm font-extrabold text-[#101010]"
               memberLabel="Buka Member Area"
-              guestLabel="Daftar & Ambil Akses"
+              guestLabel="Pilih Paket & Ambil Akses"
               trailingIcon={<ArrowRight size={16} className="shrink-0" />}
             />
           </div>
